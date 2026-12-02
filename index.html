@@ -1,0 +1,711 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sophias Store • Tu Estilo, Tu Brillo</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,800;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.cdnfonts.com/css/tt-commons-pro" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css?v=26" />
+</head>
+<body>
+  <!-- =========================================================
+       ANIMACIÓN 2 (INTRO AL CARGAR LA PÁGINA: LOGO + MOÑO CURVA + STORE)
+       ========================================================= -->
+  <div id="anim2Overlay" class="intro-overlay" aria-hidden="true">
+    <div class="intro-curtain intro-curtain-left"></div>
+    <div class="intro-curtain intro-curtain-right"></div>
+
+    <div class="anim2-center-stage" id="anim2CenterStage">
+      <!-- Contenedor proporcional (540x236 = mitad de 1080x472) para Sophias + STORE -->
+      <div class="anim2-logo-box" id="anim2LogoBox">
+        <div class="anim2-word-reveal" id="anim2WordReveal">
+          <img
+            src="imagenes/Logo sin moño.png"
+            alt="Sophias"
+            class="anim2-word-img"
+          />
+        </div>
+        <span class="anim2-store-text" id="anim2StoreText">STORE</span>
+      </div>
+
+      <!-- Moño que gira, se mueve a la izquierda, sube en curva hasta la 'i' y cambia a Moño sin fondo -->
+      <img
+        src="imagenes/Logo moño.png"
+        alt=""
+        class="anim2-flying-bow"
+        id="anim2FlyingBow"
+      />
+    </div>
+  </div>
+
+  <!-- =========================================================
+       ANIMACIÓN 1 (EXCLUSIVA AL PASAR DE PORTADA A CATÁLOGO)
+       ========================================================= -->
+  <div id="anim1Overlay" class="intro-overlay done" aria-hidden="true">
+    <div class="intro-curtain intro-curtain-left"></div>
+    <div class="intro-curtain intro-curtain-right"></div>
+    <div class="intro-bow-anchor">
+      <img
+        src="imagenes/Logo moño.png"
+        alt=""
+        class="intro-bow-img"
+        id="anim1BowImg"
+      />
+    </div>
+  </div>
+
+  <!-- Barra superior animada verticalmente -->
+  <div class="top-bar">
+    <div class="top-bar-rotator">
+      <span class="top-bar-msg msg-1">Bienvenidos</span>
+      <span class="top-bar-msg msg-2">Tienda de Maquillaje, Skincare, Lazos y Detalles</span>
+    </div>
+  </div>
+
+  <!-- Header principal -->
+  <header class="header">
+    <div class="container header-inner">
+      <a href="#inicio" class="brand" id="logoHomeBtn" aria-label="Ir al inicio">
+        <img src="imagenes/Logo sophias.png" alt="Sophias Store" class="brand-logo-img" />
+      </a>
+
+      <nav class="header-quick-pills" id="headerQuickPills" aria-label="Categorías">
+        <button class="q-pill" data-hcat="Rostro">Rostro (389)</button>
+        <button class="q-pill" data-hcat="Ojos">Ojos (340)</button>
+        <button class="q-pill" data-hcat="Labios">Labios (274)</button>
+        <button class="q-pill" data-hcat="Ofertas">Ofertas Virales</button>
+        <button class="q-pill" data-hcat="Kits y Combos">Kits y Combos (97)</button>
+      </nav>
+
+      <div class="header-tools">
+        <div class="search-box">
+          <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+            <circle cx="11" cy="11" r="8"></circle>
+            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+          </svg>
+          <input type="text" id="globalSearchInput" placeholder="Busca tus favoritos..." />
+        </div>
+
+        <button class="wishlist-btn" id="wishlistToggleBtn" aria-label="Favoritos" title="Mis Favoritos">
+          <span class="heart-icon">♡</span>
+          <span class="wishlist-count hidden" id="wishlistCount">0</span>
+        </button>
+
+        <button class="cart-pill-btn" id="openBagBtn" aria-label="Abrir bolsa de compras">
+          <span class="cart-icon">🛒</span>
+          <span id="headerBagTotal">$ 0 (0)</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =========================================================
+       VISTA 1: PORTADA / INICIO (Basada en el Render + Imagen 3)
+       ========================================================= -->
+  <div id="homeView" class="view-section">
+    <!-- Hero Principal Estilo Render -->
+    <section class="hero-render">
+      <div class="hero-banner-stage">
+        <img
+          src="imagenes/Chicas de la portada.png"
+          alt="Sophias Store"
+          class="hero-bg-girls"
+        />
+
+        <!-- Burbujas flotantes aleatorias alrededor de las chicas -->
+        <div class="hero-floating-bubbles" id="heroFloatingBubbles" aria-hidden="true"></div>
+
+        <div class="container hero-container">
+          <div class="hero-copy">
+            <h1 class="hero-title">
+              TU ESTILO,<br />
+              <span class="title-pink">TU BRILLO</span>
+            </h1>
+
+            <p class="hero-subtitle">
+              Belleza en cada detalle: maquillaje, skincare y lazos seleccionados para ti.
+            </p>
+
+            <div class="hero-actions">
+              <button class="btn-comprar-ahora" id="heroShopNowBtn">
+                <span>COMPRAR AHORA</span>
+                <span class="arrow">&rarr;</span>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carrusel: LOS MÁS AMADOS POR NUESTRAS GIRLY LOVERS -->
+      <div class="container loved-wrap">
+        <div class="loved-overlap-section">
+          <div class="loved-header">
+            <h2>⭐ LOS MÁS AMADOS POR NUESTRAS GIRLY LOVERS</h2>
+            <div class="carousel-nav">
+              <button class="carousel-arrow" id="lovedPrevBtn" aria-label="Anterior">&lsaquo;</button>
+              <button class="carousel-arrow" id="lovedNextBtn" aria-label="Siguiente">&rsaquo;</button>
+            </div>
+          </div>
+
+          <div class="loved-cards-track" id="lovedCardsTrack">
+            <!-- Se renderiza dinámicamente con las 3 tarjetas horizontales del Render -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección 2 (Imagen 3): EXPLORA POR CATEGORÍA -->
+    <section class="categories-section container">
+      <div class="section-title-center">
+        <h2>✨ EXPLORA POR CATEGORÍA</h2>
+        <p>Encuentra tus favoritos para cada paso de tu rutina</p>
+      </div>
+
+      <div class="category-cards-grid">
+        <article class="cat-card" data-go-cat="Rostro">
+          <div class="cat-card-img">
+            <img src="imagenes/cat-rostro.jpg" alt="Categoría Rostro" />
+          </div>
+          <div class="cat-card-footer">
+            <h3>Rostro</h3>
+            <span class="ver-todo-pill">Ver todo</span>
+          </div>
+        </article>
+
+        <article class="cat-card" data-go-cat="Ojos">
+          <div class="cat-card-img">
+            <img src="imagenes/cat-ojos.jpg" alt="Categoría Ojos" />
+          </div>
+          <div class="cat-card-footer">
+            <h3>Ojos</h3>
+            <span class="ver-todo-pill">Ver todo</span>
+          </div>
+        </article>
+
+        <article class="cat-card" data-go-cat="Labios">
+          <div class="cat-card-img">
+            <img src="imagenes/cat-labios.jpg" alt="Categoría Labios" />
+          </div>
+          <div class="cat-card-footer">
+            <h3>Labios</h3>
+            <span class="ver-todo-pill">Ver todo</span>
+          </div>
+        </article>
+
+        <article class="cat-card" data-go-cat="Kits y Combos">
+          <div class="cat-card-img">
+            <img src="imagenes/cat-kits.jpg" alt="Categoría Kits y Combos" />
+          </div>
+          <div class="cat-card-footer">
+            <h3>Kits y Combos</h3>
+            <span class="ver-todo-pill">Ver todo</span>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- Sección 3 (Imagen 3): Banner LÍNEA VIRAL GIRLY -->
+    <section class="viral-banner-section">
+      <div class="container viral-banner-card">
+        <div class="viral-banner-copy">
+          <h2>LÍNEA VIRAL GIRLY ✨</h2>
+          <p class="viral-highlight">Fórmulas con péptidos y niacinamida • -20% OFF</p>
+          <p class="viral-desc">El secreto para un acabado jugoso y radiante todos los días</p>
+          <button class="btn-comprar-ahora btn-sm" data-go-cat="Marca Girly">
+            <span>VER COLECCIÓN</span>
+            <span class="arrow">&rarr;</span>
+          </button>
+        </div>
+
+        <div class="viral-banner-visual">
+          <img src="imagenes/viral-banner-right.jpg" alt="Línea Viral Girly" />
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección 4 (Imagen 3): TUS MARCAS FAVORITAS -->
+    <section class="brands-strip-section">
+      <div class="container">
+        <p class="brands-strip-title">TUS MARCAS FAVORITAS</p>
+        <div class="brands-strip-list">
+          <button class="brand-logo-btn font-script" data-go-brand="Bloomshell">Bloomshell</button>
+          <span class="brand-dot">•</span>
+          <button class="brand-logo-btn font-serif-caps" data-go-brand="Atenea">ATENEA</button>
+          <span class="brand-dot">•</span>
+          <button class="brand-logo-btn font-sans-bold" data-go-brand="Montoc">Montoc</button>
+          <span class="brand-dot">•</span>
+          <button class="brand-logo-btn font-condensed" data-go-brand="Ani-K">Ani-K</button>
+          <span class="brand-dot">•</span>
+          <button class="brand-logo-btn font-classic" data-go-brand="Ruby Rose">Ruby Rose</button>
+          <span class="brand-dot">•</span>
+          <button class="brand-logo-btn font-elegant" data-go-brand="Beauty Creations">Beauty Creations</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Sección 5 (Imagen 3): GIRLY LOVERS EN ACCIÓN -->
+    <section class="reels-section container">
+      <div class="section-title-center">
+        <h2>✨ GIRLY LOVERS EN ACCIÓN</h2>
+        <p>Síguenos en <strong>@girlymaquillaje</strong> • Comparte tu look</p>
+      </div>
+
+      <div class="reels-grid">
+        <article class="reel-card" data-reel-product="5">
+          <img src="imagenes/reel-1.jpg" alt="Look de @valen_makeup" />
+          <span class="reel-play">▶</span>
+          <div class="reel-hearts">
+            <span class="heart-bubble">💗</span>
+            <span class="heart-bubble">💖</span>
+          </div>
+          <div class="reel-overlay">
+            <span class="reel-user">@valen_makeup</span>
+            <span class="reel-like">🤍</span>
+          </div>
+        </article>
+
+        <article class="reel-card" data-reel-product="4">
+          <img src="imagenes/reel-2.jpg" alt="Look de @camila.g" />
+          <span class="reel-play">▶</span>
+          <div class="reel-hearts">
+            <span class="heart-bubble">💖</span>
+          </div>
+          <div class="reel-overlay">
+            <span class="reel-user">@camila.g</span>
+            <span class="reel-like">🤍</span>
+          </div>
+        </article>
+
+        <article class="reel-card" data-reel-product="2">
+          <img src="imagenes/reel-3.jpg" alt="Look de @sofia_beauty" />
+          <span class="reel-play">▶</span>
+          <div class="reel-hearts">
+            <span class="heart-bubble">💗</span>
+          </div>
+          <div class="reel-overlay">
+            <span class="reel-user">@sofia_beauty</span>
+            <span class="reel-like">🤍</span>
+          </div>
+        </article>
+
+        <article class="reel-card" data-reel-product="7">
+          <img src="imagenes/reel-4.jpg" alt="Look de @mariana.ro" />
+          <span class="reel-play">▶</span>
+          <div class="reel-hearts">
+            <span class="heart-bubble">💗</span>
+            <span class="heart-bubble">💖</span>
+          </div>
+          <div class="reel-overlay">
+            <span class="reel-user">@mariana.ro</span>
+            <span class="reel-like">🤍</span>
+          </div>
+        </article>
+      </div>
+    </section>
+  </div>
+
+  <!-- =========================================================
+       VISTA 2: CATÁLOGO DE MAQUILLAJE (Imagen 4 - Al dar Comprar Ahora)
+       ========================================================= -->
+  <div id="catalogView" class="view-section hidden">
+    <!-- Cabecera del Catálogo + Píldoras rápidas -->
+    <section class="catalog-top-banner">
+      <div class="container catalog-top-inner">
+        <div class="catalog-heading">
+          <button class="back-home-link" id="backToHomeBtn">&larr; Volver a Portada</button>
+          <h1>CATÁLOGO DE MAQUILLAJE</h1>
+          <p>Explora más de 900 productos virales y de nuestra marca exclusiva</p>
+        </div>
+
+        <div class="catalog-quick-pills" id="catalogQuickPills">
+          <button class="q-pill active" data-qcat="Todos">Ver Todo (921)</button>
+          <button class="q-pill q-pill-girly" data-qcat="Marca Girly">Marca Girly (-20% OFF)</button>
+          <button class="q-pill" data-qcat="Rostro">Rostro (389)</button>
+          <button class="q-pill" data-qcat="Ojos">Ojos (340)</button>
+          <button class="q-pill" data-qcat="Labios">Labios (274)</button>
+          <button class="q-pill" data-qcat="Ofertas">Ofertas Virales</button>
+          <button class="q-pill" data-qcat="Kits y Combos">Kits y Combos (97)</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Cuerpo del Catálogo: Sidebar de Filtros + Grid 4 columnas -->
+    <section class="container catalog-layout">
+      <!-- Sidebar Izquierdo -->
+      <aside class="catalog-sidebar">
+        <div class="sidebar-header">
+          <h2>FILTRAR POR</h2>
+          <button class="clear-filters-btn" id="clearFiltersBtn">Limpiar filtros</button>
+        </div>
+
+        <!-- Árbol de subcategorías -->
+        <div class="filter-group">
+          <div class="filter-accordion-head" data-acc="rostro">
+            <strong>Rostro</strong>
+            <span>⌃</span>
+          </div>
+          <ul class="subcat-list" id="subcatList">
+            <li><button class="subcat-btn" data-subcat="Bases">· Bases</button></li>
+            <li><button class="subcat-btn" data-subcat="Correctores">· Correctores</button></li>
+            <li><button class="subcat-btn" data-subcat="Polvos Sueltos">· Polvos Sueltos</button></li>
+            <li><button class="subcat-btn" data-subcat="Rubores">· Rubores</button></li>
+          </ul>
+        </div>
+
+        <div class="filter-group filter-group-compact">
+          <button class="cat-row-btn" data-sidecat="Ojos">
+            <strong>Ojos</strong>
+            <span>⌄</span>
+          </button>
+        </div>
+
+        <div class="filter-group filter-group-compact">
+          <button class="cat-row-btn" data-sidecat="Labios">
+            <strong>Labios</strong>
+            <span>⌄</span>
+          </button>
+        </div>
+
+        <!-- Filtro de Precio -->
+        <div class="filter-group">
+          <div class="price-filter-label">
+            <strong>Precio: $4.000 — <span id="priceMaxDisplay">$150.000</span></strong>
+          </div>
+          <div class="price-slider-row">
+            <input
+              type="range"
+              id="priceRangeSlider"
+              min="10000"
+              max="150000"
+              step="1000"
+              value="150000"
+            />
+            <span class="price-badge-box">💖</span>
+          </div>
+        </div>
+
+        <!-- Filtro de Marcas -->
+        <div class="filter-group">
+          <strong class="filter-subtitle">Brands</strong>
+          <div class="brand-checkboxes" id="brandCheckboxes">
+            <label class="custom-check">
+              <input type="checkbox" value="Atenea" />
+              <span>Atenea (124)</span>
+            </label>
+            <label class="custom-check">
+              <input type="checkbox" value="Bloomshell" />
+              <span>Bloomshell (158)</span>
+            </label>
+            <label class="custom-check">
+              <input type="checkbox" value="Girly" />
+              <span>Girly Marca Propia (45)</span>
+            </label>
+            <label class="custom-check">
+              <input type="checkbox" value="Montoc" />
+              <span>Montoc (72)</span>
+            </label>
+            <label class="custom-check">
+              <input type="checkbox" value="Ruby Rose" />
+              <span>Ruby Rose (34)</span>
+            </label>
+            <label class="custom-check">
+              <input type="checkbox" value="Ani-K" />
+              <span>Ani-K (29)</span>
+            </label>
+            <label class="custom-check">
+              <input type="checkbox" value="Beauty Creations" />
+              <span>Beauty Creations (106)</span>
+            </label>
+          </div>
+        </div>
+
+        <!-- Tipo de Piel -->
+        <div class="filter-group">
+          <strong class="filter-subtitle">Tipo de Piel</strong>
+          <div class="tag-pills-wrap" id="skinTypePills">
+            <button class="tag-pill" data-skin="Piel Grasa">Piel Grasa</button>
+            <button class="tag-pill" data-skin="Piel Seca">Piel Seca</button>
+            <button class="tag-pill" data-skin="Piel Mixta">Piel Mixta</button>
+            <button class="tag-pill" data-skin="Todo tipo">Todo tipo</button>
+          </div>
+        </div>
+
+        <!-- Acabado / Finish -->
+        <div class="filter-group">
+          <strong class="filter-subtitle">Finish</strong>
+          <div class="tag-pills-wrap" id="finishPills">
+            <button class="tag-pill" data-finish="Matificante">Matificante</button>
+            <button class="tag-pill" data-finish="Glow / Luminoso">Glow / Luminoso</button>
+            <button class="tag-pill" data-finish="Natural">Natural</button>
+            <button class="tag-pill" data-finish="Satinado">Satinado</button>
+          </div>
+        </div>
+
+        <!-- Switch Solo en Oferta -->
+        <div class="filter-group offer-switch-row">
+          <strong>Solo en Oferta %</strong>
+          <label class="switch">
+            <input type="checkbox" id="onlyOffersToggle" />
+            <span class="slider-toggle"></span>
+          </label>
+        </div>
+      </aside>
+
+      <!-- Área Derecha: Toolbar + Grid de Productos -->
+      <div class="catalog-main">
+        <div class="catalog-toolbar">
+          <span id="catalogShowingText" class="showing-text">Mostrando 1–8 de 921 productos</span>
+
+          <div class="toolbar-right">
+            <label for="sortSelect" class="sort-label">Ordenar por:</label>
+            <select id="sortSelect" class="sort-select">
+              <option value="popular">Más vendidos</option>
+              <option value="price-asc">Precio: menor a mayor</option>
+              <option value="price-desc">Precio: mayor a menor</option>
+              <option value="discount">Mayor descuento</option>
+            </select>
+
+            <div class="view-mode-btns">
+              <button class="view-btn active" id="gridViewBtn" title="Vista cuadrícula">⊞</button>
+              <button class="view-btn" id="listViewBtn" title="Vista lista">☰</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Grid de tarjetas del catálogo -->
+        <div id="catalogGrid" class="catalog-products-grid"></div>
+
+        <!-- Paginación inferior igual a la Imagen 4 -->
+        <div class="catalog-pagination" id="catalogPagination">
+          <button class="page-num active">1</button>
+          <button class="page-num">2</button>
+          <button class="page-num">3</button>
+          <button class="page-num">4</button>
+          <span class="page-dots">...</span>
+          <button class="page-num">39</button>
+          <button class="page-num">&rarr;</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- =========================================================
+       MODAL SELECTOR DE TONO / TAMAÑO Y DETALLE DE PRODUCTO
+       ========================================================= -->
+  <div id="productModal" class="modal-overlay hidden" aria-hidden="true">
+    <div class="modal-backdrop" id="productModalBackdrop"></div>
+    <div class="product-modal-card" role="dialog" aria-modal="true">
+      <button class="modal-close-btn" id="productModalClose" aria-label="Cerrar">&times;</button>
+
+      <div class="product-modal-grid">
+        <div class="product-modal-img-col">
+          <span id="modalDiscountBadge" class="card-discount-badge"></span>
+          <img id="modalProductImg" src="" alt="" />
+        </div>
+
+        <div class="product-modal-info-col">
+          <span id="modalProductBrand" class="modal-brand-tag"></span>
+          <h2 id="modalProductTitle"></h2>
+
+          <div class="modal-rating-row">
+            <span class="stars-gold">★★★★★</span>
+            <span id="modalReviewCount" class="review-count"></span>
+          </div>
+
+          <div class="modal-price-box">
+            <span id="modalPriceCurrent" class="price-current"></span>
+            <span id="modalPriceOld" class="price-old"></span>
+          </div>
+
+          <p id="modalProductDesc" class="modal-description"></p>
+
+          <!-- Selector interactivo de Tono / Tamaño -->
+          <div class="modal-variant-section" id="modalVariantSection">
+            <div class="variant-label-row">
+              <strong id="modalVariantTitle">Elegir Tono:</strong>
+              <span id="modalSelectedVariantName" class="selected-variant-name"></span>
+            </div>
+            <div id="modalSwatchesList" class="modal-swatches-list"></div>
+          </div>
+
+          <!-- Cantidad + Agregar a la Bolsa -->
+          <div class="modal-buy-actions">
+            <div class="qty-stepper">
+              <button type="button" id="modalQtyMinus">&minus;</button>
+              <span id="modalQtyValue">1</span>
+              <button type="button" id="modalQtyPlus">+</button>
+            </div>
+
+            <button type="button" id="modalAddToBagBtn" class="btn-gradient-action">
+              🛒 AGREGAR A MI BOLSA
+            </button>
+          </div>
+
+          <a
+            id="modalAskWhatsappBtn"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+            class="modal-wa-link"
+          >
+            💬 ¿Dudas con tu tono? Pide asesoría por WhatsApp
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       VISTA 3 / DRAWER: MI BOLSA DE COMPRAS (CARRITO)
+       ========================================================= -->
+  <div id="bagDrawerOverlay" class="bag-overlay hidden" aria-hidden="true">
+    <div class="bag-backdrop" id="bagBackdrop"></div>
+
+    <aside class="bag-drawer" role="dialog" aria-label="Mi Bolsa de Compras">
+      <div class="bag-header">
+        <div class="bag-title-wrap">
+          <span class="bag-icon">🛍️</span>
+          <div>
+            <h2>Mi Bolsa Girly</h2>
+            <span id="bagHeaderCount" class="bag-subtitle">0 productos seleccionados</span>
+          </div>
+        </div>
+        <button class="bag-close-btn" id="closeBagBtn" aria-label="Cerrar bolsa">&times;</button>
+      </div>
+
+      <!-- Barra de progreso para Envío Gratis ($120.000) -->
+      <div class="free-shipping-bar-box">
+        <p id="freeShippingText">¡Agrega <strong>$120.000</strong> para tener <strong>ENVÍO GRATIS</strong>! 🚚💖</p>
+        <div class="shipping-progress-track">
+          <div class="shipping-progress-fill" id="freeShippingFill" style="width: 0%"></div>
+        </div>
+      </div>
+
+      <!-- Lista de productos en la bolsa -->
+      <div class="bag-items-container" id="bagItemsContainer"></div>
+
+      <!-- Recomendación rápida dentro de la bolsa -->
+      <div class="bag-upsell-box" id="bagUpsellBox">
+        <div class="upsell-head">✨ Completa tu look con -20% OFF</div>
+        <div class="upsell-card">
+          <img src="imagenes/prod-2-lipbalm.jpg" alt="Lip Balm con Péptidos Girly" />
+          <div class="upsell-info">
+            <strong>Lip Balm con Péptidos Girly</strong>
+            <span>$26.400 <del>$33.000</del></span>
+          </div>
+          <button class="upsell-add-btn" id="upsellQuickAddBtn">+ Agregar</button>
+        </div>
+      </div>
+
+      <!-- Pie de la Bolsa: Resumen y Checkout por WhatsApp -->
+      <div class="bag-footer">
+        <div class="bag-summary-rows">
+          <div class="summary-line">
+            <span>Subtotal</span>
+            <span id="bagSubtotal">$0</span>
+          </div>
+          <div class="summary-line discount-line">
+            <span>Ahorro en ofertas 💖</span>
+            <span id="bagSavings">-$0</span>
+          </div>
+          <div class="summary-line">
+            <span>Envío estimado</span>
+            <span id="bagShippingCost">Por calcular</span>
+          </div>
+          <div class="summary-line total-line">
+            <strong>Total a pagar</strong>
+            <strong id="bagTotalAmount">$0</strong>
+          </div>
+        </div>
+
+        <a
+          id="bagCheckoutWhatsappBtn"
+          href="#"
+          target="_blank"
+          rel="noopener noreferrer"
+          class="btn-bag-checkout"
+        >
+          <span>💬 FINALIZAR COMPRA POR WHATSAPP</span>
+          <span class="arrow">&rarr;</span>
+        </a>
+
+        <button class="btn-bag-continue" id="continueShoppingBtn">
+          Seguir viendo productos
+        </button>
+      </div>
+    </aside>
+  </div>
+
+  <!-- Toast de confirmación cuando se agrega a la bolsa -->
+  <div id="toastNotification" class="toast-notification hidden">
+    <span class="toast-icon">💖</span>
+    <span id="toastMessage">Producto agregado a tu bolsa</span>
+  </div>
+
+  <!-- Botón flotante inferior derecho: Logo WhatsApp + burbuja al señalar -->
+  <a
+    href="https://wa.me/573127761176?text=Hola%20Sophias%20Store%20%E2%9C%A8%2C%20me%20gustar%C3%ADa%20recibir%20asesor%C3%ADa%20de%20maquillaje"
+    target="_blank"
+    rel="noopener noreferrer"
+    class="floating-wa-wrap"
+    aria-label="Asesoría por WhatsApp"
+  >
+    <span class="wa-hover-bubble">¿Necesitas ayuda?</span>
+    <img src="imagenes/Logo whatsapp original.png" alt="WhatsApp" class="wa-float-icon" />
+  </a>
+
+  <!-- Pie de página (Diseño rosado suave) -->
+  <footer class="footer-girly">
+    <div class="container footer-grid">
+      <div class="footer-col-brand">
+        <img src="imagenes/Logo sophias.png" alt="Sophias Store" class="footer-logo-img" />
+        <p>Tienda de Maquillaje, Skincare, Lazos y Detalles</p>
+        <div class="footer-socials">
+          <a href="https://www.instagram.com/sophias_vp?jplx=ZDNlZDc0MzIxNw==" target="_blank" rel="noopener noreferrer" aria-label="Instagram" class="social-icon-btn">
+            <img src="imagenes/Logo instagram.png" alt="Instagram" />
+          </a>
+          <a href="https://www.tiktok.com/@sophias.store8?is_from_webapp=1&sender_device=pc" target="_blank" rel="noopener noreferrer" aria-label="TikTok" class="social-icon-btn">
+            <img src="imagenes/Logo Tiktok.png" alt="TikTok" />
+          </a>
+          <a href="https://wa.me/573127761176" target="_blank" rel="noopener noreferrer" aria-label="WhatsApp" class="social-icon-btn">
+            <img src="imagenes/Logo whatsapp.png" alt="WhatsApp" />
+          </a>
+        </div>
+      </div>
+
+      <div class="footer-col">
+        <h3>Dirección</h3>
+        <ul>
+          <li>Valledupar - Parque Algarrobillos</li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Servicio al Cliente</h3>
+        <ul>
+          <li><a href="#catalogo" data-go-cat="Todos">Preguntas Frecuentes</a></li>
+          <li><a href="#catalogo" data-go-cat="Todos">Términos y Condiciones</a></li>
+        </ul>
+      </div>
+
+      <div class="footer-col">
+        <h3>Contacto</h3>
+        <ul>
+          <li><a href="https://wa.me/573127761176" target="_blank" rel="noopener noreferrer">WhatsApp: 312 776 1176</a></li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="footer-bottom">
+      <div class="container">
+        <p>&copy; 2026 Sophias Store. Todos los derechos reservados.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="script.js?v=23"></script>
+</body>
+</html>
