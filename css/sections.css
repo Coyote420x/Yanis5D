@@ -1,0 +1,675 @@
+/* ==========================================================================
+   APERTURA EDITORIAL PERFUMERÍA + SECCIONES Y TARJETAS — YANIS5D
+   ========================================================================== */
+
+/* APERTURA EDITORIAL LIMPIA: 01 PERFUMERÍA */
+.perfume-stage {
+  position: relative;
+  overflow: clip;
+}
+
+.perfume-stage__ambient {
+  position: absolute;
+  inset: 0;
+  background:
+    radial-gradient(circle at 50% 38%, rgba(236, 189, 152, 0.34) 0%, transparent 48%),
+    radial-gradient(circle at 15% 20%, rgba(243, 213, 212, 0.72) 0%, transparent 50%),
+    radial-gradient(circle at 85% 75%, rgba(201, 138, 142, 0.28) 0%, transparent 52%);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.perfume-stage__glow {
+  position: absolute;
+  top: 46%;
+  left: 50%;
+  width: min(56vw, 560px);
+  height: min(56vw, 560px);
+  transform: translate(-50%, -50%);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(226, 173, 121, 0.42) 0%, rgba(201, 138, 142, 0.16) 45%, transparent 72%);
+  filter: blur(36px);
+  pointer-events: none;
+  z-index: 0;
+}
+
+.perfume-stage__viewport {
+  position: relative;
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  padding: 5.5rem 0 3.5rem;
+  z-index: 2;
+  overflow: hidden;
+}
+
+/* Tipografía arquitectónica de fondo */
+.perfume-stage__bg-type {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  pointer-events: none;
+  user-select: none;
+  z-index: 1;
+  overflow: hidden;
+}
+
+.bg-word {
+  font-family: var(--font-display);
+  font-size: clamp(4.8rem, 15vw, 14.5rem);
+  font-weight: 500;
+  line-height: 0.88;
+  letter-spacing: 0.06em;
+  white-space: nowrap;
+  color: rgba(169, 110, 116, 0.12);
+  will-change: transform;
+}
+
+.bg-word--bottom {
+  font-style: italic;
+  color: rgba(181, 123, 82, 0.11);
+}
+
+/* Layout editorial de 3 columnas limpias */
+.perfume-stage__grid {
+  position: relative;
+  z-index: 3;
+  display: grid;
+  grid-template-columns: 1fr minmax(260px, 370px) 1fr;
+  align-items: center;
+  gap: clamp(1.5rem, 3vw, 3.5rem);
+}
+
+.stage-kicker {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--rg-bronze);
+  margin-bottom: 1rem;
+}
+
+.stage-title {
+  font-family: var(--font-display);
+  font-size: clamp(2.8rem, 4.8vw, 4.6rem);
+  font-weight: 500;
+  line-height: 0.98;
+  letter-spacing: -0.02em;
+  color: var(--rg-plum);
+  margin-bottom: 1.2rem;
+}
+
+.stage-title em {
+  font-style: italic;
+  background: linear-gradient(120deg, #b57b52 0%, #c98a8e 55%, #7e5258 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+.stage-copy {
+  font-size: 0.94rem;
+  color: var(--rg-plum-soft);
+  max-width: 340px;
+  margin-bottom: 1.75rem;
+}
+
+.stage-notes {
+  display: grid;
+  gap: 0.85rem;
+  padding-top: 1.25rem;
+  border-top: 1px solid rgba(169, 110, 116, 0.22);
+  max-width: 310px;
+}
+
+.stage-note {
+  display: flex;
+  flex-direction: column;
+  gap: 0.1rem;
+}
+
+.stage-note span {
+  font-size: 0.68rem;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--rg-dusty);
+}
+
+.stage-note strong {
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--rg-plum);
+}
+
+/* Centro: Frasco Cartier La Panthère con órbita y 3D */
+.perfume-stage__center {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  perspective: 1100px;
+}
+
+.bottle-orbit {
+  position: relative;
+  width: min(100%, 350px);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  transform-style: preserve-3d;
+}
+
+.bottle-ring {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  border: 1px solid rgba(181, 123, 82, 0.24);
+}
+
+.bottle-ring--outer {
+  width: 118%;
+  aspect-ratio: 1;
+  border-style: dashed;
+  opacity: 0.55;
+}
+
+.bottle-ring--inner {
+  width: 96%;
+  aspect-ratio: 1;
+  border-color: rgba(201, 138, 142, 0.34);
+}
+
+.bottle-frame {
+  position: relative;
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  border-radius: 190px 190px 28px 28px;
+  overflow: hidden;
+  padding: 10px;
+  background: linear-gradient(145deg, rgba(255, 255, 255, 0.85), rgba(243, 213, 212, 0.45));
+  border: 1px solid rgba(255, 255, 255, 0.9);
+  box-shadow:
+    0 34px 70px -24px rgba(126, 82, 88, 0.42),
+    0 12px 26px -12px rgba(181, 123, 82, 0.28);
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+
+.bottle-frame__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  border-radius: 180px 180px 20px 20px;
+  will-change: transform;
+}
+
+.bottle-frame--floating {
+  background: transparent;
+  border: none;
+  box-shadow: none;
+  border-radius: 0;
+  padding: 0;
+  overflow: visible;
+  aspect-ratio: 1 / 1;
+}
+
+.bottle-frame__img--blend {
+  border-radius: 0;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  filter: contrast(1.04) saturate(1.06);
+}
+
+.bottle-frame__img--cutout {
+  border-radius: 0;
+  object-fit: contain;
+  filter: drop-shadow(0 28px 36px rgba(126, 82, 88, 0.34));
+}
+
+.bottle-frame__sheen {
+  position: absolute;
+  inset: -20%;
+  background: linear-gradient(
+    115deg,
+    transparent 32%,
+    rgba(255, 245, 232, 0.48) 49%,
+    rgba(255, 255, 255, 0.14) 55%,
+    transparent 68%
+  );
+  transform: translateX(-110%);
+  pointer-events: none;
+  animation: bottleSheen 5.5s var(--ease-luxury) infinite;
+}
+
+@keyframes bottleSheen {
+  0%, 55% {
+    transform: translateX(-120%);
+  }
+  100% {
+    transform: translateX(130%);
+  }
+}
+
+.bottle-shadow {
+  width: 68%;
+  height: 22px;
+  margin-top: 1.4rem;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(78, 48, 52, 0.32) 0%, transparent 72%);
+  filter: blur(8px);
+}
+
+/* Columna derecha */
+.perfume-stage__right {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  text-align: right;
+  gap: 1.8rem;
+}
+
+.stage-price-block {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+
+.stage-edition {
+  font-size: 0.74rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rg-dusty);
+}
+
+.stage-price {
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3vw, 2.75rem);
+  font-weight: 600;
+  color: var(--rg-plum);
+  line-height: 1;
+}
+
+.stage-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1rem;
+}
+
+/* Pill CTA inspirado en el estilo moderno de e-commerce */
+.pill-cta {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: 0.55rem 0.6rem 0.55rem 1.5rem;
+  border-radius: var(--radius-pill);
+  background: var(--rg-plum);
+  color: var(--rg-pearl);
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  box-shadow: 0 18px 34px -14px rgba(43, 30, 32, 0.55);
+  transition: transform 0.35s var(--ease-luxury), background-color 0.35s ease;
+}
+
+.pill-cta__circle {
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: var(--rg-metallic-gradient);
+  color: var(--rg-plum);
+  font-size: 1.05rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.35s var(--ease-luxury);
+}
+
+.pill-cta:hover {
+  transform: translateY(-2px);
+  background: var(--rg-bronze);
+}
+
+.pill-cta:hover .pill-cta__circle {
+  transform: translateX(3px);
+}
+
+.stage-explore {
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--rg-bronze);
+  opacity: 0.85;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+
+.stage-explore:hover {
+  opacity: 1;
+  transform: translateY(2px);
+}
+
+.stage-scroll-cue {
+  position: absolute;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.45rem;
+  font-size: 0.68rem;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--rg-bronze);
+  z-index: 3;
+}
+
+.stage-scroll-cue__bar {
+  width: 1px;
+  height: 32px;
+  background: linear-gradient(to bottom, var(--rg-dusty), transparent);
+}
+
+.perfume-catalog {
+  position: relative;
+  z-index: 2;
+  padding: 5.5rem 0 7rem;
+}
+
+/* TRANSICIÓN CINEMATOGRÁFICA ENTRE SECCIONES (CINTA EDITORIAL) */
+.chapter-ribbon {
+  position: relative;
+  padding: 1.15rem 0;
+  overflow: hidden;
+  border-top: 1px solid rgba(169, 110, 116, 0.18);
+  border-bottom: 1px solid rgba(169, 110, 116, 0.18);
+  background: rgba(255, 255, 255, 0.24);
+  backdrop-filter: blur(8px);
+}
+
+.chapter-ribbon--dark {
+  background: rgba(42, 28, 31, 0.92);
+  border-color: rgba(243, 213, 212, 0.18);
+  color: var(--rg-blush);
+}
+
+.chapter-ribbon__track {
+  display: flex;
+  gap: 2.5rem;
+  width: max-content;
+  font-family: var(--font-display);
+  font-size: clamp(1.35rem, 2.4vw, 2rem);
+  font-style: italic;
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  will-change: transform;
+}
+
+/* SECCIONES DE CATEGORÍA */
+.category-section {
+  position: relative;
+  padding: 7rem 0;
+  overflow: clip;
+  will-change: clip-path, transform;
+}
+
+.category-section--dark {
+  color: var(--rg-pearl);
+  background: #2a1c1f;
+}
+
+.category-section__header {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1.5rem;
+  margin-bottom: 3.5rem;
+}
+
+.category-section__index {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: var(--section-accent, var(--rg-dusty));
+  margin-bottom: 0.75rem;
+}
+
+.category-section__index::before {
+  content: '';
+  width: 28px;
+  height: 1px;
+  background: currentColor;
+}
+
+.category-section__title {
+  font-family: var(--font-display);
+  font-size: clamp(2.4rem, 5vw, 4.2rem);
+  font-weight: 500;
+  line-height: 1.05;
+}
+
+.category-section__desc {
+  max-width: 420px;
+  font-size: 0.95rem;
+  opacity: 0.78;
+}
+
+/* Grilla estándar */
+.products-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 2rem;
+}
+
+/* Sección 03 (Hogar): Carril horizontal controlado por scroll */
+.horizontal-stage {
+  overflow: hidden;
+}
+
+.horizontal-track {
+  display: flex;
+  gap: 2rem;
+  width: max-content;
+  padding: 0.5rem 0 1.5rem;
+}
+
+.horizontal-track .product-card {
+  width: clamp(290px, 30vw, 390px);
+  flex-shrink: 0;
+}
+
+/* Tarjeta de producto con acento vinculado a su imagen */
+.product-card {
+  --card-accent: var(--rg-dusty);
+  position: relative;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.76);
+  border: 1px solid rgba(169, 110, 116, 0.18);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  box-shadow: var(--shadow-soft);
+  transition: transform 0.45s var(--ease-luxury), box-shadow 0.45s var(--ease-luxury), border-color 0.4s ease;
+}
+
+.category-section--dark .product-card {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(243, 213, 212, 0.16);
+}
+
+.product-card:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow-hover);
+  border-color: var(--card-accent);
+}
+
+.product-card__media {
+  position: relative;
+  aspect-ratio: 4 / 5;
+  overflow: hidden;
+  background: #ead9d8;
+  cursor: pointer;
+}
+
+.product-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.8s var(--ease-luxury);
+}
+
+.product-card:hover .product-card__img {
+  transform: scale(1.06);
+}
+
+.product-card__swatch {
+  position: absolute;
+  top: 1rem;
+  left: 1rem;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--card-accent);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.2);
+}
+
+.product-card__quick {
+  position: absolute;
+  bottom: 1rem;
+  left: 1rem;
+  right: 1rem;
+  padding: 0.65rem 1rem;
+  border-radius: var(--radius-pill);
+  background: rgba(250, 245, 244, 0.92);
+  color: var(--rg-plum);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  text-align: center;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.35s ease, transform 0.35s var(--ease-luxury);
+}
+
+.product-card:hover .product-card__quick {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.product-card__body {
+  padding: 1.35rem 1.4rem 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  flex: 1;
+}
+
+.product-card__tag {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--card-accent);
+}
+
+.product-card__title {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  font-weight: 600;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.product-card__desc {
+  font-size: 0.86rem;
+  opacity: 0.74;
+  margin-bottom: 0.75rem;
+}
+
+.product-card__footer {
+  margin-top: auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid rgba(169, 110, 116, 0.14);
+}
+
+.product-card__price {
+  font-size: 1rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.product-card__add {
+  padding: 0.55rem 1.05rem;
+  border-radius: var(--radius-pill);
+  background: var(--card-accent);
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  transition: transform 0.25s var(--ease-luxury), filter 0.25s ease;
+}
+
+.product-card__add:hover {
+  transform: translateY(-1px);
+  filter: brightness(0.92);
+}
+
+@media (max-width: 1024px) {
+  .perfume-stage__grid {
+    grid-template-columns: 1fr;
+    text-align: center;
+    gap: 2.2rem;
+  }
+
+  .stage-copy,
+  .stage-notes {
+    margin-inline: auto;
+  }
+
+  .perfume-stage__right,
+  .stage-actions {
+    align-items: center;
+    text-align: center;
+  }
+
+  .bottle-orbit {
+    width: min(76vw, 310px);
+  }
+
+  .products-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 640px) {
+  .category-section {
+    padding: 5rem 0;
+  }
+
+  .products-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .product-card__quick {
+    opacity: 1;
+    transform: none;
+  }
+}

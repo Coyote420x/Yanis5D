@@ -1,0 +1,48 @@
+/* ==========================================================================
+   TOKENS DE DISEÑO — YANIS5D
+   Paleta extraída de la textura Rose Gold Satinado
+   ========================================================================== */
+
+:root {
+  /* Paleta Rose Gold Satinado */
+  --rg-pearl: #faf5f4;
+  --rg-blush: #f3d5d4;
+  --rg-satin: #c98a8e;
+  --rg-dusty: #a96e74;
+  --rg-bronze: #7e5258;
+  --rg-plum: #2b1e20;
+  --rg-plum-soft: #5c4549;
+
+  /* Gradiente metálico inspirado en la textura de referencia */
+  --rg-metallic-gradient: linear-gradient(
+    125deg,
+    #f3d5d4 0%,
+    #d49a9d 26%,
+    #b67b80 50%,
+    #e6b8b8 74%,
+    #9f676d 100%
+  );
+
+  /* Variables dinámicas que GSAP anima según la sección activa */
+  --theme-bg: #faf5f4;
+  --theme-text: #2b1e20;
+  --theme-accent: #a96e74;
+
+  /* Tipografías */
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Espaciado y radios */
+  --container-max: 1280px;
+  --radius-sm: 10px;
+  --radius-md: 18px;
+  --radius-lg: 28px;
+  --radius-pill: 999px;
+
+  /* Sombras elegantes */
+  --shadow-soft: 0 18px 40px -22px rgba(43, 30, 32, 0.18);
+  --shadow-hover: 0 26px 55px -20px rgba(126, 82, 88, 0.28);
+
+  /* Transiciones UI */
+  --ease-luxury: cubic-bezier(0.22, 1, 0.36, 1);
+}
