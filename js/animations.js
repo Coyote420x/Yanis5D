@@ -62,46 +62,42 @@ export function initAnimations() {
   const bottleFrame = document.getElementById('bottleFrame');
   const bottleOrbit = document.getElementById('bottleOrbit');
   const bottleImg = document.getElementById('bottleImg');
-  const bottleShadow = document.getElementById('bottleShadow');
-  const perfumeGlow = document.getElementById('perfumeGlow');
   const bgWordTop = document.getElementById('bgWordTop');
-  const bgWordBottom = document.getElementById('bgWordBottom');
   const perfumeStagePin = document.getElementById('perfumeStagePin');
-  const stageScrollCue = document.getElementById('stageScrollCue');
 
   // Entrada limpia al cargar la página
   const introTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
   introTl
-    .from('.stage-intro', {
-      y: 28,
+    .from(bgWordTop, {
+      scale: 0.92,
       opacity: 0,
-      duration: 0.9,
-      stagger: 0.08,
+      duration: 1.1,
       clearProps: 'transform,opacity',
     })
     .from(
       bottleFrame,
       {
-        y: 40,
+        y: 36,
         scale: 0.9,
         opacity: 0,
         duration: 1.1,
         clearProps: 'opacity',
       },
-      '-=0.75'
+      '-=0.85'
     )
     .from(
-      '.bottle-ring',
+      '.stage-intro',
       {
-        scale: 0.82,
+        y: 24,
         opacity: 0,
-        duration: 1.1,
-        stagger: 0.12,
+        duration: 0.85,
+        stagger: 0.1,
+        clearProps: 'transform,opacity',
       },
-      '-=0.85'
+      '-=0.75'
     );
 
-  // Flotación continua elegante del perfume + rotación lenta de anillos
+  // Flotación continua elegante del perfume
   if (bottleFrame) {
     gsap.to(bottleFrame, {
       y: -14,
@@ -111,31 +107,6 @@ export function initAnimations() {
       ease: 'sine.inOut',
     });
   }
-
-  if (bottleShadow) {
-    gsap.to(bottleShadow, {
-      scaleX: 0.86,
-      opacity: 0.5,
-      duration: 3.1,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut',
-    });
-  }
-
-  gsap.to('.bottle-ring--outer', {
-    rotation: 360,
-    duration: 46,
-    repeat: -1,
-    ease: 'none',
-  });
-
-  gsap.to('.bottle-ring--inner', {
-    rotation: -360,
-    duration: 34,
-    repeat: -1,
-    ease: 'none',
-  });
 
   // Inclinación 3D interactiva al mover el mouse sobre la escena de Perfumería
   if (perfumeStagePin && bottleOrbit && bottleImg) {
@@ -148,8 +119,8 @@ export function initAnimations() {
       const rect = perfumeStagePin.getBoundingClientRect();
       const nx = (e.clientX - rect.left) / rect.width - 0.5;
       const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      tiltY(nx * 16);
-      tiltX(-ny * 12);
+      tiltY(nx * 18);
+      tiltX(-ny * 14);
       imgShiftX(nx * -12);
       imgShiftY(ny * -10);
     });
@@ -179,12 +150,9 @@ export function initAnimations() {
     });
 
     stageScrollTl
-      .to(bgWordTop, { xPercent: -18, z: -60, ease: 'none' }, 0)
-      .to(bgWordBottom, { xPercent: 18, z: -60, ease: 'none' }, 0)
-      .to(bottleOrbit, { scale: 1.1, y: -18, z: 50, rotationY: 14, rotationX: -8, rotationZ: -2.5, ease: 'none' }, 0)
-      .to(bottleImg, { scale: 1.12, ease: 'none' }, 0)
-      .to(perfumeGlow, { scale: 1.35, opacity: 0.9, ease: 'none' }, 0)
-      .to(stageScrollCue, { opacity: 0, y: 12, ease: 'none' }, 0);
+      .to(bgWordTop, { scale: 1.14, letterSpacing: '0.18em', opacity: 0.25, ease: 'none' }, 0)
+      .to(bottleOrbit, { scale: 1.14, y: -12, z: 60, rotationZ: 2, rotationY: 12, rotationX: -6, ease: 'none' }, 0)
+      .to(bottleImg, { scale: 1.08, ease: 'none' }, 0);
   });
 
   // =========================================================================

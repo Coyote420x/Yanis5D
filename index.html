@@ -15,10 +15,10 @@
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
   <!-- Estilos organizados -->
-  <link rel="stylesheet" href="css/tokens.css?v=6" />
-  <link rel="stylesheet" href="css/base.css?v=6" />
-  <link rel="stylesheet" href="css/sections.css?v=6" />
-  <link rel="stylesheet" href="css/cart.css?v=6" />
+  <link rel="stylesheet" href="css/tokens.css?v=7" />
+  <link rel="stylesheet" href="css/base.css?v=7" />
+  <link rel="stylesheet" href="css/sections.css?v=7" />
+  <link rel="stylesheet" href="css/cart.css?v=7" />
 </head>
 <body>
   <!-- Escenario 3D interactivo (Three.js + ScrollTrigger) -->
@@ -29,13 +29,9 @@
     <div class="scroll-progress__bar" id="scrollProgressBar"></div>
   </div>
 
-  <!-- Navegación fija minimalista -->
+  <!-- Navegación fija minimalista: Links izquierda · Logo centro · Bolsa derecha -->
   <header class="site-header" id="siteHeader">
     <div class="site-header__inner">
-      <a href="#perfumeria" class="brand-logo" data-scroll-to="#perfumeria">
-        <span class="brand-logo__mark">YANIS</span><span class="brand-logo__accent">5D</span>
-      </a>
-
       <nav class="site-nav" aria-label="Categorías principales">
         <a href="#perfumeria" class="site-nav__link is-active" data-scroll-to="#perfumeria">Perfumería</a>
         <a href="#belleza" class="site-nav__link" data-scroll-to="#belleza">Belleza</a>
@@ -43,6 +39,10 @@
         <a href="#ropa" class="site-nav__link" data-scroll-to="#ropa">Ropa</a>
         <a href="#calzado" class="site-nav__link" data-scroll-to="#calzado">Calzado</a>
       </nav>
+
+      <a href="#perfumeria" class="brand-logo" data-scroll-to="#perfumeria">
+        <span class="brand-logo__mark">YANIS</span><span class="brand-logo__accent">5D</span>
+      </a>
 
       <div class="site-header__actions">
         <button type="button" class="cart-trigger" id="cartTrigger" aria-label="Abrir carrito de compras">
@@ -85,62 +85,46 @@
       <!-- Fondo sutil Rose Gold -->
       <div class="perfume-stage__ambient" aria-hidden="true"></div>
 
-      <!-- Escena fijada controlada por el scroll -->
+      <!-- Escena fijada limpia estilo editorial -->
       <div class="perfume-stage__viewport" id="perfumeStagePin">
-        <!-- Tipografía gigante arquitectónica que se separa con el scroll -->
+        <!-- Tipografía gigante única centrada detrás del frasco -->
         <div class="perfume-stage__bg-type" aria-hidden="true">
-          <span class="bg-word bg-word--top" id="bgWordTop">MISCELÁNEA</span>
-          <span class="bg-word bg-word--bottom" id="bgWordBottom">YANIS5D</span>
+          <span class="bg-word bg-word--center" id="bgWordTop">CCORI ROSÉ</span>
         </div>
 
-        <div class="container perfume-stage__grid">
-          <!-- Columna izquierda: ficha de Ccori Rosé -->
-          <div class="perfume-stage__left">
-            <div class="stage-price-block stage-intro">
-              <span class="stage-edition">Ccori Rosé Parfum · 50 ml Yanbal</span>
-              <p class="stage-copy" style="margin-top: 0.45rem; margin-bottom: 0; font-size: 0.96rem;">
-                Floral ambarado intenso · El aroma de la rosa en una versión moderna e impactante.
-              </p>
-            </div>
-          </div>
-
-          <!-- Centro: Frasco protagonista PNG sin fondo flotando con 3D tilt -->
-          <div class="perfume-stage__center">
-            <div class="bottle-orbit" id="bottleOrbit">
-              <div class="bottle-ring bottle-ring--outer" aria-hidden="true"></div>
-              <div class="bottle-ring bottle-ring--inner" aria-hidden="true"></div>
-
-              <div class="bottle-frame bottle-frame--floating" id="bottleFrame">
-                <img
-                  src="imagenes/Marcas/sin fondo/CCORI ROSE2.png"
-                  alt="Ccori Rosé Parfum 50 ml Yanbal"
-                  class="bottle-frame__img bottle-frame__img--cutout"
-                  id="bottleImg"
-                />
-                <div class="bottle-frame__sheen" aria-hidden="true"></div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Columna derecha: CTA limpio Ver catálogo -->
-          <div class="perfume-stage__right">
-            <div class="stage-actions stage-intro">
-              <a
-                href="#perfumeria-coleccion"
-                class="pill-cta"
-                id="heroExploreCatalog"
-                data-scroll-to="#perfumeria-coleccion"
-              >
-                <span class="pill-cta__text">Ver catálogo</span>
-                <span class="pill-cta__circle" aria-hidden="true">→</span>
-              </a>
+        <!-- Centro: Frasco protagonista flotando solo y ligeramente inclinado -->
+        <div class="perfume-stage__center">
+          <div class="bottle-orbit" id="bottleOrbit">
+            <div class="bottle-frame bottle-frame--floating" id="bottleFrame">
+              <img
+                src="imagenes/Marcas/sin fondo/CCORI ROSE2.png"
+                alt="Ccori Rosé Parfum 50 ml Yanbal"
+                class="bottle-frame__img bottle-frame__img--cutout"
+                id="bottleImg"
+              />
             </div>
           </div>
         </div>
 
-        <div class="stage-scroll-cue" id="stageScrollCue" aria-hidden="true">
-          <span>Desliza</span>
-          <div class="stage-scroll-cue__bar"></div>
+        <!-- Fila inferior: descripción esquina izquierda + botón esquina derecha -->
+        <div class="container perfume-stage__bottom">
+          <div class="perfume-stage__caption stage-intro">
+            <p class="stage-caption__text">
+              <strong>Ccori Rosé Parfum 50 ml Yanbal</strong> — floral ambarado intenso que fusiona notas jugosas de ciruela, rosa damascena y vainilla cremosa.
+            </p>
+          </div>
+
+          <div class="perfume-stage__cta stage-intro">
+            <a
+              href="#perfumeria-coleccion"
+              class="pill-cta"
+              id="heroExploreCatalog"
+              data-scroll-to="#perfumeria-coleccion"
+            >
+              <span class="pill-cta__text">Ver catálogo</span>
+              <span class="pill-cta__circle" aria-hidden="true">→</span>
+            </a>
+          </div>
         </div>
       </div>
 
@@ -267,6 +251,6 @@
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
   <!-- Módulos de la aplicación -->
-  <script type="module" src="js/main.js?v=6"></script>
+  <script type="module" src="js/main.js?v=7"></script>
 </body>
 </html>
