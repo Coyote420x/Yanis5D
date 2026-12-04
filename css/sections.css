@@ -416,7 +416,17 @@
   position: relative;
   padding: 7rem 0;
   overflow: clip;
+  perspective: 1400px;
+  transform-style: preserve-3d;
+  transform-origin: center center;
   will-change: clip-path, transform;
+}
+
+.perfume-catalog {
+  position: relative;
+  z-index: 2;
+  padding: 5.5rem 0 7rem;
+  perspective: 1400px;
 }
 
 .category-section--dark {
@@ -470,11 +480,14 @@
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2rem;
+  perspective: 1400px;
+  transform-style: preserve-3d;
 }
 
 /* Sección 03 (Hogar): Carril horizontal controlado por scroll */
 .horizontal-stage {
   overflow: hidden;
+  perspective: 1400px;
 }
 
 .horizontal-track {

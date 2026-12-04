@@ -179,9 +179,9 @@ export function initAnimations() {
     });
 
     stageScrollTl
-      .to(bgWordTop, { xPercent: -16, ease: 'none' }, 0)
-      .to(bgWordBottom, { xPercent: 16, ease: 'none' }, 0)
-      .to(bottleOrbit, { scale: 1.09, y: -18, rotationZ: -2.5, ease: 'none' }, 0)
+      .to(bgWordTop, { xPercent: -18, z: -60, ease: 'none' }, 0)
+      .to(bgWordBottom, { xPercent: 18, z: -60, ease: 'none' }, 0)
+      .to(bottleOrbit, { scale: 1.1, y: -18, z: 50, rotationY: 14, rotationX: -8, rotationZ: -2.5, ease: 'none' }, 0)
       .to(bottleImg, { scale: 1.12, ease: 'none' }, 0)
       .to(perfumeGlow, { scale: 1.35, opacity: 0.9, ease: 'none' }, 0)
       .to(stageScrollCue, { opacity: 0, y: 12, ease: 'none' }, 0);
@@ -242,8 +242,27 @@ export function initAnimations() {
   });
 
   // =========================================================================
-  // 7. TRANSICIONES ESPECTACULARES POR SECCIÓN
+  // 7. TRANSICIONES 3D EN PROFUNDIDAD (EJE Z + INCLINACIÓN) POR SECCIÓN
   // =========================================================================
+  const perfumeriaCards = document.querySelectorAll('#perfumeriaGrid .product-card');
+  if (perfumeriaCards.length) {
+    gsap.from(perfumeriaCards, {
+      z: -160,
+      y: 65,
+      rotationX: 14,
+      opacity: 0,
+      stagger: 0.12,
+      duration: 0.95,
+      ease: 'power3.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: {
+        trigger: '#perfumeria-coleccion',
+        start: 'top 82%',
+        once: true,
+      },
+    });
+  }
+
   const categorySections = gsap.utils.toArray('.category-section');
 
   categorySections.forEach((section) => {
@@ -253,9 +272,11 @@ export function initAnimations() {
 
     if (headerEl) {
       gsap.from(headerEl, {
-        y: 36,
+        y: 44,
+        z: -90,
+        rotationX: 12,
         opacity: 0,
-        duration: 0.85,
+        duration: 0.9,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
@@ -266,13 +287,30 @@ export function initAnimations() {
       });
     }
 
-    // 02. Belleza: Wipe suave tipo cortina + tarjetas escalonadas
+    // Inclinación 3D de salida cuando la sección sube hacia el borde superior
+    if (transitionType !== 'horizontal') {
+      gsap.to(section, {
+        rotationX: -6,
+        scale: 0.96,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: section,
+          start: 'bottom 55%',
+          end: 'bottom top',
+          scrub: 0.7,
+        },
+      });
+    }
+
+    // 02. Belleza: Wipe suave + tarjetas emergiendo desde el eje Z
     if (transitionType === 'stagger') {
       gsap.fromTo(
         section,
-        { clipPath: 'inset(5% 3% 0% 3% round 28px)' },
+        { clipPath: 'inset(5% 3% 0% 3% round 28px)', rotationX: 7, scale: 0.96 },
         {
           clipPath: 'inset(0% 0% 0% 0% round 0px)',
+          rotationX: 0,
+          scale: 1,
           ease: 'none',
           scrollTrigger: {
             trigger: section,
@@ -284,11 +322,14 @@ export function initAnimations() {
       );
 
       gsap.from(cards, {
-        y: 52,
-        scale: 0.95,
+        z: -180,
+        y: 65,
+        rotationX: 16,
+        rotationY: (i) => (i % 2 === 0 ? -8 : 8),
+        scale: 0.92,
         opacity: 0,
-        stagger: 0.12,
-        duration: 0.85,
+        stagger: 0.14,
+        duration: 0.95,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
@@ -299,7 +340,7 @@ export function initAnimations() {
       });
     }
 
-    // 03. Hogar: Galería horizontal fijada (pin) controlada por scroll vertical
+    // 03. Hogar: Galería horizontal fijada (pin) con ligera inclinación 3D
     if (transitionType === 'horizontal') {
       const track = section.querySelector('[data-horizontal-track]');
       if (track) {
@@ -323,11 +364,13 @@ export function initAnimations() {
       }
     }
 
-    // 04. Ropa: Lámina editorial ascendente con escala y revelado
+    // 04. Ropa: Lámina editorial 3D ascendente desde el fondo
     if (transitionType === 'stack') {
       gsap.from(section, {
-        y: 46,
-        scale: 0.97,
+        y: 55,
+        z: -120,
+        rotationX: 9,
+        scale: 0.95,
         ease: 'none',
         scrollTrigger: {
           trigger: section,
@@ -338,10 +381,13 @@ export function initAnimations() {
       });
 
       gsap.from(cards, {
-        y: 54,
+        z: -170,
+        y: 60,
+        rotationX: 15,
+        rotationY: (i) => (i % 2 === 0 ? 7 : -7),
         opacity: 0,
-        stagger: 0.12,
-        duration: 0.85,
+        stagger: 0.14,
+        duration: 0.95,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
@@ -352,13 +398,15 @@ export function initAnimations() {
       });
     }
 
-    // 05. Calzado: Cierre dramático en Bronce Rosado Oscuro con cortina curva
+    // 05. Calzado: Cierre dramático 3D en Bronce Rosado Oscuro
     if (transitionType === 'contrast') {
       gsap.fromTo(
         section,
-        { clipPath: 'inset(7% 3% 0% 3% round 38px 38px 0 0)' },
+        { clipPath: 'inset(7% 3% 0% 3% round 38px 38px 0 0)', rotationX: 8, scale: 0.96 },
         {
           clipPath: 'inset(0% 0% 0% 0% round 0px)',
+          rotationX: 0,
+          scale: 1,
           ease: 'none',
           scrollTrigger: {
             trigger: section,
@@ -370,10 +418,12 @@ export function initAnimations() {
       );
 
       gsap.from(cards, {
-        y: 50,
+        z: -180,
+        y: 60,
+        rotationX: 16,
         opacity: 0,
-        stagger: 0.12,
-        duration: 0.85,
+        stagger: 0.14,
+        duration: 0.95,
         ease: 'power3.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
