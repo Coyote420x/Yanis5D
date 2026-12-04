@@ -150,9 +150,9 @@ export function initAnimations() {
     });
 
     stageScrollTl
-      .to(bgWordTop, { scale: 1.14, letterSpacing: '0.18em', opacity: 0.25, ease: 'none' }, 0)
-      .to(bottleOrbit, { scale: 1.14, y: -12, z: 60, rotationZ: 2, rotationY: 12, rotationX: -6, ease: 'none' }, 0)
-      .to(bottleImg, { scale: 1.08, ease: 'none' }, 0);
+      .to(bgWordTop, { scale: 0.84, opacity: 0, y: -24, ease: 'none' }, 0)
+      .to(bottleOrbit, { scale: 1.24, y: -14, z: 75, rotationZ: 2, rotationY: 12, rotationX: -6, ease: 'none' }, 0)
+      .to(bottleImg, { scale: 1.12, ease: 'none' }, 0);
   });
 
   // =========================================================================

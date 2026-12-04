@@ -59,13 +59,14 @@
 
 .bg-word {
   font-family: var(--font-display);
-  font-size: clamp(5.2rem, 16vw, 15.5rem);
+  font-size: clamp(3rem, 11vw, 10.5rem);
   font-weight: 500;
-  line-height: 0.9;
-  letter-spacing: 0.08em;
+  line-height: 0.92;
+  letter-spacing: 0.06em;
+  max-width: 94vw;
   white-space: nowrap;
-  color: rgba(169, 110, 116, 0.14);
-  will-change: transform;
+  color: rgba(169, 110, 116, 0.22);
+  will-change: transform, opacity;
 }
 
 .bg-word--center {
@@ -85,7 +86,7 @@
 
 .bottle-orbit {
   position: relative;
-  width: min(82vw, 480px);
+  width: min(86vw, 560px);
   display: flex;
   align-items: center;
   justify-content: center;
