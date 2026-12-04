@@ -85,7 +85,7 @@
 
 .bottle-orbit {
   position: relative;
-  width: min(74vw, 390px);
+  width: min(82vw, 480px);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -695,7 +695,7 @@
 
 @media (max-width: 1024px) {
   .bottle-orbit {
-    width: min(74vw, 330px);
+    width: min(78vw, 380px);
   }
 
   .products-grid {
