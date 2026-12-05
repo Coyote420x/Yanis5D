@@ -23,6 +23,23 @@ export function initAnimations() {
       autoRaf: false,
       duration: 1.15,
       smoothWheel: true,
+      prevent: (node) => {
+        if (node.closest?.('.modal-overlay.is-open, .cart-drawer.is-open, .filter-sidebar')) {
+          return true;
+        }
+        let el = node;
+        while (el && el !== document.body && el !== document.documentElement) {
+          const style = window.getComputedStyle(el);
+          if (
+            (style.overflowY === 'auto' || style.overflowY === 'scroll') &&
+            el.scrollHeight > el.clientHeight
+          ) {
+            return true;
+          }
+          el = el.parentElement;
+        }
+        return false;
+      },
     });
 
     lenis.on('scroll', ScrollTrigger.update);
