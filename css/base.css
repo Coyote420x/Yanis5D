@@ -1,4 +1,4 @@
-/* ==========================================================================
+﻿/* ==========================================================================
    BASE Y LAYOUT — YANIS5D
    Nota: No usar scroll-behavior: smooth aquí porque Lenis gestiona el scroll.
    ========================================================================== */
@@ -48,7 +48,7 @@ body {
   background-color: var(--theme-bg);
   color: var(--theme-text);
   line-height: 1.6;
-  overflow-x: hidden;
+  overflow-x: clip;
   transition: background-color 0.7s var(--ease-luxury), color 0.5s var(--ease-luxury);
 }
 
