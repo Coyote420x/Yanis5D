@@ -65,13 +65,14 @@ export function initAnimations() {
   const bgWordTop = document.getElementById('bgWordTop');
   const perfumeStagePin = document.getElementById('perfumeStagePin');
 
-  // Entrada limpia al cargar la página
+  // Entrada limpia al cargar la página (en el contenedor padre para no chocar con ScrollTrigger)
+  const bgTypeWrap = document.querySelector('.perfume-stage__bg-type');
   const introTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
   introTl
-    .from(bgWordTop, {
-      scale: 0.92,
+    .from(bgTypeWrap, {
+      scale: 0.94,
       opacity: 0,
-      duration: 1.1,
+      duration: 1.0,
       clearProps: 'transform,opacity',
     })
     .from(
@@ -150,9 +151,19 @@ export function initAnimations() {
     });
 
     stageScrollTl
-      .to(bgWordTop, { scale: 0.84, opacity: 0, y: -24, ease: 'none' }, 0)
-      .to(bottleOrbit, { scale: 1.24, y: -14, z: 75, rotationZ: 2, rotationY: 12, rotationX: -6, ease: 'none' }, 0)
-      .to(bottleImg, { scale: 1.12, ease: 'none' }, 0);
+      .fromTo(
+        bgWordTop,
+        { scale: 1, opacity: 1, y: 0 },
+        { scale: 0.85, opacity: 0, y: -24, ease: 'power2.in', duration: 1 },
+        0
+      )
+      .fromTo(
+        bottleOrbit,
+        { scale: 1, y: 0, z: 0, rotationZ: -10, rotationY: 0, rotationX: 0 },
+        { scale: 1.24, y: -14, z: 75, rotationZ: 2, rotationY: 12, rotationX: -6, ease: 'none', duration: 1 },
+        0
+      )
+      .fromTo(bottleImg, { scale: 1 }, { scale: 1.12, ease: 'none', duration: 1 }, 0);
   });
 
   // =========================================================================
