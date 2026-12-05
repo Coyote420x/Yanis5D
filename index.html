@@ -15,10 +15,10 @@
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
   <!-- Estilos organizados -->
-  <link rel="stylesheet" href="css/tokens.css?v=37" />
-  <link rel="stylesheet" href="css/base.css?v=37" />
-  <link rel="stylesheet" href="css/sections.css?v=37" />
-  <link rel="stylesheet" href="css/cart.css?v=37" />
+  <link rel="stylesheet" href="css/tokens.css?v=38" />
+  <link rel="stylesheet" href="css/base.css?v=38" />
+  <link rel="stylesheet" href="css/sections.css?v=38" />
+  <link rel="stylesheet" href="css/cart.css?v=38" />
 </head>
 <body>
   <!-- Escenario 3D interactivo (Three.js + ScrollTrigger) -->
@@ -29,9 +29,15 @@
     <div class="scroll-progress__bar" id="scrollProgressBar"></div>
   </div>
 
-  <!-- Navegación fija minimalista: Links izquierda · Logo centro · Bolsa derecha -->
+  <!-- Navegación flotante estilo Symboolic: Logo izquierda · Links centro · Acciones derecha -->
   <header class="site-header" id="siteHeader">
     <div class="site-header__inner">
+      <div class="site-header__left">
+        <a href="index.html" class="brand-logo">
+          <span class="brand-logo__mark">YANIS</span><span class="brand-logo__accent">5D</span>
+        </a>
+      </div>
+
       <nav class="site-nav" aria-label="Categorías principales">
         <a href="catalogo.html#perfumeria" class="site-nav__link">Perfumería</a>
         <a href="catalogo.html#belleza" class="site-nav__link">Belleza</a>
@@ -39,10 +45,6 @@
         <a href="catalogo.html#ropa" class="site-nav__link">Ropa</a>
         <a href="catalogo.html#calzado" class="site-nav__link">Calzado</a>
       </nav>
-
-      <a href="index.html" class="brand-logo">
-        <span class="brand-logo__mark">YANIS</span><span class="brand-logo__accent">5D</span>
-      </a>
 
       <div class="site-header__actions">
         <button type="button" class="auth-trigger" id="authTrigger" aria-label="Iniciar sesión o crear cuenta" title="Iniciar sesión">
@@ -130,7 +132,7 @@
                   class="pill-cta"
                   id="heroExploreCatalog"
                 >
-                  <span class="pill-cta__text">Ver catálogo</span>
+                  <span class="pill-cta__text">Ver perfumes</span>
                   <span class="pill-cta__circle" aria-hidden="true">→</span>
                 </a>
               </div>
@@ -146,9 +148,9 @@
           id="belleza"
           style="--card-index: 2;"
           data-card-index="1"
-          data-theme-bg="#F7E4E5"
-          data-theme-text="#2B1E20"
-          data-theme-accent="#B46D76"
+          data-theme-bg="#F3ECF9"
+          data-theme-text="#261E2E"
+          data-theme-accent="#7D5BA6"
           data-theme-dark="false"
         >
           <div class="showcase-card__ambient showcase-card__ambient--belleza" aria-hidden="true"></div>
@@ -196,9 +198,9 @@
           id="hogar"
           style="--card-index: 3;"
           data-card-index="2"
-          data-theme-bg="#F3EAE0"
-          data-theme-text="#2B1E20"
-          data-theme-accent="#9D765B"
+          data-theme-bg="#F3E6D6"
+          data-theme-text="#2C2119"
+          data-theme-accent="#A86E44"
           data-theme-dark="false"
         >
           <div class="showcase-card__ambient showcase-card__ambient--hogar" aria-hidden="true"></div>
@@ -246,9 +248,9 @@
           id="ropa"
           style="--card-index: 4;"
           data-card-index="3"
-          data-theme-bg="#ECDCDD"
-          data-theme-text="#2B1E20"
-          data-theme-accent="#8E5860"
+          data-theme-bg="#E4EFE9"
+          data-theme-text="#1C2A24"
+          data-theme-accent="#49705E"
           data-theme-dark="false"
         >
           <div class="showcase-card__ambient showcase-card__ambient--ropa" aria-hidden="true"></div>
@@ -290,13 +292,13 @@
       </div>
 
       <!-- 05 · CALZADO -->
-      <div class="showcase-slot showcase-slot--last" style="--card-index: 5;" data-slot-index="4">
+      <div class="showcase-slot showcase-slot--before-footer" style="--card-index: 5;" data-slot-index="4">
         <section
           class="showcase-card showcase-card--calzado"
           id="calzado"
           style="--card-index: 5;"
           data-card-index="4"
-          data-theme-bg="#23171A"
+          data-theme-bg="#121622"
           data-theme-text="#FAF5F4"
           data-theme-accent="#E2A8AC"
           data-theme-dark="true"
@@ -337,6 +339,55 @@
             </div>
           </div>
         </section>
+      </div>
+
+      <!-- 06 · CIERRE NEGRO A MEDIA PANTALLA (QUIÉNES SOMOS) -->
+      <div class="showcase-slot showcase-slot--footer" style="--card-index: 6;">
+        <footer
+          class="showcase-footer-card"
+          id="nosotros"
+          data-theme-bg="#0B0A0B"
+          data-theme-text="#FAF5F4"
+          data-theme-accent="#E2A8AC"
+          data-theme-dark="true"
+        >
+          <div class="container showcase-footer-card__inner">
+            <div class="showcase-footer-card__brand">
+              <p class="showcase-footer-card__eyebrow">Quiénes somos</p>
+              <a href="index.html" class="brand-logo brand-logo--light">
+                <span class="brand-logo__mark">YANIS</span><span class="brand-logo__accent">5D</span>
+              </a>
+              <p class="showcase-footer-card__copy">
+                Somos una boutique digital colombiana que reúne lo mejor de <strong>Yanbal, Avon, Ésika, L’BEL, Leonisa y Natura</strong> en cinco universos: perfumería, belleza, hogar, ropa y calzado, con atención cercana y pedidos directos por WhatsApp.
+              </p>
+            </div>
+
+            <div class="showcase-footer-card__col">
+              <h3 class="showcase-footer-card__heading">Explorar</h3>
+              <ul class="showcase-footer-card__list">
+                <li><a href="catalogo.html#perfumeria">01 · Perfumería</a></li>
+                <li><a href="catalogo.html#belleza">02 · Belleza</a></li>
+                <li><a href="catalogo.html#hogar">03 · Hogar</a></li>
+                <li><a href="catalogo.html#ropa">04 · Ropa</a></li>
+                <li><a href="catalogo.html#calzado">05 · Calzado</a></li>
+              </ul>
+            </div>
+
+            <div class="showcase-footer-card__col">
+              <h3 class="showcase-footer-card__heading">Atención directa</h3>
+              <ul class="showcase-footer-card__list">
+                <li><a href="https://wa.me/573144381032" target="_blank" rel="noopener noreferrer">WhatsApp · +57 314 438 1032</a></li>
+                <li><span>Envíos a toda Colombia</span></li>
+                <li><span>Asesoría personalizada en cada pedido</span></li>
+              </ul>
+            </div>
+          </div>
+
+          <div class="container showcase-footer-card__bottom">
+            <span>© <span id="footerYear">2026</span> YANIS5D · Todos los derechos reservados.</span>
+            <span>Perfumería · Belleza · Hogar · Ropa · Calzado</span>
+          </div>
+        </footer>
       </div>
     </div>
 
@@ -442,6 +493,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=37"></script>
+  <script type="module" src="js/main.js?v=38"></script>
 </body>
 </html>

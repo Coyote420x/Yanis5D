@@ -142,7 +142,8 @@ export function initAnimations() {
   // Coreografía unificada de 2 fases en las 5 cartas de presentación:
   // Fase 1 (0 -> 85svh): zoom + rotación 3D del producto y desaparición de las letras de fondo
   // Fase 2 (85svh -> 185svh): la carta queda fija y la siguiente se sobrepone desde abajo
-  const showcaseSlots = gsap.utils.toArray('.showcase-slot');
+  const showcaseSlots = gsap.utils.toArray('.showcase-slot[data-slot-index]');
+  const footerSlot = document.querySelector('.showcase-slot--footer');
   const showcaseCards = gsap.utils.toArray('.showcase-card');
   const showcaseRail = document.getElementById('showcaseRail');
   const railDots = [...document.querySelectorAll('.showcase-rail__dot')];
@@ -230,8 +231,8 @@ export function initAnimations() {
       }
     }
 
-    // FASE 2: Profundidad sutil mientras la siguiente carta entra desde abajo y se sobrepone
-    const nextSlot = showcaseSlots[idx + 1];
+    // FASE 2: Profundidad sutil mientras la siguiente carta (o el cierre negro) entra desde abajo
+    const nextSlot = showcaseSlots[idx + 1] || footerSlot;
     if (nextSlot && innerViewport) {
       gsap.to(innerViewport, {
         scale: 0.93,
