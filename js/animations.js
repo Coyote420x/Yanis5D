@@ -139,76 +139,98 @@ export function initAnimations() {
       );
   }
 
-  // Flotación continua elegante del perfume
-  if (bottleFrame) {
-    gsap.to(bottleFrame, {
-      y: -14,
-      duration: 3.1,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut',
-    });
-  }
+  // Flotación continua elegante e inclinación 3D en las 5 cartas de presentación
+  const showcaseCards = gsap.utils.toArray('.showcase-card');
+  const showcaseRail = document.getElementById('showcaseRail');
+  const railDots = [...document.querySelectorAll('.showcase-rail__dot')];
 
-  // Inclinación 3D interactiva al mover el mouse sobre la escena de Perfumería
-  if (perfumeStagePin && bottleOrbit && bottleImg) {
-    const tiltX = gsap.quickTo(bottleOrbit, 'rotationX', { duration: 0.55, ease: 'power3.out' });
-    const tiltY = gsap.quickTo(bottleOrbit, 'rotationY', { duration: 0.55, ease: 'power3.out' });
-    const imgShiftX = gsap.quickTo(bottleImg, 'x', { duration: 0.6, ease: 'power3.out' });
-    const imgShiftY = gsap.quickTo(bottleImg, 'y', { duration: 0.6, ease: 'power3.out' });
+  showcaseCards.forEach((card, idx) => {
+    const floatFrame = card.querySelector('.showcase-hero-frame');
+    const orbit = card.querySelector('.showcase-hero-orbit');
+    const heroImg = card.querySelector('.bottle-frame__img');
 
-    perfumeStagePin.addEventListener('pointermove', (e) => {
-      const rect = perfumeStagePin.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      tiltY(nx * 16);
-      tiltX(-ny * 12);
-      imgShiftX(nx * -10);
-      imgShiftY(ny * -8);
-    });
+    if (floatFrame) {
+      gsap.to(floatFrame, {
+        y: -12,
+        duration: 3.0 + idx * 0.22,
+        repeat: -1,
+        yoyo: true,
+        ease: 'sine.inOut',
+      });
+    }
 
-    perfumeStagePin.addEventListener('pointerleave', () => {
-      tiltX(0);
-      tiltY(0);
-      imgShiftX(0);
-      imgShiftY(0);
-    });
-  }
+    if (orbit && heroImg) {
+      const tiltX = gsap.quickTo(orbit, 'rotationX', { duration: 0.55, ease: 'power3.out' });
+      const tiltY = gsap.quickTo(orbit, 'rotationY', { duration: 0.55, ease: 'power3.out' });
+      const imgShiftX = gsap.quickTo(heroImg, 'x', { duration: 0.6, ease: 'power3.out' });
+      const imgShiftY = gsap.quickTo(heroImg, 'y', { duration: 0.6, ease: 'power3.out' });
 
-  // Coreografía vinculada al scroll en la apertura (Desktop)
-  const mm = gsap.matchMedia();
-  mm.add('(min-width: 1025px)', () => {
-    if (!perfumeStagePin || !bgWordTop) return;
+      card.addEventListener('pointermove', (e) => {
+        const rect = card.getBoundingClientRect();
+        const nx = (e.clientX - rect.left) / rect.width - 0.5;
+        const ny = (e.clientY - rect.top) / rect.height - 0.5;
+        tiltY(nx * 15);
+        tiltX(-ny * 11);
+        imgShiftX(nx * -9);
+        imgShiftY(ny * -7);
+      });
 
-    const stageScrollTl = gsap.timeline({
-      scrollTrigger: {
-        trigger: perfumeStagePin,
-        start: 'top top',
-        end: '+=85%',
-        pin: true,
-        scrub: 1,
-        anticipatePin: 1,
-      },
-    });
+      card.addEventListener('pointerleave', () => {
+        tiltX(0);
+        tiltY(0);
+        imgShiftX(0);
+        imgShiftY(0);
+      });
+    }
 
-    stageScrollTl
-      .fromTo(
-        bottleOrbit,
-        { scale: 1, y: 0, z: 0, rotationZ: -10, rotationY: -6, rotationX: 4 },
-        { scale: 1.24, y: -14, z: 75, rotationZ: 2, rotationY: 16, rotationX: -6, ease: 'none', duration: 1 },
-        0
-      )
-      .fromTo(bottleImg, { scale: 1 }, { scale: 1.12, ease: 'none', duration: 1 }, 0);
-
-    if (bgWordTop && bgWordTop.dataset.renderedInWater !== 'true') {
-      stageScrollTl.fromTo(
-        bgWordTop,
-        { scale: 1, opacity: 1, y: 0 },
-        { scale: 0.85, opacity: 0, y: -24, ease: 'power2.in', duration: 1 },
-        0
-      );
+    // Efecto de profundidad al sobreponerse la siguiente carta desde abajo
+    const nextCard = showcaseCards[idx + 1];
+    const innerViewport = card.querySelector('.showcase-card__viewport');
+    if (nextCard && innerViewport) {
+      gsap.to(innerViewport, {
+        scale: 0.93,
+        opacity: 0.68,
+        ease: 'none',
+        scrollTrigger: {
+          trigger: nextCard,
+          start: 'top bottom',
+          end: 'top top',
+          scrub: true,
+        },
+      });
     }
   });
+
+  // Navegación del indicador lateral 01–05
+  if (showcaseCards.length && railDots.length) {
+    const setActiveRail = (activeIdx) => {
+      railDots.forEach((dot, i) => dot.classList.toggle('is-active', i === activeIdx));
+      const isDark = showcaseCards[activeIdx]?.dataset.themeDark === 'true';
+      showcaseRail?.classList.toggle('is-dark', isDark);
+    };
+
+    showcaseCards.forEach((card, idx) => {
+      ScrollTrigger.create({
+        trigger: card,
+        start: 'top 55%',
+        end: 'bottom 55%',
+        onEnter: () => setActiveRail(idx),
+        onEnterBack: () => setActiveRail(idx),
+      });
+    });
+
+    railDots.forEach((dot) => {
+      dot.addEventListener('click', () => {
+        const idx = Number(dot.dataset.cardTarget || 0);
+        const targetY = idx * window.innerHeight;
+        if (lenis) {
+          lenis.scrollTo(targetY, { duration: 1.05 });
+        } else {
+          window.scrollTo({ top: targetY, behavior: 'smooth' });
+        }
+      });
+    });
+  }
 
   // =========================================================================
   // 5. CAMBIO DINÁMICO DE PALETA Y CONTRASTE DEL HEADER POR SECCIÓN

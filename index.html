@@ -15,10 +15,10 @@
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
   <!-- Estilos organizados -->
-  <link rel="stylesheet" href="css/tokens.css?v=35" />
-  <link rel="stylesheet" href="css/base.css?v=35" />
-  <link rel="stylesheet" href="css/sections.css?v=35" />
-  <link rel="stylesheet" href="css/cart.css?v=35" />
+  <link rel="stylesheet" href="css/tokens.css?v=36" />
+  <link rel="stylesheet" href="css/base.css?v=36" />
+  <link rel="stylesheet" href="css/sections.css?v=36" />
+  <link rel="stylesheet" href="css/cart.css?v=36" />
 </head>
 <body>
   <!-- Escenario 3D interactivo (Three.js + ScrollTrigger) -->
@@ -80,61 +80,264 @@
   </header>
 
   <main id="mainContent">
-    <!-- PORTADA LIMPIA EXCLUSIVA (SIN TARJETAS DEBAJO) -->
-    <section
-      class="perfume-stage"
-      id="perfumeria"
-      data-theme-bg="#FAF5F4"
-      data-theme-text="#2B1E20"
-      data-theme-accent="#B57B52"
-      data-theme-dark="false"
-    >
-      <div class="perfume-stage__ambient" aria-hidden="true"></div>
+    <!-- 5 CARTAS DE PRESENTACIÓN APILADAS CON SUPERPOSICIÓN AL HACER SCROLL -->
+    <div class="showcase-stack" id="showcaseStack">
+      <!-- 01 · PERFUMERÍA -->
+      <section
+        class="showcase-card perfume-stage"
+        id="perfumeria"
+        style="--card-index: 1;"
+        data-card-index="0"
+        data-theme-bg="#FAF5F4"
+        data-theme-text="#2B1E20"
+        data-theme-accent="#B57B52"
+        data-theme-dark="false"
+      >
+        <div class="perfume-stage__ambient" aria-hidden="true"></div>
 
-      <!-- Escena fijada limpia estilo editorial con simulación de agua sobre degradado -->
-      <div class="perfume-stage__viewport" id="perfumeStagePin">
-        <canvas id="waterRippleCanvas" class="water-canvas" aria-hidden="true"></canvas>
+        <div class="perfume-stage__viewport showcase-card__viewport" id="perfumeStagePin">
+          <canvas id="waterRippleCanvas" class="water-canvas" aria-hidden="true"></canvas>
 
-        <!-- Tipografía gigante única centrada detrás del frasco -->
-        <div class="perfume-stage__bg-type" aria-hidden="true">
-          <span class="bg-word bg-word--center" id="bgWordTop">CCORI ROSÉ</span>
-        </div>
+          <div class="perfume-stage__bg-type" aria-hidden="true">
+            <span class="bg-word bg-word--center" id="bgWordTop">CCORI ROSÉ</span>
+          </div>
 
-        <!-- Centro: Frasco original flotando solo y ligeramente inclinado -->
-        <div class="perfume-stage__center">
-          <div class="bottle-orbit" id="bottleOrbit">
-            <div class="bottle-frame bottle-frame--floating" id="bottleFrame">
-              <img
-                src="imagenes/Marcas/sin fondo/CCORI ROSE2.png"
-                alt="Ccori Rosé Parfum 50 ml Yanbal"
-                class="bottle-frame__img bottle-frame__img--cutout"
-                id="bottleImg"
-              />
+          <div class="perfume-stage__center">
+            <div class="bottle-orbit showcase-hero-orbit" id="bottleOrbit">
+              <div class="bottle-frame bottle-frame--floating showcase-hero-frame" id="bottleFrame">
+                <img
+                  src="imagenes/Marcas/sin fondo/CCORI ROSE2.png"
+                  alt="Ccori Rosé Parfum 50 ml Yanbal"
+                  class="bottle-frame__img bottle-frame__img--cutout"
+                  id="bottleImg"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="container perfume-stage__bottom">
+            <div class="perfume-stage__caption stage-intro">
+              <p class="showcase-card__index">01 · Perfumería</p>
+              <p class="stage-caption__text">
+                <strong>Ccori Rosé Parfum 50 ml Yanbal</strong> — floral ambarado intenso que fusiona notas jugosas de ciruela, rosa damascena y vainilla cremosa.
+              </p>
+            </div>
+
+            <div class="perfume-stage__cta stage-intro">
+              <a
+                href="catalogo.html#perfumeria"
+                class="pill-cta"
+                id="heroExploreCatalog"
+              >
+                <span class="pill-cta__text">Ver catálogo</span>
+                <span class="pill-cta__circle" aria-hidden="true">→</span>
+              </a>
             </div>
           </div>
         </div>
+      </section>
 
-        <!-- Fila inferior: descripción esquina izquierda + botón esquina derecha -->
-        <div class="container perfume-stage__bottom">
-          <div class="perfume-stage__caption stage-intro">
-            <p class="stage-caption__text">
-              <strong>Ccori Rosé Parfum 50 ml Yanbal</strong> — floral ambarado intenso que fusiona notas jugosas de ciruela, rosa damascena y vainilla cremosa.
-            </p>
+      <!-- 02 · BELLEZA -->
+      <section
+        class="showcase-card showcase-card--belleza"
+        id="belleza"
+        style="--card-index: 2;"
+        data-card-index="1"
+        data-theme-bg="#F7E4E5"
+        data-theme-text="#2B1E20"
+        data-theme-accent="#B46D76"
+        data-theme-dark="false"
+      >
+        <div class="showcase-card__ambient showcase-card__ambient--belleza" aria-hidden="true"></div>
+
+        <div class="perfume-stage__viewport showcase-card__viewport">
+          <div class="perfume-stage__bg-type" aria-hidden="true">
+            <span class="bg-word bg-word--center bg-word--belleza">BELLEZA</span>
           </div>
 
-          <div class="perfume-stage__cta stage-intro">
-            <a
-              href="catalogo.html"
-              class="pill-cta"
-              id="heroExploreCatalog"
-            >
-              <span class="pill-cta__text">Ver catálogo</span>
-              <span class="pill-cta__circle" aria-hidden="true">→</span>
-            </a>
+          <div class="perfume-stage__center">
+            <div class="bottle-orbit showcase-hero-orbit">
+              <div class="bottle-frame bottle-frame--floating showcase-hero-frame">
+                <img
+                  src="imagenes/portada/belleza-hero.png"
+                  alt="Sérum Luminoso Rose Glow"
+                  class="bottle-frame__img bottle-frame__img--cutout showcase-hero-img"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="container perfume-stage__bottom">
+            <div class="perfume-stage__caption">
+              <p class="showcase-card__index">02 · Belleza</p>
+              <p class="stage-caption__text">
+                <strong>Sérum Luminoso Rose Glow</strong> — cuidado facial botánico y maquillaje satinado diseñado para resaltar tu brillo natural.
+              </p>
+            </div>
+
+            <div class="perfume-stage__cta">
+              <a href="catalogo.html#belleza" class="pill-cta">
+                <span class="pill-cta__text">Ver belleza</span>
+                <span class="pill-cta__circle" aria-hidden="true">→</span>
+              </a>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
+
+      <!-- 03 · HOGAR -->
+      <section
+        class="showcase-card showcase-card--hogar"
+        id="hogar"
+        style="--card-index: 3;"
+        data-card-index="2"
+        data-theme-bg="#F3EAE0"
+        data-theme-text="#2B1E20"
+        data-theme-accent="#9D765B"
+        data-theme-dark="false"
+      >
+        <div class="showcase-card__ambient showcase-card__ambient--hogar" aria-hidden="true"></div>
+
+        <div class="perfume-stage__viewport showcase-card__viewport">
+          <div class="perfume-stage__bg-type" aria-hidden="true">
+            <span class="bg-word bg-word--center bg-word--hogar">HOGAR</span>
+          </div>
+
+          <div class="perfume-stage__center">
+            <div class="bottle-orbit showcase-hero-orbit showcase-hero-orbit--wide">
+              <div class="bottle-frame bottle-frame--floating showcase-hero-frame">
+                <img
+                  src="imagenes/portada/hogar-hero.png"
+                  alt="Vela Artesanal Cera de Soya"
+                  class="bottle-frame__img bottle-frame__img--cutout showcase-hero-img"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="container perfume-stage__bottom">
+            <div class="perfume-stage__caption">
+              <p class="showcase-card__index">03 · Hogar</p>
+              <p class="stage-caption__text">
+                <strong>Vela Artesanal Cera de Soya</strong> — aromas envolventes y piezas minimalistas que transforman cada espacio en un refugio elegante.
+              </p>
+            </div>
+
+            <div class="perfume-stage__cta">
+              <a href="catalogo.html#hogar" class="pill-cta">
+                <span class="pill-cta__text">Ver hogar</span>
+                <span class="pill-cta__circle" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 04 · ROPA -->
+      <section
+        class="showcase-card showcase-card--ropa"
+        id="ropa"
+        style="--card-index: 4;"
+        data-card-index="3"
+        data-theme-bg="#ECDCDD"
+        data-theme-text="#2B1E20"
+        data-theme-accent="#8E5860"
+        data-theme-dark="false"
+      >
+        <div class="showcase-card__ambient showcase-card__ambient--ropa" aria-hidden="true"></div>
+
+        <div class="perfume-stage__viewport showcase-card__viewport">
+          <div class="perfume-stage__bg-type" aria-hidden="true">
+            <span class="bg-word bg-word--center bg-word--ropa">ROPA</span>
+          </div>
+
+          <div class="perfume-stage__center">
+            <div class="bottle-orbit showcase-hero-orbit showcase-hero-orbit--straight">
+              <div class="bottle-frame bottle-frame--floating showcase-hero-frame">
+                <img
+                  src="imagenes/portada/ropa-hero.png"
+                  alt="Blazer Estructurado Rose"
+                  class="bottle-frame__img bottle-frame__img--cutout showcase-hero-img"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="container perfume-stage__bottom">
+            <div class="perfume-stage__caption">
+              <p class="showcase-card__index">04 · Ropa</p>
+              <p class="stage-caption__text">
+                <strong>Blazer Estructurado Rose</strong> — siluetas modernas, telas con caída impecable y tonos suaves pensados para destacar con sutileza.
+              </p>
+            </div>
+
+            <div class="perfume-stage__cta">
+              <a href="catalogo.html#ropa" class="pill-cta">
+                <span class="pill-cta__text">Ver ropa</span>
+                <span class="pill-cta__circle" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 05 · CALZADO -->
+      <section
+        class="showcase-card showcase-card--calzado"
+        id="calzado"
+        style="--card-index: 5;"
+        data-card-index="4"
+        data-theme-bg="#23171A"
+        data-theme-text="#FAF5F4"
+        data-theme-accent="#E2A8AC"
+        data-theme-dark="true"
+      >
+        <div class="showcase-card__ambient showcase-card__ambient--calzado" aria-hidden="true"></div>
+
+        <div class="perfume-stage__viewport showcase-card__viewport">
+          <div class="perfume-stage__bg-type" aria-hidden="true">
+            <span class="bg-word bg-word--center bg-word--calzado">CALZADO</span>
+          </div>
+
+          <div class="perfume-stage__center">
+            <div class="bottle-orbit showcase-hero-orbit showcase-hero-orbit--straight">
+              <div class="bottle-frame bottle-frame--floating showcase-hero-frame">
+                <img
+                  src="imagenes/portada/calzado-hero.png"
+                  alt="Sandalia Tacón Aura Rose"
+                  class="bottle-frame__img bottle-frame__img--cutout showcase-hero-img"
+                />
+              </div>
+            </div>
+          </div>
+
+          <div class="container perfume-stage__bottom">
+            <div class="perfume-stage__caption">
+              <p class="showcase-card__index">05 · Calzado</p>
+              <p class="stage-caption__text">
+                <strong>Sandalia Tacón Aura Rose</strong> — el cierre perfecto de cada look: acabado metalizado, diseño sofisticado y comodidad en cada paso.
+              </p>
+            </div>
+
+            <div class="perfume-stage__cta">
+              <a href="catalogo.html#calzado" class="pill-cta pill-cta--light">
+                <span class="pill-cta__text">Ver calzado</span>
+                <span class="pill-cta__circle" aria-hidden="true">→</span>
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Indicador lateral minimalista de las 5 cartas -->
+    <nav class="showcase-rail" id="showcaseRail" aria-label="Navegar cartas de presentación">
+      <button type="button" class="showcase-rail__dot is-active" data-card-target="0" aria-label="01 Perfumería" title="01 · Perfumería"><span>01</span></button>
+      <button type="button" class="showcase-rail__dot" data-card-target="1" aria-label="02 Belleza" title="02 · Belleza"><span>02</span></button>
+      <button type="button" class="showcase-rail__dot" data-card-target="2" aria-label="03 Hogar" title="03 · Hogar"><span>03</span></button>
+      <button type="button" class="showcase-rail__dot" data-card-target="3" aria-label="04 Ropa" title="04 · Ropa"><span>04</span></button>
+      <button type="button" class="showcase-rail__dot" data-card-target="4" aria-label="05 Calzado" title="05 · Calzado"><span>05</span></button>
+    </nav>
   </main>
 
   <!-- CARRITO LATERAL (DRAWER) -->
@@ -229,6 +432,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=35"></script>
+  <script type="module" src="js/main.js?v=36"></script>
 </body>
 </html>

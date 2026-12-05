@@ -75,12 +75,30 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
       }
 
       if (currentMain) {
+        const liveCards = [...currentMain.querySelectorAll('.showcase-card')];
+        const liveTops = liveCards.map((c) => c.getBoundingClientRect().top);
         const clonedMain = currentMain.cloneNode(true);
         if (waterSnapImg) {
           clonedMain.querySelector('#waterRippleCanvas')?.replaceWith(waterSnapImg);
         }
+        if (liveCards.length) {
+          const clonedStack = clonedMain.querySelector('.showcase-stack');
+          if (clonedStack) {
+            clonedStack.style.position = 'relative';
+            clonedStack.style.height = '100vh';
+          }
+          const clonedCards = [...clonedMain.querySelectorAll('.showcase-card')];
+          clonedCards.forEach((c, idx) => {
+            c.style.position = 'absolute';
+            c.style.top = `${liveTops[idx]}px`;
+            c.style.left = '0';
+            c.style.width = '100%';
+            c.style.height = '100vh';
+          });
+        } else if (savedScrollY > 0) {
+          clonedMain.style.transform = `translateY(-${savedScrollY}px)`;
+        }
         stripIds(clonedMain);
-        if (savedScrollY > 0) clonedMain.style.transform = `translateY(-${savedScrollY}px)`;
         snapshotLayer.appendChild(clonedMain);
       }
       if (currentHeader) {

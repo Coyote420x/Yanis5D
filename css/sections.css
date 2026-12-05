@@ -2,10 +2,240 @@
    APERTURA EDITORIAL PERFUMERÍA + SECCIONES Y TARJETAS — YANIS5D
    ========================================================================== */
 
-/* APERTURA EDITORIAL LIMPIA: 01 PERFUMERÍA */
-.perfume-stage {
+/* APERTURA EDITORIAL LIMPIA: 5 CARTAS DE PRESENTACIÓN APILADAS */
+.showcase-stack {
   position: relative;
-  overflow: clip;
+}
+
+.showcase-card {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  min-height: 100svh;
+  z-index: var(--card-index, 1);
+  overflow: hidden;
+  box-shadow: 0 -24px 68px rgba(31, 20, 23, 0.16);
+}
+
+.showcase-card:first-child {
+  box-shadow: none;
+}
+
+.showcase-card__viewport {
+  height: 100%;
+  transform-origin: center center;
+  will-change: transform, opacity;
+}
+
+.showcase-card__ambient {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.showcase-card__ambient--belleza {
+  background: radial-gradient(
+    ellipse 64% 60% at 50% 48%,
+    #fffafa 0%,
+    #fae5e7 46%,
+    #eac5ca 78%,
+    #d6a3ac 100%
+  );
+}
+
+.showcase-card__ambient--hogar {
+  background: radial-gradient(
+    ellipse 64% 60% at 50% 48%,
+    #fdfbf7 0%,
+    #f5ece2 46%,
+    #e5d3c0 78%,
+    #ceb69f 100%
+  );
+}
+
+.showcase-card__ambient--ropa {
+  background: radial-gradient(
+    ellipse 64% 60% at 50% 48%,
+    #fbf6f6 0%,
+    #efe0e0 46%,
+    #dcc2c3 78%,
+    #c39fa3 100%
+  );
+}
+
+.showcase-card__ambient--calzado {
+  background: radial-gradient(
+    ellipse 64% 60% at 50% 46%,
+    #412b30 0%,
+    #2e1e22 46%,
+    #211418 78%,
+    #150c0f 100%
+  );
+}
+
+.showcase-card__index {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--rg-bronze);
+  margin-bottom: 0.45rem;
+}
+
+.showcase-hero-orbit--straight {
+  transform: rotate(0deg);
+}
+
+.showcase-hero-orbit--wide {
+  width: min(86vw, 480px);
+  transform: rotate(0deg);
+}
+
+.showcase-hero-img {
+  max-height: min(52svh, 450px);
+  width: auto;
+  margin-inline: auto;
+  filter: drop-shadow(0 28px 42px rgba(43, 30, 32, 0.22));
+}
+
+.bg-word--belleza {
+  background: linear-gradient(180deg, rgba(164, 96, 108, 0.44) 0%, rgba(180, 109, 118, 0.24) 55%, rgba(180, 109, 118, 0.03) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.bg-word--hogar {
+  background: linear-gradient(180deg, rgba(138, 102, 74, 0.44) 0%, rgba(157, 118, 91, 0.24) 55%, rgba(157, 118, 91, 0.03) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.bg-word--ropa {
+  background: linear-gradient(180deg, rgba(126, 78, 86, 0.44) 0%, rgba(142, 88, 96, 0.24) 55%, rgba(142, 88, 96, 0.03) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+.bg-word--calzado {
+  background: linear-gradient(180deg, rgba(243, 213, 212, 0.46) 0%, rgba(226, 168, 172, 0.24) 55%, rgba(226, 168, 172, 0.04) 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+}
+
+/* Contraste oscuro editorial para 05 · Calzado */
+.showcase-card--calzado {
+  color: var(--rg-pearl);
+  box-shadow: 0 -28px 80px rgba(10, 5, 7, 0.45);
+}
+
+.showcase-card--calzado .showcase-card__index {
+  color: var(--rg-blush);
+}
+
+.showcase-card--calzado .stage-caption__text {
+  color: rgba(250, 245, 244, 0.78);
+}
+
+.showcase-card--calzado .stage-caption__text strong {
+  color: var(--rg-pearl);
+}
+
+.showcase-card--calzado .showcase-hero-img {
+  filter: drop-shadow(0 30px 48px rgba(0, 0, 0, 0.52));
+}
+
+.pill-cta--light {
+  border-color: rgba(243, 213, 212, 0.42);
+  background: rgba(250, 245, 244, 0.1);
+  color: var(--rg-pearl);
+}
+
+.pill-cta--light:hover {
+  background: rgba(250, 245, 244, 0.18);
+  border-color: var(--rg-blush);
+}
+
+.pill-cta--light .pill-cta__circle {
+  background: var(--rg-blush);
+  color: #23171a;
+}
+
+/* Indicador lateral minimalista 01–05 */
+.showcase-rail {
+  position: fixed;
+  right: 1.5rem;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 90;
+  display: flex;
+  flex-direction: column;
+  gap: 0.55rem;
+  padding: 0.6rem 0.42rem;
+  border-radius: 999px;
+  background: rgba(250, 245, 244, 0.52);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(169, 110, 116, 0.22);
+  transition: background-color 0.35s ease, border-color 0.35s ease;
+}
+
+.showcase-rail.is-dark {
+  background: rgba(35, 23, 26, 0.56);
+  border-color: rgba(243, 213, 212, 0.24);
+}
+
+.showcase-rail__dot {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  color: var(--rg-plum-soft);
+  opacity: 0.6;
+  transition: background-color 0.25s ease, color 0.25s ease, opacity 0.25s ease, transform 0.25s ease;
+}
+
+.showcase-rail.is-dark .showcase-rail__dot {
+  color: rgba(250, 245, 244, 0.72);
+}
+
+.showcase-rail__dot:hover {
+  opacity: 1;
+  transform: scale(1.06);
+}
+
+.showcase-rail__dot.is-active {
+  opacity: 1;
+  background: var(--rg-plum);
+  color: var(--rg-pearl);
+}
+
+.showcase-rail.is-dark .showcase-rail__dot.is-active {
+  background: var(--rg-blush);
+  color: #23171a;
+}
+
+@media (max-width: 720px) {
+  .showcase-rail {
+    right: 0.75rem;
+    padding: 0.45rem 0.3rem;
+    gap: 0.35rem;
+  }
+
+  .showcase-rail__dot {
+    width: 24px;
+    height: 24px;
+    font-size: 0.6rem;
+  }
+}
+
+.perfume-stage {
+  overflow: hidden;
 }
 
 .perfume-stage__ambient {

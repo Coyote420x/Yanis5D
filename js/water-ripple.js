@@ -200,21 +200,22 @@ export function initWaterRipple() {
     uTextOffsetY: { value: 0.0 },
   };
 
-  // Vincular escala y desvanecimiento progresivo de las letras con GSAP ScrollTrigger
+  // Vincular escala y desvanecimiento progresivo de las letras con GSAP ScrollTrigger al entrar la carta 2
   const gsap = window.gsap;
   const ScrollTrigger = window.ScrollTrigger;
-  if (gsap && ScrollTrigger && window.innerWidth >= 1025) {
+  const nextCard = document.getElementById('belleza');
+  if (gsap && ScrollTrigger) {
     const textProxy = { scale: 1, opacity: 1, offsetY: 0 };
     gsap.to(textProxy, {
-      scale: 0.85,
-      opacity: 0,
-      offsetY: 0.03,
-      ease: 'power2.in',
+      scale: 0.88,
+      opacity: 0.35,
+      offsetY: 0.025,
+      ease: 'none',
       scrollTrigger: {
-        trigger: stage,
-        start: 'top top',
-        end: '+=85%',
-        scrub: 1,
+        trigger: nextCard || stage,
+        start: nextCard ? 'top bottom' : 'top top',
+        end: nextCard ? 'top top' : '+=85%',
+        scrub: 0.8,
       },
       onUpdate: () => {
         uniforms.uTextScale.value = textProxy.scale;
