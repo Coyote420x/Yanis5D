@@ -15,10 +15,10 @@
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
   <!-- Estilos organizados -->
-  <link rel="stylesheet" href="css/tokens.css?v=12" />
-  <link rel="stylesheet" href="css/base.css?v=12" />
-  <link rel="stylesheet" href="css/sections.css?v=12" />
-  <link rel="stylesheet" href="css/cart.css?v=12" />
+  <link rel="stylesheet" href="css/tokens.css?v=13" />
+  <link rel="stylesheet" href="css/base.css?v=13" />
+  <link rel="stylesheet" href="css/sections.css?v=13" />
+  <link rel="stylesheet" href="css/cart.css?v=13" />
 </head>
 <body>
   <!-- Escenario 3D interactivo (Three.js + ScrollTrigger) -->
@@ -92,19 +92,8 @@
           <span class="bg-word bg-word--center" id="bgWordTop">CCORI ROSÉ</span>
         </div>
 
-        <!-- Centro: Frasco protagonista flotando solo y ligeramente inclinado -->
-        <div class="perfume-stage__center">
-          <div class="bottle-orbit" id="bottleOrbit">
-            <div class="bottle-frame bottle-frame--floating" id="bottleFrame">
-              <img
-                src="imagenes/Marcas/sin fondo/CCORI ROSE2.png"
-                alt="Ccori Rosé Parfum 50 ml Yanbal"
-                class="bottle-frame__img bottle-frame__img--cutout"
-                id="bottleImg"
-              />
-            </div>
-          </div>
-        </div>
+        <!-- Centro: reservado para el frasco 3D real en Three.js -->
+        <div class="perfume-stage__center" aria-hidden="true"></div>
 
         <!-- Fila inferior: descripción esquina izquierda + botón esquina derecha -->
         <div class="container perfume-stage__bottom">
@@ -251,6 +240,6 @@
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
   <!-- Módulos de la aplicación -->
-  <script type="module" src="js/main.js?v=12"></script>
+  <script type="module" src="js/main.js?v=13"></script>
 </body>
 </html>

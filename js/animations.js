@@ -57,11 +57,8 @@ export function initAnimations() {
   });
 
   // =========================================================================
-  // 4. APERTURA EDITORIAL PRO: CARTIER LA PANTHÈRE (01 PERFUMERÍA)
+  // 4. APERTURA EDITORIAL: TIPOGRAFÍA CCORI ROSÉ Y TEXTOS (EL FRASCO 3D ESTÁ EN scene3d.js)
   // =========================================================================
-  const bottleFrame = document.getElementById('bottleFrame');
-  const bottleOrbit = document.getElementById('bottleOrbit');
-  const bottleImg = document.getElementById('bottleImg');
   const bgWordTop = document.getElementById('bgWordTop');
   const perfumeStagePin = document.getElementById('perfumeStagePin');
 
@@ -76,17 +73,6 @@ export function initAnimations() {
       clearProps: 'transform,opacity',
     })
     .from(
-      bottleFrame,
-      {
-        y: 36,
-        scale: 0.9,
-        opacity: 0,
-        duration: 1.1,
-        clearProps: 'opacity',
-      },
-      '-=0.85'
-    )
-    .from(
       '.stage-intro',
       {
         y: 24,
@@ -98,46 +84,10 @@ export function initAnimations() {
       '-=0.75'
     );
 
-  // Flotación continua elegante del perfume
-  if (bottleFrame) {
-    gsap.to(bottleFrame, {
-      y: -14,
-      duration: 3.1,
-      repeat: -1,
-      yoyo: true,
-      ease: 'sine.inOut',
-    });
-  }
-
-  // Inclinación 3D interactiva al mover el mouse sobre la escena de Perfumería
-  if (perfumeStagePin && bottleOrbit && bottleImg) {
-    const tiltX = gsap.quickTo(bottleOrbit, 'rotationX', { duration: 0.55, ease: 'power3.out' });
-    const tiltY = gsap.quickTo(bottleOrbit, 'rotationY', { duration: 0.55, ease: 'power3.out' });
-    const imgShiftX = gsap.quickTo(bottleImg, 'x', { duration: 0.6, ease: 'power3.out' });
-    const imgShiftY = gsap.quickTo(bottleImg, 'y', { duration: 0.6, ease: 'power3.out' });
-
-    perfumeStagePin.addEventListener('pointermove', (e) => {
-      const rect = perfumeStagePin.getBoundingClientRect();
-      const nx = (e.clientX - rect.left) / rect.width - 0.5;
-      const ny = (e.clientY - rect.top) / rect.height - 0.5;
-      tiltY(nx * 18);
-      tiltX(-ny * 14);
-      imgShiftX(nx * -12);
-      imgShiftY(ny * -10);
-    });
-
-    perfumeStagePin.addEventListener('pointerleave', () => {
-      tiltX(0);
-      tiltY(0);
-      imgShiftX(0);
-      imgShiftY(0);
-    });
-  }
-
   // Coreografía vinculada al scroll en la apertura (Desktop)
   const mm = gsap.matchMedia();
   mm.add('(min-width: 1025px)', () => {
-    if (!perfumeStagePin) return;
+    if (!perfumeStagePin || !bgWordTop) return;
 
     const stageScrollTl = gsap.timeline({
       scrollTrigger: {
@@ -150,20 +100,12 @@ export function initAnimations() {
       },
     });
 
-    stageScrollTl
-      .fromTo(
-        bgWordTop,
-        { scale: 1, opacity: 1, y: 0 },
-        { scale: 0.85, opacity: 0, y: -24, ease: 'power2.in', duration: 1 },
-        0
-      )
-      .fromTo(
-        bottleOrbit,
-        { scale: 1, y: 0, z: 0, rotationZ: -10, rotationY: 0, rotationX: 0 },
-        { scale: 1.24, y: -14, z: 75, rotationZ: 2, rotationY: 360, rotationX: -4, ease: 'none', duration: 1 },
-        0
-      )
-      .fromTo(bottleImg, { scale: 1 }, { scale: 1.12, ease: 'none', duration: 1 }, 0);
+    stageScrollTl.fromTo(
+      bgWordTop,
+      { scale: 1, opacity: 1, y: 0 },
+      { scale: 0.85, opacity: 0, y: -24, ease: 'power2.in', duration: 1 },
+      0
+    );
   });
 
   // =========================================================================

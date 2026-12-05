@@ -43,7 +43,6 @@
   flex-direction: column;
   justify-content: space-between;
   padding: 6.5rem 0 2.75rem;
-  z-index: 2;
   overflow: hidden;
 }
 
@@ -440,23 +439,25 @@
 
 .perfume-catalog {
   position: relative;
-  z-index: 2;
+  z-index: 4;
+  background: var(--theme-bg);
   padding: 5.5rem 0 7rem;
+  perspective: 1400px;
 }
 
 /* TRANSICIÓN CINEMATOGRÁFICA ENTRE SECCIONES (CINTA EDITORIAL) */
 .chapter-ribbon {
   position: relative;
+  z-index: 4;
   padding: 1.15rem 0;
   overflow: hidden;
   border-top: 1px solid rgba(169, 110, 116, 0.18);
   border-bottom: 1px solid rgba(169, 110, 116, 0.18);
-  background: rgba(255, 255, 255, 0.24);
-  backdrop-filter: blur(8px);
+  background: var(--theme-bg);
 }
 
 .chapter-ribbon--dark {
-  background: rgba(42, 28, 31, 0.92);
+  background: #2a1c1f;
   border-color: rgba(243, 213, 212, 0.18);
   color: var(--rg-blush);
 }
@@ -476,19 +477,14 @@
 /* SECCIONES DE CATEGORÍA */
 .category-section {
   position: relative;
+  z-index: 4;
+  background: var(--theme-bg);
   padding: 7rem 0;
   overflow: clip;
   perspective: 1400px;
   transform-style: preserve-3d;
   transform-origin: center center;
   will-change: clip-path, transform;
-}
-
-.perfume-catalog {
-  position: relative;
-  z-index: 2;
-  padding: 5.5rem 0 7rem;
-  perspective: 1400px;
 }
 
 .category-section--dark {
