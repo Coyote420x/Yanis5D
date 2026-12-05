@@ -536,11 +536,19 @@
 .filter-sidebar {
   position: sticky;
   top: 5.5rem;
-  background: rgba(255, 255, 255, 0.92);
+  max-height: calc(100vh - 6.5rem);
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  background: rgba(255, 255, 255, 0.94);
   border: 1px solid rgba(169, 110, 116, 0.18);
   border-radius: var(--radius-md);
   padding: 1.35rem 1.25rem;
   box-shadow: 0 18px 40px -24px rgba(43, 30, 32, 0.16);
+}
+
+.filter-sidebar::-webkit-scrollbar {
+  display: none;
 }
 
 .filter-sidebar__header {
@@ -550,6 +558,36 @@
   gap: 0.75rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid rgba(169, 110, 116, 0.16);
+}
+
+.filter-sidebar__header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ceo-filter-pencil {
+  display: none;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1px solid rgba(169, 110, 116, 0.42);
+  background: rgba(243, 213, 212, 0.4);
+  color: var(--rg-plum);
+  font-size: 0.88rem;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+body.is-ceo .ceo-filter-pencil {
+  display: inline-flex;
+}
+
+.ceo-filter-pencil.is-active,
+.ceo-filter-pencil:hover {
+  background: var(--rg-plum);
+  color: #fff;
 }
 
 .filter-sidebar__title {
@@ -792,94 +830,244 @@
   width: 100%;
 }
 
+/* SEÑALADOR PLATEADO EN DEGRADADO UNIFICADO */
 .product-card__sale {
   position: absolute;
   top: 0.9rem;
   left: 0.9rem;
-  padding: 0.28rem 0.68rem;
+  padding: 0.32rem 0.78rem;
   border-radius: var(--radius-pill);
-  background: var(--rg-dusty);
-  color: #fff;
-  font-size: 0.68rem;
-  font-weight: 600;
+  background: var(--silver-metallic);
+  border: 1px solid rgba(155, 162, 172, 0.7);
+  color: #141414;
+  font-size: 0.7rem;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  box-shadow: 0 6px 16px rgba(20, 20, 20, 0.22);
 }
 
-.product-card__actions {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-}
-
-/* Botón y editor de precios exclusivo para Modo CEO */
-.ceo-edit-btn {
+/* LÁPIZ CEO ARRIBA A LA DERECHA EN TODAS LAS TARJETAS */
+.ceo-card-pencil {
   display: none;
+  position: absolute;
+  top: 0.9rem;
+  right: 0.9rem;
+  z-index: 4;
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid rgba(169, 110, 116, 0.45);
-  background: rgba(243, 213, 212, 0.35);
-  color: var(--rg-plum);
+  border: 1px solid rgba(155, 162, 172, 0.7);
+  background: var(--silver-metallic);
+  color: #141414;
   font-size: 0.95rem;
+  font-weight: 600;
   align-items: center;
   justify-content: center;
-  transition: background-color 0.2s ease, transform 0.2s ease;
+  box-shadow: 0 6px 16px rgba(20, 20, 20, 0.22);
+  transition: transform 0.2s ease;
 }
 
-body.is-ceo .ceo-edit-btn {
+body.is-ceo .ceo-card-pencil {
   display: inline-flex;
 }
 
-.ceo-edit-btn:hover {
-  background: var(--rg-dusty);
-  color: #fff;
-  transform: translateY(-1px);
+.ceo-card-pencil:hover {
+  transform: scale(1.08);
 }
 
-.ceo-price-editor {
-  margin-top: 0.75rem;
-  padding: 0.65rem;
-  border-radius: 10px;
-  background: rgba(243, 213, 212, 0.28);
-  border: 1px solid rgba(169, 110, 116, 0.3);
-  display: grid;
-  grid-template-columns: 1fr auto;
-  gap: 0.45rem;
-  align-items: center;
+/* PRECIOS CON OFERTA (ORIGINAL ARRIBA TACHADO EN GRIS + OFERTA ABAJO) */
+.price-stack {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
 }
 
-.ceo-price-editor__input {
-  width: 100%;
-  padding: 0.4rem 0.6rem;
-  border-radius: 8px;
-  border: 1px solid rgba(169, 110, 116, 0.35);
-  font-family: inherit;
-  font-size: 0.82rem;
-  color: var(--rg-plum);
-  background: #fff;
+.price-old {
+  font-size: 0.76rem;
+  color: #8b8386;
+  text-decoration: line-through;
+  font-weight: 500;
 }
 
-.ceo-price-editor__sale {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3rem;
-  font-size: 0.75rem;
-  font-weight: 600;
-  color: var(--rg-plum);
-  cursor: pointer;
+.price-current {
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.02em;
 }
 
-.ceo-price-editor__save {
-  grid-column: 1 / -1;
-  padding: 0.45rem 0.8rem;
-  border-radius: var(--radius-pill);
-  background: var(--rg-plum);
-  color: #fff;
+.price-current--offer {
+  color: var(--rg-bronze);
+}
+
+.category-section--dark .price-current--offer {
+  color: var(--rg-blush);
+}
+
+.product-card__stock {
   font-size: 0.74rem;
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
+  padding: 0.3rem 0.7rem;
+  border-radius: var(--radius-pill);
+  background: var(--silver-metallic);
+  border: 1px solid rgba(155, 162, 172, 0.55);
+  color: #141414;
+  white-space: nowrap;
+}
+
+.product-card__stock.is-soldout {
+  background: rgba(43, 30, 32, 0.14);
+  border-color: rgba(43, 30, 32, 0.22);
+  color: #7c3b3b;
+}
+
+.category-section--dark .product-card__stock.is-soldout {
+  background: rgba(255, 255, 255, 0.12);
+  color: #f3b5b5;
+}
+
+.product-card.is-soldout .product-card__img {
+  opacity: 0.65;
+}
+
+/* EDITOR DE FILTROS CEO EN SIDEBAR */
+.filter-edit-group {
+  display: grid;
+  gap: 0.55rem;
+}
+
+.filter-edit-group__head,
+.filter-edit-item {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.filter-edit-input {
+  width: 100%;
+  padding: 0.36rem 0.55rem;
+  border-radius: 7px;
+  border: 1px solid rgba(169, 110, 116, 0.32);
+  background: #fff;
+  font-family: inherit;
+  font-size: 0.8rem;
+  color: var(--rg-plum);
+}
+
+.filter-edit-input--title {
+  font-weight: 600;
+}
+
+.filter-edit-del {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  font-size: 1rem;
+  color: #9e3b4a;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.filter-edit-del:hover {
+  background: rgba(158, 59, 74, 0.12);
+}
+
+.filter-edit-items {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.filter-edit-add-item {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+}
+
+.filter-edit-mini-btn {
+  padding: 0.36rem 0.55rem;
+  border-radius: 7px;
+  background: rgba(243, 213, 212, 0.6);
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--rg-plum);
+  white-space: nowrap;
+}
+
+.filter-edit-range-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.45rem;
+}
+
+.filter-edit-range-grid label {
+  display: grid;
+  gap: 0.2rem;
+  font-size: 0.7rem;
+  font-weight: 600;
+  color: var(--rg-plum-soft);
+}
+
+.filter-edit-hint {
+  font-size: 0.74rem;
+  color: var(--rg-plum-soft);
+}
+
+.filter-edit-footer {
+  padding-top: 1rem;
+  display: grid;
+  gap: 0.55rem;
+}
+
+/* BOTÓN HORIZONTAL PLATEADO DEGRADADO CON + NEGRO */
+.silver-plus-bar {
+  width: 100%;
+  height: 40px;
+  border-radius: var(--radius-pill);
+  background: var(--silver-metallic);
+  border: 1px solid rgba(155, 162, 172, 0.75);
+  box-shadow: 0 8px 20px -8px rgba(20, 20, 20, 0.32);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, filter 0.2s ease;
+}
+
+.silver-plus-bar:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.03);
+}
+
+.silver-plus-bar__icon {
+  color: #141414;
+  font-size: 1.45rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.filter-add-menu {
+  display: grid;
+  gap: 0.35rem;
+  padding: 0.5rem;
+  border-radius: 12px;
+  background: rgba(250, 245, 244, 0.96);
+  border: 1px solid rgba(169, 110, 116, 0.28);
+}
+
+.filter-add-menu__opt {
+  text-align: left;
+  padding: 0.48rem 0.7rem;
+  border-radius: 8px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--rg-plum);
+}
+
+.filter-add-menu__opt:hover {
+  background: rgba(243, 213, 212, 0.55);
 }
 
 .auth-ceo-tools {

@@ -1,0 +1,737 @@
+/**
+ * MÓDULO DE FILTROS DINÁMICOS Y EDITOR CEO — YANIS5D
+ * Soporta 5 tipos de filtros:
+ * 1. Categoría (con subcategorías editables)
+ * 2. Barra deslizante (rango de dinero configurable)
+ * 3. Etiquetas seleccionables (checkboxes con contador)
+ * 4. Botones tipo píldora (chips redondeados)
+ * 5. Píldoras de alternancia (switch único)
+ */
+
+import {
+  CATEGORIES,
+  formatCOP,
+  getEffectivePrice,
+  getFilterSchema,
+  saveFilterSchema,
+} from './data/products.js';
+
+export function getAllAssignableFilterLabels() {
+  const schema = getFilterSchema();
+  const labels = new Set();
+
+  for (const grp of schema) {
+    if (grp.type === 'range') continue;
+    if (grp.type === 'toggle') {
+      if (grp.filterKey !== 'saleOnly' && grp.title) labels.add(grp.title);
+      continue;
+    }
+    for (const item of grp.items || []) {
+      if (item.label) labels.add(item.label);
+    }
+  }
+  return [...labels];
+}
+
+export function initFilterSidebar() {
+  const sidebarContent = document.getElementById('filterSidebarContent');
+  const searchInput = document.getElementById('catalogSearch');
+  const clearBtn = document.getElementById('catalogSearchClear');
+  const clearAllBtn = document.getElementById('filterClearAll');
+  const editToggleBtn = document.getElementById('filterEditToggle');
+  const emptyState = document.getElementById('catalogEmptyState');
+  const resetBtn = document.getElementById('catalogResetBtn');
+  const mobileToggle = document.getElementById('mobileFilterToggle');
+  const sidebarEl = document.getElementById('filterSidebar');
+
+  if (!sidebarContent) return { refresh: () => {} };
+
+  let schema = getFilterSchema();
+  let isEditMode = false;
+  let showAddTypeMenu = false;
+  let pendingCategoryGroupId = null;
+  let pendingSubcategoryGroupId = null;
+
+  const state = {
+    query: '',
+    category: 'all',
+    subcategory: '',
+    ranges: {}, // { groupId: maxVal }
+    selectedLabels: new Set(),
+    toggles: new Set(),
+  };
+
+  function initRangeDefaults() {
+    schema.forEach((grp) => {
+      if (grp.type === 'range' && typeof state.ranges[grp.id] !== 'number') {
+        state.ranges[grp.id] = grp.max;
+      }
+    });
+  }
+
+  function countMatchesForLabel(label, matchField = '') {
+    const cards = document.querySelectorAll('.product-card');
+    let count = 0;
+    cards.forEach((card) => {
+      const brand = card.dataset.brand || '';
+      const sub = card.dataset.subcategory || '';
+      const tags = (card.dataset.tags || '').split('|').filter(Boolean);
+      if (matchField === 'brand') {
+        if (brand === label) count += 1;
+      } else if (sub === label || tags.includes(label) || brand === label) {
+        count += 1;
+      }
+    });
+    return count;
+  }
+
+  function applyFilters() {
+    if (clearBtn) clearBtn.hidden = state.query.length === 0;
+
+    const sections = document.querySelectorAll('.category-section');
+    let totalVisible = 0;
+
+    sections.forEach((section) => {
+      const sectionId = section.dataset.sectionId;
+      const matchCat = state.category === 'all' || sectionId === state.category;
+      const cards = section.querySelectorAll('.product-card');
+      let visibleInSection = 0;
+
+      cards.forEach((card) => {
+        const text = card.textContent.toLowerCase();
+        const brand = card.dataset.brand || '';
+        const sub = card.dataset.subcategory || '';
+        const effectivePrice = Number(card.dataset.effectivePrice || card.dataset.price || 0);
+        const cardTags = (card.dataset.tags || '').split('|').filter(Boolean);
+        const isSale = card.dataset.sale === 'true';
+
+        const matchQuery = !state.query || text.includes(state.query);
+        const matchSub =
+          !state.subcategory || sub === state.subcategory || cardTags.includes(state.subcategory);
+
+        const matchRanges = Object.entries(state.ranges).every(([, maxVal]) => {
+          return effectivePrice <= maxVal;
+        });
+
+        const matchSelected =
+          state.selectedLabels.size === 0 ||
+          [...state.selectedLabels].some(
+            (lbl) => brand === lbl || sub === lbl || cardTags.includes(lbl)
+          );
+
+        let matchToggles = true;
+        for (const toggleId of state.toggles) {
+          const grp = schema.find((g) => g.id === toggleId);
+          if (!grp) continue;
+          if (grp.filterKey === 'saleOnly') {
+            if (!isSale) matchToggles = false;
+          } else if (!cardTags.includes(grp.title) && sub !== grp.title) {
+            matchToggles = false;
+          }
+        }
+
+        const show =
+          matchCat && matchQuery && matchSub && matchRanges && matchSelected && matchToggles;
+        card.style.display = show ? '' : 'none';
+        if (show) {
+          visibleInSection += 1;
+          totalVisible += 1;
+        }
+      });
+
+      section.style.display = visibleInSection > 0 ? '' : 'none';
+    });
+
+    if (emptyState) emptyState.hidden = totalVisible > 0;
+    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
+  }
+
+  function renderSidebar() {
+    initRangeDefaults();
+
+    if (!isEditMode) {
+      renderPublicSidebar();
+    } else {
+      renderEditSidebar();
+    }
+  }
+
+  function renderPublicSidebar() {
+    const groupsHTML = schema
+      .map((grp) => {
+        if (grp.type === 'category') {
+          const isOpen = Boolean(grp.isOpen);
+          const catId = grp.categoryId || grp.title.toLowerCase();
+          const subItems = (grp.items || [])
+            .map((item) => {
+              const isActive =
+                state.category === catId && state.subcategory === item.label;
+              return `
+                <button
+                  type="button"
+                  class="filter-subitem ${isActive ? 'is-active' : ''}"
+                  data-filter-cat="${catId}"
+                  data-filter-sub="${item.label}"
+                >
+                  · ${item.label}
+                </button>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="filter-group">
+              <button
+                type="button"
+                class="filter-accordion__btn ${isOpen ? 'is-open' : ''}"
+                data-accordion-toggle="${grp.id}"
+                aria-expanded="${isOpen}"
+              >
+                <span>${grp.title}</span>
+                <span class="filter-accordion__chevron" aria-hidden="true">${isOpen ? '∧' : '∨'}</span>
+              </button>
+              <div class="filter-accordion__panel ${isOpen ? 'is-open' : ''}" data-accordion-panel="${grp.id}">
+                <button
+                  type="button"
+                  class="filter-subitem filter-subitem--all ${state.category === catId && !state.subcategory ? 'is-active' : ''}"
+                  data-filter-cat="${catId}"
+                  data-filter-sub=""
+                >
+                  · Todo en ${grp.title}
+                </button>
+                ${subItems}
+              </div>
+            </div>
+          `;
+        }
+
+        if (grp.type === 'range') {
+          const currentVal = state.ranges[grp.id] ?? grp.max;
+          return `
+            <div class="filter-group filter-group--padded">
+              <div class="filter-price__header">
+                <span>${grp.title}: <strong>${formatCOP(grp.min)}</strong> — <strong data-range-label="${grp.id}">${formatCOP(currentVal)}</strong></span>
+              </div>
+              <div class="filter-price__row">
+                <input
+                  type="range"
+                  class="filter-range"
+                  data-range-input="${grp.id}"
+                  min="${grp.min}"
+                  max="${grp.max}"
+                  step="${grp.step || 5000}"
+                  value="${currentVal}"
+                  aria-label="${grp.title}"
+                />
+                <span class="filter-price__spark" aria-hidden="true">✦</span>
+              </div>
+            </div>
+          `;
+        }
+
+        if (grp.type === 'tags') {
+          const checks = (grp.items || [])
+            .map((item) => {
+              const count = countMatchesForLabel(item.label, grp.matchField);
+              const checked = state.selectedLabels.has(item.label) ? 'checked' : '';
+              return `
+                <label class="filter-check">
+                  <input type="checkbox" value="${item.label}" data-filter-label-check ${checked} />
+                  <span>${item.label} <small>(${count})</small></span>
+                </label>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="filter-group filter-group--padded">
+              <h3 class="filter-group__title">${grp.title}</h3>
+              <div class="filter-checklist">${checks}</div>
+            </div>
+          `;
+        }
+
+        if (grp.type === 'pills') {
+          const pills = (grp.items || [])
+            .map((item) => {
+              const active = state.selectedLabels.has(item.label) ? 'is-active' : '';
+              return `
+                <button type="button" class="filter-chip ${active}" data-filter-chip="${item.label}">
+                  ${item.label}
+                </button>
+              `;
+            })
+            .join('');
+
+          return `
+            <div class="filter-group filter-group--padded">
+              <h3 class="filter-group__title">${grp.title}</h3>
+              <div class="filter-chips">${pills}</div>
+            </div>
+          `;
+        }
+
+        if (grp.type === 'toggle') {
+          const checked = state.toggles.has(grp.id) ? 'checked' : '';
+          return `
+            <div class="filter-group filter-group--padded filter-group--switch">
+              <label class="filter-switch-row">
+                <span>${grp.title}</span>
+                <span class="switch">
+                  <input type="checkbox" data-filter-toggle="${grp.id}" ${checked} />
+                  <span class="switch__track"></span>
+                </span>
+              </label>
+            </div>
+          `;
+        }
+
+        return '';
+      })
+      .join('');
+
+    sidebarContent.innerHTML = groupsHTML;
+  }
+
+  function renderEditSidebar() {
+    const groupsHTML = schema
+      .map((grp) => {
+        const headerHTML = `
+          <div class="filter-edit-group__head">
+            <input
+              type="text"
+              class="filter-edit-input filter-edit-input--title"
+              value="${grp.title}"
+              data-edit-group-title="${grp.id}"
+              aria-label="Nombre del filtro"
+            />
+            <button type="button" class="filter-edit-del" data-delete-group="${grp.id}" title="Eliminar grupo">&times;</button>
+          </div>
+        `;
+
+        if (grp.type === 'range') {
+          return `
+            <div class="filter-group filter-group--padded filter-edit-group">
+              ${headerHTML}
+              <div class="filter-edit-range-grid">
+                <label>
+                  <span>Mín COP</span>
+                  <input type="number" class="filter-edit-input" value="${grp.min}" step="1000" data-edit-range-min="${grp.id}" />
+                </label>
+                <label>
+                  <span>Máx COP</span>
+                  <input type="number" class="filter-edit-input" value="${grp.max}" step="1000" data-edit-range-max="${grp.id}" />
+                </label>
+              </div>
+            </div>
+          `;
+        }
+
+        if (grp.type === 'toggle') {
+          return `
+            <div class="filter-group filter-group--padded filter-edit-group">
+              ${headerHTML}
+              <p class="filter-edit-hint">Píldora de alternancia (switch único)</p>
+            </div>
+          `;
+        }
+
+        const itemsHTML = (grp.items || [])
+          .map(
+            (item) => `
+              <div class="filter-edit-item">
+                <input
+                  type="text"
+                  class="filter-edit-input"
+                  value="${item.label}"
+                  data-edit-item="${grp.id}::${item.id}"
+                />
+                <button
+                  type="button"
+                  class="filter-edit-del"
+                  data-delete-item="${grp.id}::${item.id}"
+                  title="Quitar"
+                >&times;</button>
+              </div>
+            `
+          )
+          .join('');
+
+        const addLabel = grp.type === 'category' ? '+ Subcategoría' : '+ Agregar opción';
+        const autoFocusSub = pendingSubcategoryGroupId === grp.id ? 'autofocus' : '';
+
+        return `
+          <div class="filter-group filter-group--padded filter-edit-group">
+            ${headerHTML}
+            <div class="filter-edit-items">${itemsHTML}</div>
+            <form class="filter-edit-add-item" data-add-item-form="${grp.id}">
+              <input
+                type="text"
+                class="filter-edit-input"
+                placeholder="${grp.type === 'category' ? 'Nueva subcategoría (Enter)...' : 'Nueva opción (Enter)...'}"
+                ${autoFocusSub}
+              />
+              <button type="submit" class="filter-edit-mini-btn">${addLabel}</button>
+            </form>
+          </div>
+        `;
+      })
+      .join('');
+
+    const addMenuHTML = showAddTypeMenu
+      ? `
+        <div class="filter-add-menu" role="menu">
+          <button type="button" class="filter-add-menu__opt" data-create-type="category">Categoría</button>
+          <button type="button" class="filter-add-menu__opt" data-create-type="range">Barra deslizante</button>
+          <button type="button" class="filter-add-menu__opt" data-create-type="pills">Botones tipo píldora</button>
+          <button type="button" class="filter-add-menu__opt" data-create-type="tags">Etiquetas seleccionables</button>
+          <button type="button" class="filter-add-menu__opt" data-create-type="toggle">Píldoras de alternancia</button>
+        </div>
+      `
+      : '';
+
+    sidebarContent.innerHTML = `
+      ${groupsHTML}
+      <div class="filter-edit-footer">
+        <button
+          type="button"
+          class="silver-plus-bar"
+          id="filterAddGroupBtn"
+          aria-expanded="${showAddTypeMenu}"
+          title="Agregar nuevo filtro"
+        >
+          <span class="silver-plus-bar__icon">+</span>
+        </button>
+        ${addMenuHTML}
+      </div>
+    `;
+
+    // Enfocar input de categoría recién creada o subcategoría al dar Enter
+    if (pendingCategoryGroupId) {
+      const titleInput = sidebarContent.querySelector(
+        `[data-edit-group-title="${pendingCategoryGroupId}"]`
+      );
+      titleInput?.focus();
+      titleInput?.select();
+      pendingCategoryGroupId = null;
+    } else if (pendingSubcategoryGroupId) {
+      const targetInput = sidebarContent.querySelector(
+        `[data-add-item-form="${pendingSubcategoryGroupId}"] input`
+      );
+      targetInput?.focus();
+      pendingSubcategoryGroupId = null;
+    }
+  }
+
+  function resetAllFilters() {
+    state.query = '';
+    state.category = 'all';
+    state.subcategory = '';
+    state.selectedLabels.clear();
+    state.toggles.clear();
+    schema.forEach((grp) => {
+      if (grp.type === 'range') state.ranges[grp.id] = grp.max;
+    });
+    if (searchInput) searchInput.value = '';
+    renderSidebar();
+    applyFilters();
+  }
+
+  // Eventos del sidebar (vista pública + edición CEO)
+  sidebarContent.addEventListener('click', (e) => {
+    if (isEditMode) {
+      const delGroup = e.target.closest('[data-delete-group]');
+      if (delGroup) {
+        schema = schema.filter((g) => g.id !== delGroup.dataset.deleteGroup);
+        saveFilterSchema(schema);
+        renderSidebar();
+        applyFilters();
+        return;
+      }
+
+      const delItem = e.target.closest('[data-delete-item]');
+      if (delItem) {
+        const [gid, iid] = delItem.dataset.deleteItem.split('::');
+        const grp = schema.find((g) => g.id === gid);
+        if (grp) {
+          grp.items = (grp.items || []).filter((it) => it.id !== iid);
+          saveFilterSchema(schema);
+          renderSidebar();
+          applyFilters();
+        }
+        return;
+      }
+
+      if (e.target.closest('#filterAddGroupBtn')) {
+        showAddTypeMenu = !showAddTypeMenu;
+        renderSidebar();
+        return;
+      }
+
+      const createBtn = e.target.closest('[data-create-type]');
+      if (createBtn) {
+        const type = createBtn.dataset.createType;
+        const newId = `grp-${Date.now()}`;
+        showAddTypeMenu = false;
+
+        if (type === 'category') {
+          schema.unshift({
+            id: newId,
+            type: 'category',
+            categoryId: newId,
+            title: 'Nueva categoría',
+            isOpen: true,
+            items: [],
+          });
+          pendingCategoryGroupId = newId;
+          saveFilterSchema(schema);
+          renderSidebar();
+          return;
+        }
+
+        if (type === 'range') {
+          schema.push({
+            id: newId,
+            type: 'range',
+            title: 'Rango de precio',
+            min: 20000,
+            max: 300000,
+            step: 5000,
+          });
+        } else if (type === 'pills') {
+          schema.push({
+            id: newId,
+            type: 'pills',
+            title: 'Nuevas píldoras',
+            items: [{ id: `${newId}-1`, label: 'Opción 1' }],
+          });
+        } else if (type === 'tags') {
+          schema.push({
+            id: newId,
+            type: 'tags',
+            title: 'Etiquetas',
+            items: [{ id: `${newId}-1`, label: 'Etiqueta 1' }],
+          });
+        } else if (type === 'toggle') {
+          schema.push({
+            id: newId,
+            type: 'toggle',
+            title: 'Destacado',
+          });
+        }
+
+        saveFilterSchema(schema);
+        renderSidebar();
+        return;
+      }
+      return;
+    }
+
+    // Vista pública
+    const accBtn = e.target.closest('[data-accordion-toggle]');
+    if (accBtn) {
+      const grp = schema.find((g) => g.id === accBtn.dataset.accordionToggle);
+      if (grp) {
+        grp.isOpen = !grp.isOpen;
+        renderSidebar();
+      }
+      return;
+    }
+
+    const subBtn = e.target.closest('.filter-subitem');
+    if (subBtn) {
+      const cat = subBtn.dataset.filterCat;
+      const sub = subBtn.dataset.filterSub;
+      const isSame = state.category === cat && state.subcategory === sub;
+      const catExists = CATEGORIES.some((c) => c.id === cat);
+
+      if (isSame) {
+        state.category = 'all';
+        state.subcategory = '';
+      } else {
+        // Si es una categoría personalizada creada por el CEO, filtramos por etiqueta/subcategoría
+        state.category = catExists ? cat : 'all';
+        state.subcategory = sub || (catExists ? '' : subBtn.closest('.filter-group')?.querySelector('.filter-accordion__btn span')?.textContent || '');
+      }
+      renderSidebar();
+      applyFilters();
+      return;
+    }
+
+    const chipBtn = e.target.closest('[data-filter-chip]');
+    if (chipBtn) {
+      const lbl = chipBtn.dataset.filterChip;
+      if (state.selectedLabels.has(lbl)) {
+        state.selectedLabels.delete(lbl);
+      } else {
+        state.selectedLabels.add(lbl);
+      }
+      renderSidebar();
+      applyFilters();
+    }
+  });
+
+  sidebarContent.addEventListener('change', (e) => {
+    if (isEditMode) {
+      const titleInput = e.target.closest('[data-edit-group-title]');
+      if (titleInput) {
+        const grp = schema.find((g) => g.id === titleInput.dataset.editGroupTitle);
+        if (grp && titleInput.value.trim()) {
+          grp.title = titleInput.value.trim();
+          saveFilterSchema(schema);
+        }
+        return;
+      }
+
+      const itemInput = e.target.closest('[data-edit-item]');
+      if (itemInput) {
+        const [gid, iid] = itemInput.dataset.editItem.split('::');
+        const grp = schema.find((g) => g.id === gid);
+        const item = grp?.items?.find((it) => it.id === iid);
+        if (item && itemInput.value.trim()) {
+          item.label = itemInput.value.trim();
+          saveFilterSchema(schema);
+        }
+        return;
+      }
+
+      const minInput = e.target.closest('[data-edit-range-min]');
+      if (minInput) {
+        const grp = schema.find((g) => g.id === minInput.dataset.editRangeMin);
+        if (grp) {
+          grp.min = Math.max(0, Number(minInput.value) || 0);
+          if (grp.min > grp.max) grp.max = grp.min + 10000;
+          state.ranges[grp.id] = grp.max;
+          saveFilterSchema(schema);
+        }
+        return;
+      }
+
+      const maxInput = e.target.closest('[data-edit-range-max]');
+      if (maxInput) {
+        const grp = schema.find((g) => g.id === maxInput.dataset.editRangeMax);
+        if (grp) {
+          grp.max = Math.max(grp.min + 1000, Number(maxInput.value) || 100000);
+          state.ranges[grp.id] = grp.max;
+          saveFilterSchema(schema);
+        }
+        return;
+      }
+      return;
+    }
+
+    const labelCheck = e.target.closest('[data-filter-label-check]');
+    if (labelCheck) {
+      if (labelCheck.checked) state.selectedLabels.add(labelCheck.value);
+      else state.selectedLabels.delete(labelCheck.value);
+      applyFilters();
+      return;
+    }
+
+    const toggleCheck = e.target.closest('[data-filter-toggle]');
+    if (toggleCheck) {
+      const id = toggleCheck.dataset.filterToggle;
+      if (toggleCheck.checked) state.toggles.add(id);
+      else state.toggles.delete(id);
+      applyFilters();
+    }
+  });
+
+  sidebarContent.addEventListener('keydown', (e) => {
+    if (!isEditMode || e.key !== 'Enter') return;
+    const titleInput = e.target.closest('[data-edit-group-title]');
+    if (titleInput) {
+      e.preventDefault();
+      const gid = titleInput.dataset.editGroupTitle;
+      const grp = schema.find((g) => g.id === gid);
+      if (grp && titleInput.value.trim()) {
+        grp.title = titleInput.value.trim();
+        saveFilterSchema(schema);
+      }
+      if (grp?.type === 'category') {
+        const subInput = sidebarContent.querySelector(`[data-add-item-form="${gid}"] input`);
+        subInput?.focus();
+      } else {
+        titleInput.blur();
+      }
+    }
+  });
+
+  sidebarContent.addEventListener('submit', (e) => {
+    const form = e.target.closest('[data-add-item-form]');
+    if (!form) return;
+    e.preventDefault();
+    const gid = form.dataset.addItemForm;
+    const input = form.querySelector('input');
+    const val = input?.value.trim();
+    if (!val) return;
+    const grp = schema.find((g) => g.id === gid);
+    if (grp) {
+      grp.items = grp.items || [];
+      grp.items.push({ id: `${gid}-${Date.now()}`, label: val });
+      saveFilterSchema(schema);
+      renderSidebar();
+      applyFilters();
+    }
+  });
+
+  sidebarContent.addEventListener('input', (e) => {
+    const rangeInput = e.target.closest('[data-range-input]');
+    if (rangeInput) {
+      const id = rangeInput.dataset.rangeInput;
+      const val = Number(rangeInput.value);
+      state.ranges[id] = val;
+      const lbl = sidebarContent.querySelector(`[data-range-label="${id}"]`);
+      if (lbl) lbl.textContent = formatCOP(val);
+      applyFilters();
+    }
+  });
+
+  searchInput?.addEventListener('input', () => {
+    state.query = searchInput.value.trim().toLowerCase();
+    applyFilters();
+  });
+
+  clearBtn?.addEventListener('click', () => {
+    state.query = '';
+    if (searchInput) {
+      searchInput.value = '';
+      searchInput.focus();
+    }
+    applyFilters();
+  });
+
+  clearAllBtn?.addEventListener('click', resetAllFilters);
+  resetBtn?.addEventListener('click', resetAllFilters);
+
+  editToggleBtn?.addEventListener('click', () => {
+    isEditMode = !isEditMode;
+    showAddTypeMenu = false;
+    editToggleBtn.classList.toggle('is-active', isEditMode);
+    renderSidebar();
+  });
+
+  // Si sale de modo CEO, salir también de modo edición del filtrador
+  window.addEventListener('yanis5d:auth-change', (e) => {
+    if (!e.detail?.isCeo && isEditMode) {
+      isEditMode = false;
+      editToggleBtn?.classList.remove('is-active');
+      renderSidebar();
+    }
+  });
+
+  mobileToggle?.addEventListener('click', () => {
+    const open = sidebarEl?.classList.toggle('is-open');
+    mobileToggle.setAttribute('aria-expanded', String(Boolean(open)));
+  });
+
+  renderSidebar();
+  applyFilters();
+
+  return {
+    refresh: () => {
+      renderSidebar();
+      applyFilters();
+    },
+  };
+}

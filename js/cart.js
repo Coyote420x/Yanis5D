@@ -2,7 +2,14 @@
  * CARRITO DE COMPRAS + ENVÍO DE PEDIDO POR WHATSAPP — YANIS5D
  */
 
-import { STORE_CONFIG, findProductById, formatCOP } from './data/products.js';
+import {
+  STORE_CONFIG,
+  findProductById,
+  formatCOP,
+  getEffectivePrice,
+  getAvailableStock,
+  isProductSoldOut,
+} from './data/products.js';
 
 const STORAGE_KEY = 'yanis5d_cart_v1';
 
@@ -63,33 +70,42 @@ export function initCart() {
     backdrop.setAttribute('aria-hidden', 'true');
   }
 
-  function addItem(productId, variant = '') {
+  function addItem(productId, variant = '', quantity = 1) {
     const match = findProductById(productId);
     if (!match) return;
 
     const { product, category } = match;
+    if (isProductSoldOut(product)) {
+      showToast(`${product.name} está agotado`);
+      return;
+    }
+
+    const maxStock = getAvailableStock(product);
+    const qtyToAdd = Math.max(1, Math.min(Number(quantity) || 1, maxStock));
     const chosenVariant = variant || product.variants?.[0] || '';
     const key = `${product.id}__${chosenVariant}`;
+    const unitPrice = getEffectivePrice(product);
 
     const existing = cart.find((item) => item.key === key);
     if (existing) {
-      existing.qty += 1;
+      existing.price = unitPrice;
+      existing.qty = Math.min(existing.qty + qtyToAdd, maxStock);
     } else {
       cart.push({
         key,
         id: product.id,
         name: product.name,
         category: category.name,
-        price: product.price,
+        price: unitPrice,
         image: product.image,
         variant: chosenVariant,
-        qty: 1,
+        qty: qtyToAdd,
       });
     }
 
     saveCart();
     renderCart();
-    showToast(`Agregado: ${product.name}`);
+    showToast(`Agregado: ${product.name} (x${qtyToAdd})`);
   }
 
   function updateQty(key, delta) {

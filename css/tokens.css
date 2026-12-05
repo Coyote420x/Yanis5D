@@ -13,7 +13,7 @@
   --rg-plum: #2b1e20;
   --rg-plum-soft: #5c4549;
 
-  /* Gradiente metálico inspirado en la textura de referencia */
+  /* Gradiente metálico Rose Gold */
   --rg-metallic-gradient: linear-gradient(
     125deg,
     #f3d5d4 0%,
@@ -21,6 +21,16 @@
     #b67b80 50%,
     #e6b8b8 74%,
     #9f676d 100%
+  );
+
+  /* Gradiente plateado metálico unificado para señaladores y botones + */
+  --silver-metallic: linear-gradient(
+    135deg,
+    #f5f7fa 0%,
+    #c6ccd4 28%,
+    #ffffff 50%,
+    #aeb5bf 76%,
+    #d8dde4 100%
   );
 
   /* Variables dinámicas que GSAP anima según la sección activa */

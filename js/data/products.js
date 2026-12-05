@@ -772,7 +772,39 @@ export function findProductById(productId) {
   return null;
 }
 
-const OVERRIDES_KEY = 'yanis5d_price_overrides_v1';
+export function getEffectivePrice(product) {
+  if (product.onSale && typeof product.salePrice === 'number' && product.salePrice > 0 && product.salePrice < product.price) {
+    return product.salePrice;
+  }
+  return product.price;
+}
+
+export function getAvailableStock(product) {
+  if (product.soldOut) return 0;
+  return typeof product.stock === 'number' ? product.stock : 8;
+}
+
+export function isProductSoldOut(product) {
+  return Boolean(product.soldOut) || getAvailableStock(product) <= 0;
+}
+
+const OVERRIDES_KEY = 'yanis5d_price_overrides_v2';
+const FILTERS_KEY = 'yanis5d_filters_schema_v1';
+
+// Inicializar valores por defecto de stock y salePrice en el catálogo base
+for (const category of CATEGORIES) {
+  for (const product of category.products) {
+    if (typeof product.stock !== 'number') {
+      product.stock = 8;
+    }
+    if (typeof product.soldOut !== 'boolean') {
+      product.soldOut = product.stock <= 0;
+    }
+    if (product.onSale && typeof product.salePrice !== 'number') {
+      product.salePrice = Math.max(1000, Math.round((product.price * 0.85) / 1000) * 1000);
+    }
+  }
+}
 
 export function getPriceOverrides() {
   try {
@@ -788,12 +820,16 @@ export function applyPriceOverrides() {
     for (const product of category.products) {
       const ov = overrides[product.id];
       if (!ov) continue;
-      if (typeof ov.price === 'number' && ov.price > 0) {
-        product.price = ov.price;
-      }
-      if (typeof ov.onSale === 'boolean') {
-        product.onSale = ov.onSale;
-      }
+      if (typeof ov.tagline === 'string') product.tagline = ov.tagline;
+      if (typeof ov.name === 'string') product.name = ov.name;
+      if (typeof ov.description === 'string') product.description = ov.description;
+      if (typeof ov.price === 'number' && ov.price > 0) product.price = ov.price;
+      if (typeof ov.onSale === 'boolean') product.onSale = ov.onSale;
+      if (typeof ov.salePrice === 'number') product.salePrice = ov.salePrice;
+      if (typeof ov.stock === 'number' && ov.stock >= 0) product.stock = ov.stock;
+      if (typeof ov.soldOut === 'boolean') product.soldOut = ov.soldOut;
+      if (Array.isArray(ov.tags)) product.tags = ov.tags;
+      if (typeof ov.subcategory === 'string') product.subcategory = ov.subcategory;
     }
   }
 }
@@ -808,12 +844,17 @@ export function setProductOverride(productId, patch) {
   }
   const match = findProductById(productId);
   if (match) {
-    if (typeof patch.price === 'number' && patch.price > 0) {
-      match.product.price = patch.price;
-    }
-    if (typeof patch.onSale === 'boolean') {
-      match.product.onSale = patch.onSale;
-    }
+    const p = match.product;
+    if (typeof patch.tagline === 'string') p.tagline = patch.tagline;
+    if (typeof patch.name === 'string') p.name = patch.name;
+    if (typeof patch.description === 'string') p.description = patch.description;
+    if (typeof patch.price === 'number' && patch.price > 0) p.price = patch.price;
+    if (typeof patch.onSale === 'boolean') p.onSale = patch.onSale;
+    if (typeof patch.salePrice === 'number') p.salePrice = patch.salePrice;
+    if (typeof patch.stock === 'number' && patch.stock >= 0) p.stock = patch.stock;
+    if (typeof patch.soldOut === 'boolean') p.soldOut = patch.soldOut;
+    if (Array.isArray(patch.tags)) p.tags = patch.tags;
+    if (typeof patch.subcategory === 'string') p.subcategory = patch.subcategory;
   }
 }
 
@@ -825,5 +866,91 @@ export function resetPriceOverrides() {
   }
 }
 
-// Aplicar precios guardados al cargar el catálogo
+export function getDefaultFilterSchema() {
+  const allProducts = CATEGORIES.flatMap((c) => c.products);
+  const prices = allProducts.map((p) => p.price);
+  const minPrice = Math.min(...prices);
+  const maxPrice = Math.max(...prices);
+
+  return [
+    ...CATEGORIES.map((cat, idx) => ({
+      id: `cat-${cat.id}`,
+      type: 'category',
+      categoryId: cat.id,
+      title: cat.name,
+      isOpen: idx === 0,
+      items: (cat.subcategories || []).map((s) => ({ id: `${cat.id}-${s}`, label: s })),
+    })),
+    {
+      id: 'grp-price',
+      type: 'range',
+      title: 'Precio',
+      min: minPrice,
+      max: maxPrice,
+      step: 5000,
+    },
+    {
+      id: 'grp-brands',
+      type: 'tags',
+      title: 'Marcas',
+      matchField: 'brand',
+      items: BRAND_LIST.map((b) => ({ id: `brand-${b}`, label: b })),
+    },
+    {
+      id: 'grp-aroma',
+      type: 'pills',
+      title: 'Aroma y Acabado',
+      items: ['Floral', 'Ambarado', 'Luminoso', 'Satinado', 'Natural'].map((t) => ({
+        id: `pill-${t}`,
+        label: t,
+      })),
+    },
+    {
+      id: 'grp-occasion',
+      type: 'pills',
+      title: 'Estilo y Ocasión',
+      items: ['Para Mujer', 'Día a Día', 'Noche / Especial', 'Hogar'].map((t) => ({
+        id: `occ-${t}`,
+        label: t,
+      })),
+    },
+    {
+      id: 'grp-sale',
+      type: 'toggle',
+      title: 'Solo en Oferta %',
+      filterKey: 'saleOnly',
+    },
+  ];
+}
+
+export function getFilterSchema() {
+  try {
+    const raw = localStorage.getItem(FILTERS_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch {
+    // Ignorar
+  }
+  return getDefaultFilterSchema();
+}
+
+export function saveFilterSchema(schema) {
+  try {
+    localStorage.setItem(FILTERS_KEY, JSON.stringify(schema));
+  } catch {
+    // Ignorar
+  }
+}
+
+export function resetFilterSchema() {
+  try {
+    localStorage.removeItem(FILTERS_KEY);
+  } catch {
+    // Ignorar
+  }
+}
+
+// Aplicar cambios guardados al cargar el catálogo
 applyPriceOverrides();

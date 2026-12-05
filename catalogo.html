@@ -12,10 +12,10 @@
 
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
-  <link rel="stylesheet" href="css/tokens.css?v=20" />
-  <link rel="stylesheet" href="css/base.css?v=20" />
-  <link rel="stylesheet" href="css/sections.css?v=20" />
-  <link rel="stylesheet" href="css/cart.css?v=20" />
+  <link rel="stylesheet" href="css/tokens.css?v=21" />
+  <link rel="stylesheet" href="css/base.css?v=21" />
+  <link rel="stylesheet" href="css/sections.css?v=21" />
+  <link rel="stylesheet" href="css/cart.css?v=21" />
 </head>
 <body class="catalog-page">
   <canvas id="threeSceneCanvas" class="three-canvas" aria-hidden="true"></canvas>
@@ -184,7 +184,18 @@
       <aside class="filter-sidebar" id="filterSidebar" aria-label="Filtrar referencias">
         <div class="filter-sidebar__header">
           <h2 class="filter-sidebar__title">FILTRAR POR</h2>
-          <button type="button" class="filter-clear-btn" id="filterClearAll">Limpiar filtros</button>
+          <div class="filter-sidebar__header-actions">
+            <button
+              type="button"
+              class="ceo-filter-pencil"
+              id="filterEditToggle"
+              title="Editar filtros (CEO)"
+              aria-label="Editar filtros"
+            >
+              ✎
+            </button>
+            <button type="button" class="filter-clear-btn" id="filterClearAll">Limpiar filtros</button>
+          </div>
         </div>
         <div id="filterSidebarContent"></div>
       </aside>
@@ -257,7 +268,8 @@
       <div class="modal-card__body">
         <p class="modal-card__eyebrow" id="modalTagline"></p>
         <h3 class="modal-card__title" id="modalTitle"></h3>
-        <p class="modal-card__price" id="modalPrice"></p>
+        <div class="modal-card__price-wrap" id="modalPriceWrap"></div>
+        <p class="modal-card__stock" id="modalStockStatus"></p>
         <p class="modal-card__desc" id="modalDesc"></p>
 
         <div class="modal-card__variants" id="modalVariantsWrap">
@@ -265,12 +277,89 @@
           <div class="variant-pills" id="modalVariants"></div>
         </div>
 
+        <div class="modal-card__qty-row">
+          <span class="modal-card__label" style="margin-bottom: 0;">Cantidad</span>
+          <div class="modal-qty-selector">
+            <button type="button" id="modalQtyMinus" aria-label="Disminuir cantidad">−</button>
+            <span id="modalQtyValue">1</span>
+            <button type="button" id="modalQtyPlus" aria-label="Aumentar cantidad">+</button>
+          </div>
+        </div>
+
         <div class="modal-card__actions">
-          <button type="button" class="btn btn--primary btn--full" id="modalAddBtn">
-            Agregar a la bolsa
+          <button type="button" class="btn btn--silver btn--full" id="modalAddBtn">
+            <span class="silver-plus-icon">+</span> Agregar a la bolsa
           </button>
         </div>
       </div>
+    </div>
+  </div>
+
+  <!-- MODAL EDITOR CEO DE PRODUCTO -->
+  <div class="modal-overlay" id="ceoProductModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="ceoProductTitle">
+    <div class="auth-card ceo-product-card">
+      <button type="button" class="modal-close" id="ceoProductClose" aria-label="Cerrar editor">&times;</button>
+      <p class="auth-card__eyebrow">Modo CEO · Editar tarjeta</p>
+      <h2 class="auth-card__title" id="ceoProductTitle">Configurar producto</h2>
+
+      <form class="ceo-product-form" id="ceoProductForm">
+        <div class="auth-field">
+          <label for="ceoEditTagline">Ante-título</label>
+          <input type="text" id="ceoEditTagline" class="cart-input" required />
+        </div>
+
+        <div class="auth-field">
+          <label for="ceoEditName">Título del producto</label>
+          <input type="text" id="ceoEditName" class="cart-input" required />
+        </div>
+
+        <div class="auth-field">
+          <label for="ceoEditDesc">Descripción</label>
+          <textarea id="ceoEditDesc" class="cart-input ceo-textarea" rows="3" required></textarea>
+        </div>
+
+        <div class="ceo-two-cols">
+          <div class="auth-field">
+            <label for="ceoEditPrice">Precio (COP)</label>
+            <input type="number" id="ceoEditPrice" class="cart-input" min="1000" step="1000" required />
+          </div>
+
+          <div class="auth-field">
+            <label for="ceoEditStock">Cantidades disponibles</label>
+            <input type="number" id="ceoEditStock" class="cart-input" min="0" step="1" required />
+          </div>
+        </div>
+
+        <div class="ceo-toggles-row">
+          <label class="filter-switch-row" for="ceoEditOfferToggle">
+            <span>En Oferta %</span>
+            <span class="switch">
+              <input type="checkbox" id="ceoEditOfferToggle" />
+              <span class="switch__track"></span>
+            </span>
+          </label>
+
+          <label class="filter-switch-row" for="ceoEditSoldOutToggle">
+            <span>Agotado</span>
+            <span class="switch">
+              <input type="checkbox" id="ceoEditSoldOutToggle" />
+              <span class="switch__track"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="auth-field" id="ceoSalePriceGroup" hidden>
+          <label for="ceoEditSalePrice">Precio de oferta (COP)</label>
+          <input type="number" id="ceoEditSalePrice" class="cart-input" min="1000" step="1000" />
+        </div>
+
+        <div class="auth-field">
+          <label>Etiquetas y filtros asignados</label>
+          <div class="ceo-tags-selector" id="ceoEditTagsWrap"></div>
+        </div>
+
+        <button type="submit" class="btn btn--primary btn--full">Guardar cambios</button>
+      </form>
     </div>
   </div>
 
@@ -368,6 +457,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=20"></script>
+  <script type="module" src="js/main.js?v=21"></script>
 </body>
 </html>

@@ -1,31 +1,65 @@
 /**
- * RENDERIZADO DE SECCIONES, PANEL LATERAL DE FILTROS Y VISTA RÁPIDA — YANIS5D
+ * RENDERIZADO DE TARJETAS, VISTA RÁPIDA (- 1 +) Y EDITOR CEO DE PRODUCTOS — YANIS5D
  */
 
 import {
   CATEGORIES,
-  BRAND_LIST,
   findProductById,
   formatCOP,
+  getEffectivePrice,
+  getAvailableStock,
+  isProductSoldOut,
   setProductOverride,
   resetPriceOverrides,
+  resetFilterSchema,
 } from './data/products.js';
+import { getAllAssignableFilterLabels } from './filters.js';
 
-function createProductCardHTML(product) {
+function buildPriceBlockHTML(product) {
+  const effective = getEffectivePrice(product);
+  const hasOffer = effective < product.price;
+
+  if (hasOffer) {
+    return `
+      <div class="price-stack">
+        <span class="price-old">${formatCOP(product.price)}</span>
+        <span class="price-current price-current--offer">${formatCOP(effective)}</span>
+      </div>
+    `;
+  }
+
+  return `
+    <div class="price-stack">
+      <span class="price-current">${formatCOP(product.price)}</span>
+    </div>
+  `;
+}
+
+export function createProductCardHTML(product) {
   const tagsAttr = (product.tags || []).join('|');
-  const saleBadge = product.onSale
+  const effective = getEffectivePrice(product);
+  const hasOffer = effective < product.price;
+  const stock = getAvailableStock(product);
+  const soldOut = isProductSoldOut(product);
+
+  const saleBadge = hasOffer
     ? `<span class="product-card__sale">Oferta %</span>`
     : '';
 
+  const stockHTML = soldOut
+    ? `<span class="product-card__stock is-soldout">Agotado</span>`
+    : `<span class="product-card__stock">${stock} disp.</span>`;
+
   return `
     <article
-      class="product-card"
+      class="product-card ${soldOut ? 'is-soldout' : ''}"
       data-product-id="${product.id}"
       data-brand="${product.brand || 'YANIS5D'}"
       data-subcategory="${product.subcategory || ''}"
       data-price="${product.price}"
+      data-effective-price="${effective}"
       data-tags="${tagsAttr}"
-      data-sale="${Boolean(product.onSale)}"
+      data-sale="${Boolean(hasOffer)}"
       style="--card-accent: ${product.accent};"
     >
       <div class="product-card__media" data-action="quick-view" data-product-id="${product.id}">
@@ -36,7 +70,17 @@ function createProductCardHTML(product) {
           loading="lazy"
         />
         ${saleBadge}
-        <span class="product-card__quick">Vista rápida</span>
+        <button
+          type="button"
+          class="ceo-card-pencil"
+          data-action="ceo-edit-card"
+          data-product-id="${product.id}"
+          title="Editar producto (CEO)"
+          aria-label="Editar ${product.name}"
+        >
+          ✎
+        </button>
+        <span class="product-card__quick">${soldOut ? 'Ver detalles' : 'Elegir y agregar'}</span>
       </div>
       <div class="product-card__body">
         <span class="product-card__tag">${product.tagline}</span>
@@ -45,51 +89,8 @@ function createProductCardHTML(product) {
         </h3>
         <p class="product-card__desc">${product.description}</p>
         <div class="product-card__footer">
-          <span class="product-card__price">${formatCOP(product.price)}</span>
-          <div class="product-card__actions">
-            <button
-              type="button"
-              class="ceo-edit-btn"
-              data-action="ceo-edit-toggle"
-              data-product-id="${product.id}"
-              title="Editar precio (CEO)"
-              aria-label="Editar precio de ${product.name}"
-            >
-              ✎
-            </button>
-            <button
-              type="button"
-              class="product-card__add"
-              data-action="add-to-cart"
-              data-product-id="${product.id}"
-              aria-label="Agregar ${product.name} a la bolsa"
-            >
-              +
-            </button>
-          </div>
-        </div>
-        <div class="ceo-price-editor" data-ceo-editor="${product.id}" hidden>
-          <input
-            type="number"
-            class="ceo-price-editor__input"
-            data-ceo-price-input="${product.id}"
-            value="${product.price}"
-            min="1000"
-            step="1000"
-            aria-label="Nuevo precio en COP"
-          />
-          <label class="ceo-price-editor__sale">
-            <input type="checkbox" data-ceo-sale-input="${product.id}" ${product.onSale ? 'checked' : ''} />
-            <span>Oferta</span>
-          </label>
-          <button
-            type="button"
-            class="ceo-price-editor__save"
-            data-action="ceo-save-price"
-            data-product-id="${product.id}"
-          >
-            Guardar
-          </button>
+          ${buildPriceBlockHTML(product)}
+          ${stockHTML}
         </div>
       </div>
     </article>
@@ -132,370 +133,11 @@ export function renderCatalogSections(catalogContainerEl) {
 
   catalogContainerEl.innerHTML = html;
 
-  // Delegación para editar precios en Modo CEO
-  catalogContainerEl.addEventListener('click', (e) => {
-    const toggleBtn = e.target.closest('[data-action="ceo-edit-toggle"]');
-    if (toggleBtn) {
-      const id = toggleBtn.dataset.productId;
-      const editor = catalogContainerEl.querySelector(`[data-ceo-editor="${id}"]`);
-      if (editor) editor.hidden = !editor.hidden;
-      return;
-    }
-
-    const saveBtn = e.target.closest('[data-action="ceo-save-price"]');
-    if (saveBtn) {
-      const id = saveBtn.dataset.productId;
-      const card = saveBtn.closest('.product-card');
-      const priceInput = catalogContainerEl.querySelector(`[data-ceo-price-input="${id}"]`);
-      const saleInput = catalogContainerEl.querySelector(`[data-ceo-sale-input="${id}"]`);
-      const editor = catalogContainerEl.querySelector(`[data-ceo-editor="${id}"]`);
-      const newPrice = Number(priceInput?.value || 0);
-      const isSale = Boolean(saleInput?.checked);
-
-      if (!newPrice || newPrice < 1000) return;
-
-      setProductOverride(id, { price: newPrice, onSale: isSale });
-
-      if (card) {
-        card.dataset.price = String(newPrice);
-        card.dataset.sale = String(isSale);
-        const priceLabel = card.querySelector('.product-card__price');
-        if (priceLabel) priceLabel.textContent = formatCOP(newPrice);
-
-        const media = card.querySelector('.product-card__media');
-        let badge = media?.querySelector('.product-card__sale');
-        if (isSale && !badge && media) {
-          badge = document.createElement('span');
-          badge.className = 'product-card__sale';
-          badge.textContent = 'Oferta %';
-          media.appendChild(badge);
-        } else if (!isSale && badge) {
-          badge.remove();
-        }
-      }
-
-      if (editor) editor.hidden = true;
-      const toastEl = document.getElementById('toast');
-      if (toastEl) {
-        toastEl.textContent = `Precio actualizado: ${formatCOP(newPrice)}`;
-        toastEl.classList.add('is-visible');
-        setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
-      }
-    }
-  });
-
   const resetCeoBtn = document.getElementById('ceoResetPricesBtn');
   resetCeoBtn?.addEventListener('click', () => {
     resetPriceOverrides();
+    resetFilterSchema();
     window.location.reload();
-  });
-}
-
-export function initCatalogFilter() {
-  const sidebarContent = document.getElementById('filterSidebarContent');
-  const searchInput = document.getElementById('catalogSearch');
-  const clearBtn = document.getElementById('catalogSearchClear');
-  const clearAllBtn = document.getElementById('filterClearAll');
-  const emptyState = document.getElementById('catalogEmptyState');
-  const resetBtn = document.getElementById('catalogResetBtn');
-  const mobileToggle = document.getElementById('mobileFilterToggle');
-  const sidebarEl = document.getElementById('filterSidebar');
-
-  if (!sidebarContent) return;
-
-  const allProducts = CATEGORIES.flatMap((c) => c.products);
-  const prices = allProducts.map((p) => p.price);
-  const minPrice = Math.min(...prices);
-  const maxPrice = Math.max(...prices);
-
-  const brandCounts = BRAND_LIST.reduce((acc, brand) => {
-    acc[brand] = allProducts.filter((p) => p.brand === brand).length;
-    return acc;
-  }, {});
-
-  const styleTags = ['Floral', 'Ambarado', 'Luminoso', 'Satinado', 'Natural'];
-  const occasionTags = ['Para Mujer', 'Día a Día', 'Noche / Especial', 'Hogar'];
-
-  // Construir acordeones + slider + marcas + pills + toggle
-  const accordionsHTML = CATEGORIES.map((cat, idx) => {
-    const isOpen = idx === 0;
-    const subItems = (cat.subcategories || [])
-      .map(
-        (sub) => `
-          <button
-            type="button"
-            class="filter-subitem"
-            data-filter-cat="${cat.id}"
-            data-filter-sub="${sub}"
-          >
-            · ${sub}
-          </button>
-        `
-      )
-      .join('');
-
-    return `
-      <div class="filter-group">
-        <button
-          type="button"
-          class="filter-accordion__btn ${isOpen ? 'is-open' : ''}"
-          data-accordion-toggle="${cat.id}"
-          aria-expanded="${isOpen}"
-        >
-          <span>${cat.name}</span>
-          <span class="filter-accordion__chevron" aria-hidden="true">${isOpen ? '∧' : '∨'}</span>
-        </button>
-        <div class="filter-accordion__panel ${isOpen ? 'is-open' : ''}" data-accordion-panel="${cat.id}">
-          <button type="button" class="filter-subitem filter-subitem--all" data-filter-cat="${cat.id}" data-filter-sub="">
-            · Todo en ${cat.name}
-          </button>
-          ${subItems}
-        </div>
-      </div>
-    `;
-  }).join('');
-
-  const brandsHTML = BRAND_LIST.map(
-    (brand) => `
-      <label class="filter-check">
-        <input type="checkbox" value="${brand}" data-filter-brand />
-        <span>${brand} <small>(${brandCounts[brand] || 0})</small></span>
-      </label>
-    `
-  ).join('');
-
-  const stylePillsHTML = styleTags
-    .map(
-      (tag) => `<button type="button" class="filter-chip" data-filter-tag="${tag}">${tag}</button>`
-    )
-    .join('');
-
-  const occasionPillsHTML = occasionTags
-    .map(
-      (tag) => `<button type="button" class="filter-chip" data-filter-tag="${tag}">${tag}</button>`
-    )
-    .join('');
-
-  sidebarContent.innerHTML = `
-    ${accordionsHTML}
-
-    <div class="filter-group filter-group--padded">
-      <div class="filter-price__header">
-        <span>Precio: <strong>${formatCOP(minPrice)}</strong> — <strong id="priceMaxValue">${formatCOP(maxPrice)}</strong></span>
-      </div>
-      <div class="filter-price__row">
-        <input
-          type="range"
-          id="priceRangeInput"
-          class="filter-range"
-          min="${minPrice}"
-          max="${maxPrice}"
-          step="5000"
-          value="${maxPrice}"
-          aria-label="Precio máximo"
-        />
-        <span class="filter-price__spark" aria-hidden="true">✦</span>
-      </div>
-    </div>
-
-    <div class="filter-group filter-group--padded">
-      <h3 class="filter-group__title">Marcas</h3>
-      <div class="filter-checklist">${brandsHTML}</div>
-    </div>
-
-    <div class="filter-group filter-group--padded">
-      <h3 class="filter-group__title">Aroma y Acabado</h3>
-      <div class="filter-chips">${stylePillsHTML}</div>
-    </div>
-
-    <div class="filter-group filter-group--padded">
-      <h3 class="filter-group__title">Estilo y Ocasión</h3>
-      <div class="filter-chips">${occasionPillsHTML}</div>
-    </div>
-
-    <div class="filter-group filter-group--padded filter-group--switch">
-      <label class="filter-switch-row" for="saleOnlyToggle">
-        <span>Solo en Oferta %</span>
-        <span class="switch">
-          <input type="checkbox" id="saleOnlyToggle" />
-          <span class="switch__track"></span>
-        </span>
-      </label>
-    </div>
-  `;
-
-  // Estado del filtro
-  const state = {
-    query: '',
-    category: 'all',
-    subcategory: '',
-    maxPrice,
-    brands: new Set(),
-    tags: new Set(),
-    saleOnly: false,
-  };
-
-  const priceInput = document.getElementById('priceRangeInput');
-  const priceMaxLabel = document.getElementById('priceMaxValue');
-  const saleToggle = document.getElementById('saleOnlyToggle');
-
-  function applyFilters() {
-    if (clearBtn) clearBtn.hidden = state.query.length === 0;
-
-    const sections = document.querySelectorAll('.category-section');
-    let totalVisible = 0;
-
-    sections.forEach((section) => {
-      const sectionId = section.dataset.sectionId;
-      const matchCat = state.category === 'all' || sectionId === state.category;
-      const cards = section.querySelectorAll('.product-card');
-      let visibleInSection = 0;
-
-      cards.forEach((card) => {
-        const text = card.textContent.toLowerCase();
-        const brand = card.dataset.brand || '';
-        const sub = card.dataset.subcategory || '';
-        const price = Number(card.dataset.price || 0);
-        const cardTags = (card.dataset.tags || '').split('|').filter(Boolean);
-        const isSale = card.dataset.sale === 'true';
-
-        const matchQuery = !state.query || text.includes(state.query);
-        const matchSub = !state.subcategory || sub === state.subcategory;
-        const matchPrice = price <= state.maxPrice;
-        const matchBrand = state.brands.size === 0 || state.brands.has(brand);
-        const matchTags =
-          state.tags.size === 0 || [...state.tags].some((t) => cardTags.includes(t));
-        const matchSale = !state.saleOnly || isSale;
-
-        const show = matchCat && matchQuery && matchSub && matchPrice && matchBrand && matchTags && matchSale;
-        card.style.display = show ? '' : 'none';
-        if (show) {
-          visibleInSection += 1;
-          totalVisible += 1;
-        }
-      });
-
-      section.style.display = visibleInSection > 0 ? '' : 'none';
-    });
-
-    if (emptyState) emptyState.hidden = totalVisible > 0;
-    if (window.ScrollTrigger) window.ScrollTrigger.refresh();
-  }
-
-  function resetAllFilters() {
-    state.query = '';
-    state.category = 'all';
-    state.subcategory = '';
-    state.maxPrice = maxPrice;
-    state.brands.clear();
-    state.tags.clear();
-    state.saleOnly = false;
-
-    if (searchInput) searchInput.value = '';
-    if (priceInput) priceInput.value = String(maxPrice);
-    if (priceMaxLabel) priceMaxLabel.textContent = formatCOP(maxPrice);
-    if (saleToggle) saleToggle.checked = false;
-
-    sidebarContent.querySelectorAll('.filter-subitem').forEach((el) => el.classList.remove('is-active'));
-    sidebarContent.querySelectorAll('[data-filter-brand]').forEach((el) => {
-      el.checked = false;
-    });
-    sidebarContent.querySelectorAll('[data-filter-tag]').forEach((el) => el.classList.remove('is-active'));
-
-    applyFilters();
-  }
-
-  // Eventos del sidebar
-  sidebarContent.addEventListener('click', (e) => {
-    const accBtn = e.target.closest('[data-accordion-toggle]');
-    if (accBtn) {
-      const targetId = accBtn.dataset.accordionToggle;
-      const panel = sidebarContent.querySelector(`[data-accordion-panel="${targetId}"]`);
-      const isOpen = accBtn.classList.toggle('is-open');
-      accBtn.setAttribute('aria-expanded', String(isOpen));
-      accBtn.querySelector('.filter-accordion__chevron').textContent = isOpen ? '∧' : '∨';
-      panel?.classList.toggle('is-open', isOpen);
-      return;
-    }
-
-    const subBtn = e.target.closest('.filter-subitem');
-    if (subBtn) {
-      const cat = subBtn.dataset.filterCat;
-      const sub = subBtn.dataset.filterSub;
-      const alreadyActive = subBtn.classList.contains('is-active');
-
-      sidebarContent.querySelectorAll('.filter-subitem').forEach((el) => el.classList.remove('is-active'));
-
-      if (alreadyActive) {
-        state.category = 'all';
-        state.subcategory = '';
-      } else {
-        subBtn.classList.add('is-active');
-        state.category = cat;
-        state.subcategory = sub;
-      }
-      applyFilters();
-      return;
-    }
-
-    const tagBtn = e.target.closest('[data-filter-tag]');
-    if (tagBtn) {
-      const tag = tagBtn.dataset.filterTag;
-      if (state.tags.has(tag)) {
-        state.tags.delete(tag);
-        tagBtn.classList.remove('is-active');
-      } else {
-        state.tags.add(tag);
-        tagBtn.classList.add('is-active');
-      }
-      applyFilters();
-    }
-  });
-
-  sidebarContent.addEventListener('change', (e) => {
-    const brandCheck = e.target.closest('[data-filter-brand]');
-    if (brandCheck) {
-      if (brandCheck.checked) {
-        state.brands.add(brandCheck.value);
-      } else {
-        state.brands.delete(brandCheck.value);
-      }
-      applyFilters();
-      return;
-    }
-
-    if (e.target === saleToggle) {
-      state.saleOnly = saleToggle.checked;
-      applyFilters();
-    }
-  });
-
-  priceInput?.addEventListener('input', () => {
-    state.maxPrice = Number(priceInput.value);
-    if (priceMaxLabel) priceMaxLabel.textContent = formatCOP(state.maxPrice);
-    applyFilters();
-  });
-
-  searchInput?.addEventListener('input', () => {
-    state.query = searchInput.value.trim().toLowerCase();
-    applyFilters();
-  });
-
-  clearBtn?.addEventListener('click', () => {
-    state.query = '';
-    if (searchInput) {
-      searchInput.value = '';
-      searchInput.focus();
-    }
-    applyFilters();
-  });
-
-  clearAllBtn?.addEventListener('click', resetAllFilters);
-  resetBtn?.addEventListener('click', resetAllFilters);
-
-  mobileToggle?.addEventListener('click', () => {
-    const open = sidebarEl?.classList.toggle('is-open');
-    mobileToggle.setAttribute('aria-expanded', String(Boolean(open)));
   });
 }
 
@@ -509,14 +151,41 @@ export function initQuickViewModal(onAddToCart) {
   const categoryEl = document.getElementById('modalCategory');
   const taglineEl = document.getElementById('modalTagline');
   const titleEl = document.getElementById('modalTitle');
-  const priceEl = document.getElementById('modalPrice');
+  const priceWrapEl = document.getElementById('modalPriceWrap');
+  const stockEl = document.getElementById('modalStockStatus');
   const descEl = document.getElementById('modalDesc');
   const variantLabelEl = document.getElementById('modalVariantLabel');
   const variantsEl = document.getElementById('modalVariants');
+  const qtyMinusBtn = document.getElementById('modalQtyMinus');
+  const qtyPlusBtn = document.getElementById('modalQtyPlus');
+  const qtyValueEl = document.getElementById('modalQtyValue');
   const addBtn = document.getElementById('modalAddBtn');
 
   let activeProduct = null;
   let selectedVariant = '';
+  let qty = 1;
+
+  function syncQtyControls() {
+    if (!activeProduct) return;
+    const stock = getAvailableStock(activeProduct);
+    const soldOut = isProductSoldOut(activeProduct);
+
+    if (soldOut) {
+      qty = 0;
+      qtyValueEl.textContent = '0';
+      qtyMinusBtn.disabled = true;
+      qtyPlusBtn.disabled = true;
+      addBtn.disabled = true;
+      addBtn.innerHTML = 'Producto agotado';
+    } else {
+      qty = Math.max(1, Math.min(qty, stock));
+      qtyValueEl.textContent = String(qty);
+      qtyMinusBtn.disabled = qty <= 1;
+      qtyPlusBtn.disabled = qty >= stock;
+      addBtn.disabled = false;
+      addBtn.innerHTML = `<span class="silver-plus-icon">+</span> Agregar a la bolsa`;
+    }
+  }
 
   function openModal(productId) {
     const match = findProductById(productId);
@@ -525,6 +194,12 @@ export function initQuickViewModal(onAddToCart) {
     const { product, category } = match;
     activeProduct = product;
     selectedVariant = product.variants?.[0] || '';
+    qty = 1;
+
+    const effective = getEffectivePrice(product);
+    const hasOffer = effective < product.price;
+    const stock = getAvailableStock(product);
+    const soldOut = isProductSoldOut(product);
 
     card.style.setProperty('--modal-accent', product.accent);
     imgEl.src = product.image;
@@ -532,9 +207,23 @@ export function initQuickViewModal(onAddToCart) {
     categoryEl.textContent = category.name;
     taglineEl.textContent = product.tagline;
     titleEl.textContent = product.name;
-    priceEl.textContent = formatCOP(product.price);
     descEl.textContent = product.description;
     variantLabelEl.textContent = product.variantLabel || 'Opción';
+
+    if (priceWrapEl) {
+      priceWrapEl.innerHTML = hasOffer
+        ? `
+          <span class="modal-price-old">${formatCOP(product.price)}</span>
+          <span class="modal-price-current">${formatCOP(effective)}</span>
+          <span class="modal-sale-badge">Oferta %</span>
+        `
+        : `<span class="modal-price-current">${formatCOP(product.price)}</span>`;
+    }
+
+    if (stockEl) {
+      stockEl.textContent = soldOut ? 'Agotado' : `${stock} unidades disponibles`;
+      stockEl.classList.toggle('is-soldout', soldOut);
+    }
 
     variantsEl.innerHTML = (product.variants || [])
       .map(
@@ -550,6 +239,7 @@ export function initQuickViewModal(onAddToCart) {
       )
       .join('');
 
+    syncQtyControls();
     overlay.classList.add('is-open');
     overlay.setAttribute('aria-hidden', 'false');
   }
@@ -558,6 +248,22 @@ export function initQuickViewModal(onAddToCart) {
     overlay.classList.remove('is-open');
     overlay.setAttribute('aria-hidden', 'true');
   }
+
+  qtyMinusBtn?.addEventListener('click', () => {
+    if (qty > 1) {
+      qty -= 1;
+      syncQtyControls();
+    }
+  });
+
+  qtyPlusBtn?.addEventListener('click', () => {
+    if (!activeProduct) return;
+    const stock = getAvailableStock(activeProduct);
+    if (qty < stock) {
+      qty += 1;
+      syncQtyControls();
+    }
+  });
 
   variantsEl.addEventListener('click', (e) => {
     const pill = e.target.closest('[data-variant]');
@@ -569,8 +275,8 @@ export function initQuickViewModal(onAddToCart) {
   });
 
   addBtn.addEventListener('click', () => {
-    if (!activeProduct) return;
-    onAddToCart(activeProduct.id, selectedVariant);
+    if (!activeProduct || isProductSoldOut(activeProduct)) return;
+    onAddToCart(activeProduct.id, selectedVariant, qty);
     closeModal();
   });
 
@@ -585,4 +291,170 @@ export function initQuickViewModal(onAddToCart) {
   });
 
   return { openModal, closeModal };
+}
+
+export function initProductCeoModal(onProductUpdated) {
+  const overlay = document.getElementById('ceoProductModal');
+  if (!overlay) return { openEditor: () => {} };
+
+  const closeBtn = document.getElementById('ceoProductClose');
+  const form = document.getElementById('ceoProductForm');
+  const taglineInput = document.getElementById('ceoEditTagline');
+  const nameInput = document.getElementById('ceoEditName');
+  const descInput = document.getElementById('ceoEditDesc');
+  const priceInput = document.getElementById('ceoEditPrice');
+  const stockInput = document.getElementById('ceoEditStock');
+  const offerToggle = document.getElementById('ceoEditOfferToggle');
+  const salePriceGroup = document.getElementById('ceoSalePriceGroup');
+  const salePriceInput = document.getElementById('ceoEditSalePrice');
+  const soldOutToggle = document.getElementById('ceoEditSoldOutToggle');
+  const tagsWrap = document.getElementById('ceoEditTagsWrap');
+
+  let editingProductId = null;
+  let selectedTags = new Set();
+
+  function syncOfferVisibility() {
+    if (salePriceGroup) {
+      salePriceGroup.hidden = !offerToggle.checked;
+    }
+  }
+
+  function renderTagSelector(product) {
+    const available = getAllAssignableFilterLabels();
+    selectedTags = new Set([...(product.tags || [])]);
+    if (product.subcategory) selectedTags.add(product.subcategory);
+
+    tagsWrap.innerHTML = available
+      .map((lbl) => {
+        const isOn = selectedTags.has(lbl);
+        return `
+          <button
+            type="button"
+            class="filter-chip ${isOn ? 'is-active' : ''}"
+            data-ceo-tag="${lbl}"
+          >
+            ${lbl}
+          </button>
+        `;
+      })
+      .join('');
+  }
+
+  function openEditor(productId) {
+    const match = findProductById(productId);
+    if (!match) return;
+
+    const { product } = match;
+    editingProductId = product.id;
+
+    taglineInput.value = product.tagline || '';
+    nameInput.value = product.name || '';
+    descInput.value = product.description || '';
+    priceInput.value = String(product.price);
+    const stock = getAvailableStock(product);
+    stockInput.value = String(stock);
+
+    offerToggle.checked = Boolean(product.onSale);
+    salePriceInput.value = String(
+      product.salePrice || Math.max(1000, Math.round((product.price * 0.85) / 1000) * 1000)
+    );
+    soldOutToggle.checked = isProductSoldOut(product);
+
+    syncOfferVisibility();
+    renderTagSelector(product);
+
+    overlay.classList.add('is-open');
+    overlay.setAttribute('aria-hidden', 'false');
+  }
+
+  function closeEditor() {
+    overlay.classList.remove('is-open');
+    overlay.setAttribute('aria-hidden', 'true');
+    editingProductId = null;
+  }
+
+  // Si cantidades disponibles = 0, activa automáticamente Agotado
+  stockInput?.addEventListener('input', () => {
+    const val = Number(stockInput.value);
+    if (!Number.isNaN(val) && val <= 0) {
+      soldOutToggle.checked = true;
+    } else if (val > 0) {
+      soldOutToggle.checked = false;
+    }
+  });
+
+  soldOutToggle?.addEventListener('change', () => {
+    if (soldOutToggle.checked && Number(stockInput.value) > 0) {
+      stockInput.value = '0';
+    } else if (!soldOutToggle.checked && Number(stockInput.value) <= 0) {
+      stockInput.value = '1';
+    }
+  });
+
+  offerToggle?.addEventListener('change', syncOfferVisibility);
+
+  tagsWrap?.addEventListener('click', (e) => {
+    const chip = e.target.closest('[data-ceo-tag]');
+    if (!chip) return;
+    const tag = chip.dataset.ceoTag;
+    if (selectedTags.has(tag)) {
+      selectedTags.delete(tag);
+      chip.classList.remove('is-active');
+    } else {
+      selectedTags.add(tag);
+      chip.classList.add('is-active');
+    }
+  });
+
+  form?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    if (!editingProductId) return;
+
+    const price = Math.max(1000, Number(priceInput.value) || 1000);
+    const stock = Math.max(0, Number(stockInput.value) || 0);
+    const soldOut = stock <= 0 || soldOutToggle.checked;
+    const onSale = offerToggle.checked;
+    const salePrice = onSale ? Math.max(1000, Number(salePriceInput.value) || price) : undefined;
+
+    const patch = {
+      tagline: taglineInput.value.trim(),
+      name: nameInput.value.trim(),
+      description: descInput.value.trim(),
+      price,
+      stock,
+      soldOut,
+      onSale,
+      tags: [...selectedTags],
+    };
+    if (typeof salePrice === 'number') patch.salePrice = salePrice;
+
+    setProductOverride(editingProductId, patch);
+
+    // Reemplazar solo la tarjeta editada en el DOM
+    const match = findProductById(editingProductId);
+    const existingCard = document.querySelector(`.product-card[data-product-id="${editingProductId}"]`);
+    if (match && existingCard) {
+      const temp = document.createElement('div');
+      temp.innerHTML = createProductCardHTML(match.product).trim();
+      const newCard = temp.firstElementChild;
+      existingCard.replaceWith(newCard);
+    }
+
+    onProductUpdated?.();
+    closeEditor();
+
+    const toastEl = document.getElementById('toast');
+    if (toastEl) {
+      toastEl.textContent = 'Producto actualizado correctamente';
+      toastEl.classList.add('is-visible');
+      setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
+    }
+  });
+
+  closeBtn?.addEventListener('click', closeEditor);
+  overlay.addEventListener('click', (e) => {
+    if (e.target === overlay) closeEditor();
+  });
+
+  return { openEditor, closeEditor };
 }

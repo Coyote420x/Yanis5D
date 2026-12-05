@@ -3,35 +3,48 @@
  * Funciona tanto en la portada (index.html) como en el catálogo (catalogo.html).
  */
 
-import { renderCatalogSections, initQuickViewModal, initCatalogFilter } from './render.js';
+import { renderCatalogSections, initQuickViewModal, initProductCeoModal } from './render.js';
+import { initFilterSidebar } from './filters.js';
 import { initCart } from './cart.js';
 import { initAuth } from './auth.js';
 import { initAnimations } from './animations.js';
 import { initThreeScene } from './scene3d.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Renderizar las 5 categorías completas si estamos en catalogo.html
+  // 1. Renderizar las 5 categorías completas e inicializar filtros si estamos en catalogo.html
   const catalogContainer = document.getElementById('catalogSections');
+  let filterController = null;
   if (catalogContainer) {
     renderCatalogSections(catalogContainer);
-    initCatalogFilter();
+    filterController = initFilterSidebar();
   }
 
   // 2. Inicializar carrito + WhatsApp y autenticación (compartidos en ambas páginas)
   const cart = initCart();
   initAuth();
 
-  // 3. Inicializar modal de vista rápida si existe en la página
-  const modal = initQuickViewModal((productId, variant) => {
-    cart.addItem(productId, variant);
+  // 3. Inicializar modal de vista rápida y modal editor CEO
+  const modal = initQuickViewModal((productId, variant, qty) => {
+    cart.addItem(productId, variant, qty);
+  });
+
+  const ceoModal = initProductCeoModal(() => {
+    filterController?.refresh();
   });
 
   // 4. Delegación global de eventos en <main>
   const mainContent = document.getElementById('mainContent');
   mainContent?.addEventListener('click', (e) => {
+    const ceoEditBtn = e.target.closest('[data-action="ceo-edit-card"]');
+    if (ceoEditBtn) {
+      e.stopPropagation();
+      ceoModal.openEditor(ceoEditBtn.dataset.productId);
+      return;
+    }
+
     const addBtn = e.target.closest('[data-action="add-to-cart"]');
     if (addBtn) {
-      cart.addItem(addBtn.dataset.productId);
+      cart.addItem(addBtn.dataset.productId, '', 1);
       return;
     }
 
@@ -71,7 +84,6 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Si llegamos a catalogo.html#seccion desde index.html, hacer scroll suave al hash
   if (window.location.hash && document.querySelector(window.location.hash)) {
     setTimeout(() => scroller.scrollTo(window.location.hash), 120);
   }
