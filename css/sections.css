@@ -113,6 +113,15 @@
   justify-content: center;
   transform-style: preserve-3d;
   transform: rotate(-10deg);
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.bottle-frame__img {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-user-drag: none;
+  pointer-events: none;
 }
 
 /* Fila inferior: descripción izquierda + CTA derecha */
@@ -874,13 +883,23 @@ body.is-ceo .ceo-filter-pencil {
   box-shadow: 0 6px 16px rgba(20, 20, 20, 0.22);
 }
 
-/* LÁPIZ CEO ARRIBA A LA DERECHA EN TODAS LAS TARJETAS */
-.ceo-card-pencil {
+/* HERRAMIENTAS CEO ARRIBA A LA DERECHA (OJO + LÁPIZ) */
+.ceo-card-tools {
   display: none;
   position: absolute;
   top: 0.9rem;
   right: 0.9rem;
   z-index: 4;
+  align-items: center;
+  gap: 0.42rem;
+}
+
+body.is-ceo .ceo-card-tools {
+  display: inline-flex;
+}
+
+.ceo-card-eye,
+.ceo-card-pencil {
   width: 34px;
   height: 34px;
   border-radius: 50%;
@@ -891,18 +910,26 @@ body.is-ceo .ceo-filter-pencil {
   color: #141414;
   font-size: 0.95rem;
   font-weight: 600;
+  display: inline-flex;
   align-items: center;
   justify-content: center;
   box-shadow: 0 6px 16px rgba(20, 20, 20, 0.16);
   transition: transform 0.2s ease;
 }
 
-body.is-ceo .ceo-card-pencil {
-  display: inline-flex;
-}
-
+.ceo-card-eye:hover,
 .ceo-card-pencil:hover {
   transform: scale(1.08);
+}
+
+/* TARJETA OCULTA TEMPORALMENTE POR CEO (ESCALA DE GRISES AL FINAL) */
+.product-card.is-hidden-product {
+  filter: grayscale(1);
+  opacity: 0.62;
+}
+
+.product-card.is-hidden-product:hover {
+  opacity: 0.85;
 }
 
 /* PRECIOS CON OFERTA (ORIGINAL ARRIBA TACHADO EN GRIS + OFERTA ABAJO) */
@@ -1113,6 +1140,27 @@ body.is-ceo .ceo-card-pencil {
 .auth-ceo-tools__hint {
   font-size: 0.78rem;
   color: var(--rg-plum-soft);
+}
+
+/* LÁMINA DE TRANSICIÓN CINEMATOGRÁFICA ENTRE PÁGINAS */
+.page-transition-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: var(--theme-bg, #faf5f4);
+  overflow: hidden;
+  transform-origin: center center;
+  will-change: transform, border-radius;
+}
+
+.page-transition-water-snap {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: 0;
+  pointer-events: none;
 }
 
 @media (max-width: 980px) {

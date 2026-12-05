@@ -32,7 +32,20 @@ export function initCart() {
   function loadCart() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      return raw ? JSON.parse(raw) : [];
+      const list = raw ? JSON.parse(raw) : [];
+      // Sincronizar imagen y precio actuales desde el catálogo para evitar rutas viejas
+      return list.map((item) => {
+        const match = findProductById(item.id);
+        if (match) {
+          return {
+            ...item,
+            name: match.product.name,
+            image: match.product.image,
+            price: getEffectivePrice(match.product),
+          };
+        }
+        return item;
+      });
     } catch {
       return [];
     }
@@ -152,7 +165,9 @@ export function initCart() {
       .map(
         (item) => `
           <div class="cart-item" data-key="${item.key}">
-            <img class="cart-item__img" src="${item.image}" alt="${item.name}" />
+            <div class="cart-item__thumb">
+              <img class="cart-item__img" src="${item.image}" alt="${item.name}" />
+            </div>
             <div class="cart-item__info">
               <div class="cart-item__top">
                 <h4 class="cart-item__name">${item.name}</h4>

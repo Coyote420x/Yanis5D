@@ -5,8 +5,8 @@
 
 export const STORE_CONFIG = {
   name: 'YANIS5D',
-  // Reemplaza por tu número real con indicativo de Colombia (57) sin espacios ni "+"
-  whatsappNumber: '573000000000',
+  // Número oficial de WhatsApp Colombia (+57 3144381032)
+  whatsappNumber: '573144381032',
   currency: 'COP',
 };
 
@@ -828,6 +828,7 @@ export function applyPriceOverrides() {
       if (typeof ov.salePrice === 'number') product.salePrice = ov.salePrice;
       if (typeof ov.stock === 'number' && ov.stock >= 0) product.stock = ov.stock;
       if (typeof ov.soldOut === 'boolean') product.soldOut = ov.soldOut;
+      if (typeof ov.hidden === 'boolean') product.hidden = ov.hidden;
       if (Array.isArray(ov.tags)) product.tags = ov.tags;
       if (typeof ov.subcategory === 'string') product.subcategory = ov.subcategory;
     }
@@ -853,6 +854,7 @@ export function setProductOverride(productId, patch) {
     if (typeof patch.salePrice === 'number') p.salePrice = patch.salePrice;
     if (typeof patch.stock === 'number' && patch.stock >= 0) p.stock = patch.stock;
     if (typeof patch.soldOut === 'boolean') p.soldOut = patch.soldOut;
+    if (typeof patch.hidden === 'boolean') p.hidden = patch.hidden;
     if (Array.isArray(patch.tags)) p.tags = patch.tags;
     if (typeof patch.subcategory === 'string') p.subcategory = patch.subcategory;
   }

@@ -265,45 +265,42 @@ export function initAnimations() {
   });
 
   // =========================================================================
-  // 7. APARICIÓN RÁPIDA Y FLUIDA DE TARJETAS DESDE ABAJO (SIN LAG)
+  // 7. APARICIÓN INDEPENDIENTE POR TARJETA AL LLEGAR A PANTALLA (ScrollTrigger.batch)
   // =========================================================================
-  const categorySections = gsap.utils.toArray('.category-section');
-
-  categorySections.forEach((section) => {
-    const headerEl = section.querySelector('.category-section__header');
-    const cards = section.querySelectorAll('.product-card');
-
-    if (headerEl) {
-      gsap.from(headerEl, {
-        y: 30,
-        opacity: 0,
-        duration: 0.38,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 92%',
-          once: true,
-        },
-      });
-    }
-
-    if (cards.length) {
-      gsap.from(cards, {
-        y: 52,
-        opacity: 0,
-        duration: 0.42,
-        stagger: 0.06,
-        ease: 'power2.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 90%',
-          once: true,
-        },
-      });
-    }
+  const headers = gsap.utils.toArray('.category-section__header');
+  headers.forEach((headerEl) => {
+    gsap.from(headerEl, {
+      y: 30,
+      opacity: 0,
+      duration: 0.4,
+      ease: 'power2.out',
+      clearProps: 'transform,opacity',
+      scrollTrigger: {
+        trigger: headerEl,
+        start: 'top 92%',
+        once: true,
+      },
+    });
   });
+
+  const allCards = gsap.utils.toArray('.product-card');
+  if (allCards.length) {
+    gsap.set(allCards, { y: 46, opacity: 0 });
+    ScrollTrigger.batch(allCards, {
+      start: 'top 92%',
+      once: true,
+      onEnter: (batch) => {
+        gsap.to(batch, {
+          y: 0,
+          opacity: 1,
+          duration: 0.44,
+          stagger: 0.06,
+          ease: 'power2.out',
+          clearProps: 'transform,opacity',
+        });
+      },
+    });
+  }
 
   return {
     scrollTo(target) {
@@ -312,6 +309,11 @@ export function initAnimations() {
       } else {
         document.querySelector(target)?.scrollIntoView({ behavior: 'smooth' });
       }
+    },
+    destroy() {
+      lenis?.destroy();
+      sidebarLenis?.destroy();
+      ScrollTrigger.getAll().forEach((st) => st.kill());
     },
   };
 }

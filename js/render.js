@@ -35,12 +35,16 @@ function buildPriceBlockHTML(product) {
   `;
 }
 
+const EYE_OPEN_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path><circle cx="12" cy="12" r="3"></circle></svg>`;
+const EYE_CLOSED_SVG = `<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path><line x1="1" y1="1" x2="23" y2="23"></line></svg>`;
+
 export function createProductCardHTML(product) {
   const tagsAttr = (product.tags || []).join('|');
   const effective = getEffectivePrice(product);
   const hasOffer = effective < product.price;
   const stock = getAvailableStock(product);
   const soldOut = isProductSoldOut(product);
+  const isHidden = Boolean(product.hidden);
 
   const saleBadge = hasOffer
     ? `<span class="product-card__sale">Oferta %</span>`
@@ -52,7 +56,7 @@ export function createProductCardHTML(product) {
 
   return `
     <article
-      class="product-card ${soldOut ? 'is-soldout' : ''}"
+      class="product-card ${soldOut ? 'is-soldout' : ''} ${isHidden ? 'is-hidden-product' : ''}"
       data-product-id="${product.id}"
       data-brand="${product.brand || 'YANIS5D'}"
       data-subcategory="${product.subcategory || ''}"
@@ -60,6 +64,7 @@ export function createProductCardHTML(product) {
       data-effective-price="${effective}"
       data-tags="${tagsAttr}"
       data-sale="${Boolean(hasOffer)}"
+      data-hidden="${isHidden}"
       style="--card-accent: ${product.accent};"
     >
       <div class="product-card__media" data-action="quick-view" data-product-id="${product.id}">
@@ -70,16 +75,28 @@ export function createProductCardHTML(product) {
           loading="lazy"
         />
         ${saleBadge}
-        <button
-          type="button"
-          class="ceo-card-pencil"
-          data-action="ceo-edit-card"
-          data-product-id="${product.id}"
-          title="Editar producto (CEO)"
-          aria-label="Editar ${product.name}"
-        >
-          ✎
-        </button>
+        <div class="ceo-card-tools">
+          <button
+            type="button"
+            class="ceo-card-eye"
+            data-action="ceo-toggle-hide"
+            data-product-id="${product.id}"
+            title="${isHidden ? 'Mostrar producto al público' : 'Ocultar producto temporalmente'}"
+            aria-label="${isHidden ? 'Mostrar producto' : 'Ocultar producto'}"
+          >
+            ${isHidden ? EYE_CLOSED_SVG : EYE_OPEN_SVG}
+          </button>
+          <button
+            type="button"
+            class="ceo-card-pencil"
+            data-action="ceo-edit-card"
+            data-product-id="${product.id}"
+            title="Editar producto (CEO)"
+            aria-label="Editar ${product.name}"
+          >
+            ✎
+          </button>
+        </div>
         <span class="product-card__quick">${soldOut ? 'Ver detalles' : 'Elegir y agregar'}</span>
       </div>
       <div class="product-card__body">
@@ -203,6 +220,36 @@ function bindCardAccentColors(containerEl) {
       img.addEventListener('load', applyColor, { once: true });
     }
   });
+}
+
+export function toggleProductHidden(productId) {
+  const match = findProductById(productId);
+  if (!match) return false;
+
+  const nextHidden = !Boolean(match.product.hidden);
+  setProductOverride(productId, { hidden: nextHidden });
+
+  const card = document.querySelector(`.product-card[data-product-id="${productId}"]`);
+  if (card) {
+    card.dataset.hidden = String(nextHidden);
+    card.classList.toggle('is-hidden-product', nextHidden);
+    const eyeBtn = card.querySelector('.ceo-card-eye');
+    if (eyeBtn) {
+      eyeBtn.innerHTML = nextHidden ? EYE_CLOSED_SVG : EYE_OPEN_SVG;
+      eyeBtn.title = nextHidden ? 'Mostrar producto al público' : 'Ocultar producto temporalmente';
+      eyeBtn.setAttribute('aria-label', nextHidden ? 'Mostrar producto' : 'Ocultar producto');
+    }
+  }
+
+  const toastEl = document.getElementById('toast');
+  if (toastEl) {
+    toastEl.textContent = nextHidden
+      ? 'Producto oculto temporalmente (movido al final)'
+      : 'Producto visible nuevamente';
+    toastEl.classList.add('is-visible');
+    setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
+  }
+  return nextHidden;
 }
 
 export function renderCatalogSections(catalogContainerEl) {

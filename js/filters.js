@@ -65,6 +65,7 @@ export function initFilterSidebar() {
   const state = {
     query: '',
     sort: 'default', // 'default' | 'az' | 'za' | 'price-asc' | 'price-desc'
+    sortOpen: true,
     category: 'all',
     subcategory: '',
     ranges: {}, // { groupId: maxVal }
@@ -72,7 +73,7 @@ export function initFilterSidebar() {
     toggles: new Set(),
   };
 
-  // Guardar orden original de las tarjetas para poder restaurar al limpiar orden
+  // Guardar orden original de las tarjetas para poder restaurar al limpiar orden o mostrar ocultos
   document.querySelectorAll('.products-grid').forEach((grid) => {
     [...grid.querySelectorAll('.product-card')].forEach((card, idx) => {
       card.dataset.origIndex = String(idx);
@@ -83,6 +84,11 @@ export function initFilterSidebar() {
     document.querySelectorAll('.products-grid').forEach((grid) => {
       const cards = [...grid.querySelectorAll('.product-card')];
       cards.sort((a, b) => {
+        // Las tarjetas ocultas por el CEO siempre se mueven al final de su sección
+        const hiddenA = a.dataset.hidden === 'true' ? 1 : 0;
+        const hiddenB = b.dataset.hidden === 'true' ? 1 : 0;
+        if (hiddenA !== hiddenB) return hiddenA - hiddenB;
+
         if (state.sort === 'az') {
           const nameA = a.querySelector('.product-card__title')?.textContent.trim() || '';
           const nameB = b.querySelector('.product-card__title')?.textContent.trim() || '';
@@ -151,6 +157,13 @@ export function initFilterSidebar() {
       let visibleInSection = 0;
 
       cards.forEach((card) => {
+        const isCeo = document.body.classList.contains('is-ceo');
+        const isHiddenProduct = card.dataset.hidden === 'true';
+        if (isHiddenProduct && !isCeo) {
+          card.style.display = 'none';
+          return;
+        }
+
         const text = card.textContent.toLowerCase();
         const brand = card.dataset.brand || '';
         const sub = card.dataset.subcategory || '';
@@ -351,18 +364,26 @@ export function initFilterSidebar() {
     ];
 
     const fixedSortHTML = `
-      <div class="filter-group filter-group--padded">
-        <h3 class="filter-group__title">Ordenar por</h3>
-        <div class="filter-sort-grid">
+      <div class="filter-group">
+        <button
+          type="button"
+          class="filter-accordion__btn ${state.sortOpen ? 'is-open' : ''}"
+          data-sort-accordion
+          aria-expanded="${state.sortOpen}"
+        >
+          <span>Ordenar por</span>
+          <span class="filter-accordion__chevron" aria-hidden="true">${state.sortOpen ? '∧' : '∨'}</span>
+        </button>
+        <div class="filter-accordion__panel ${state.sortOpen ? 'is-open' : ''}">
           ${sortOptions
             .map(
               (opt) => `
                 <button
                   type="button"
-                  class="filter-chip ${state.sort === opt.id ? 'is-active' : ''}"
+                  class="filter-subitem ${state.sort === opt.id ? 'is-active' : ''}"
                   data-filter-sort="${opt.id}"
                 >
-                  ${opt.label}
+                  · ${opt.label}
                 </button>
               `
             )
@@ -664,7 +685,13 @@ export function initFilterSidebar() {
       return;
     }
 
-    // Vista pública: Ordenamiento fijo
+    // Vista pública: Acordeón y opciones de Ordenar por
+    if (e.target.closest('[data-sort-accordion]')) {
+      state.sortOpen = !state.sortOpen;
+      renderSidebar();
+      return;
+    }
+
     const sortBtn = e.target.closest('[data-filter-sort]');
     if (sortBtn) {
       const sortId = sortBtn.dataset.filterSort;
@@ -864,13 +891,14 @@ export function initFilterSidebar() {
     renderSidebar();
   });
 
-  // Si sale de modo CEO, salir también de modo edición del filtrador
+  // Si cambia el estado de sesión (CEO/Cliente), actualizar visibilidad de ocultos
   window.addEventListener('yanis5d:auth-change', (e) => {
     if (!e.detail?.isCeo && isEditMode) {
       isEditMode = false;
       editToggleBtn?.classList.remove('is-active');
-      renderSidebar();
     }
+    renderSidebar();
+    applyFilters();
   });
 
   mobileToggle?.addEventListener('click', () => {
