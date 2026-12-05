@@ -94,7 +94,14 @@ export function initAuth() {
   function syncUI() {
     const session = loadSession();
     const customerNameInput = document.getElementById('customerName');
-    const isCeo = session?.role === 'ceo';
+    const isCeo = Boolean(
+      session && (session.role === 'ceo' || session.phone === CEO_ACCOUNT.phone)
+    );
+
+    if (session && isCeo && session.role !== 'ceo') {
+      session.role = 'ceo';
+      saveSession(session);
+    }
 
     document.body.classList.toggle('is-ceo', isCeo);
 

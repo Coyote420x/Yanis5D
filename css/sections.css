@@ -538,6 +538,7 @@
   top: 5.5rem;
   max-height: calc(100vh - 6.5rem);
   overflow-y: auto;
+  overscroll-behavior: contain;
   scrollbar-width: none;
   -ms-overflow-style: none;
   background: rgba(255, 255, 255, 0.94);
