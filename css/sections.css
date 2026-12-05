@@ -838,7 +838,7 @@ body.is-ceo .ceo-filter-pencil {
   padding: 0.32rem 0.78rem;
   border-radius: var(--radius-pill);
   background: var(--silver-metallic);
-  border: 1px solid rgba(155, 162, 172, 0.7);
+  border: 1px solid rgba(181, 120, 125, 0.72);
   color: #141414;
   font-size: 0.7rem;
   font-weight: 700;
@@ -857,7 +857,7 @@ body.is-ceo .ceo-filter-pencil {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid rgba(155, 162, 172, 0.7);
+  border: 1px solid rgba(181, 120, 125, 0.72);
   background: var(--silver-metallic);
   color: #141414;
   font-size: 0.95rem;
@@ -912,7 +912,7 @@ body.is-ceo .ceo-card-pencil {
   padding: 0.3rem 0.7rem;
   border-radius: var(--radius-pill);
   background: var(--silver-metallic);
-  border: 1px solid rgba(155, 162, 172, 0.55);
+  border: 1px solid rgba(181, 120, 125, 0.58);
   color: #141414;
   white-space: nowrap;
 }
@@ -1028,7 +1028,7 @@ body.is-ceo .ceo-card-pencil {
   height: 40px;
   border-radius: var(--radius-pill);
   background: var(--silver-metallic);
-  border: 1px solid rgba(155, 162, 172, 0.75);
+  border: 1px solid rgba(181, 120, 125, 0.75);
   box-shadow: 0 8px 20px -8px rgba(20, 20, 20, 0.32);
   display: inline-flex;
   align-items: center;
@@ -1307,7 +1307,27 @@ body.is-ceo .ceo-card-pencil {
 .product-card:hover {
   transform: translateY(-6px);
   box-shadow: var(--shadow-hover);
-  border-color: var(--card-accent);
+  border-color: transparent;
+}
+
+.product-card::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: 2px;
+  background: var(--silver-metallic);
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: xor;
+  mask-composite: exclude;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease;
+  z-index: 5;
+}
+
+.product-card:hover::after {
+  opacity: 1;
 }
 
 .product-card__media {

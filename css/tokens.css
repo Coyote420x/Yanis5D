@@ -23,14 +23,14 @@
     #9f676d 100%
   );
 
-  /* Gradiente plateado metálico unificado para señaladores y botones + */
+  /* Degradado Rose Gold Satinado metálico unificado para señaladores, bordes y botones + */
   --silver-metallic: linear-gradient(
     135deg,
-    #f5f7fa 0%,
-    #c6ccd4 28%,
-    #ffffff 50%,
-    #aeb5bf 76%,
-    #d8dde4 100%
+    #fae9e8 0%,
+    #d69b9f 28%,
+    #fff6f5 50%,
+    #b5787d 76%,
+    #e8c4c5 100%
   );
 
   /* Variables dinámicas que GSAP anima según la sección activa */
