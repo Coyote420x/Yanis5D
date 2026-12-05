@@ -100,7 +100,7 @@ export function createProductCardHTML(product) {
 function extractDominantColor(img) {
   try {
     const canvas = document.createElement('canvas');
-    const size = 28;
+    const size = 40;
     canvas.width = size;
     canvas.height = size;
     const ctx = canvas.getContext('2d', { willReadFrequently: true });
@@ -109,35 +109,78 @@ function extractDominantColor(img) {
     ctx.drawImage(img, 0, 0, size, size);
     const { data } = ctx.getImageData(0, 0, size, size);
 
-    let bestScore = -1;
-    let bestRGB = null;
+    const buckets = new Map();
+    let darkCount = 0;
+    let nonWhiteCount = 0;
 
-    for (let i = 0; i < data.length; i += 4) {
-      const a = data[i + 3];
-      if (a < 180) continue;
+    for (let y = 4; y < size - 4; y += 1) {
+      for (let x = 4; x < size - 4; x += 1) {
+        const i = (y * size + x) * 4;
+        const a = data[i + 3];
+        if (a < 180) continue;
 
-      const r = data[i];
-      const g = data[i + 1];
-      const b = data[i + 2];
+        const r = data[i];
+        const g = data[i + 1];
+        const b = data[i + 2];
 
-      const max = Math.max(r, g, b);
-      const min = Math.min(r, g, b);
-      const sat = max === 0 ? 0 : (max - min) / max;
-      const lum = (r + g + b) / 3;
+        const max = Math.max(r, g, b);
+        const min = Math.min(r, g, b);
+        const sat = max === 0 ? 0 : (max - min) / max;
+        const lum = (r + g + b) / 3;
 
-      // Ignorar blancos de fondo, negros puros y grises muy neutros
-      if (lum > 235 || lum < 25 || sat < 0.14) continue;
+        // Ignorar únicamente el fondo blanco / gris muy pálido
+        if (lum > 232 && sat < 0.14) continue;
 
-      const score = sat * 2.2 + (1 - Math.abs(lum - 128) / 128);
-      if (score > bestScore) {
-        bestScore = score;
-        bestRGB = [r, g, b];
+        nonWhiteCount += 1;
+        if (lum < 65 && sat < 0.25) {
+          darkCount += 1;
+          continue;
+        }
+        if (sat < 0.16) continue;
+
+        const qr = Math.round(r / 24) * 24;
+        const qg = Math.round(g / 24) * 24;
+        const qb = Math.round(b / 24) * 24;
+        const key = `${qr},${qg},${qb}`;
+        const weight = 1 + sat * 2;
+        const entry = buckets.get(key) || { score: 0, rSum: 0, gSum: 0, bSum: 0, count: 0 };
+        entry.score += weight;
+        entry.rSum += r;
+        entry.gSum += g;
+        entry.bSum += b;
+        entry.count += 1;
+        buckets.set(key, entry);
       }
     }
 
-    if (!bestRGB) return null;
-    // Asegurar suficiente contraste sobre fondos claros oscureciendo un poco si es muy pastel
-    const [r, g, b] = bestRGB.map((v) => Math.max(20, Math.min(205, Math.round(v * 0.88))));
+    // Si la botella es predominantemente negra/oscura (como Arom o Ohm Black)
+    if (nonWhiteCount > 0 && darkCount / nonWhiteCount > 0.52 && buckets.size === 0) {
+      return 'rgb(28, 25, 26)';
+    }
+
+    let bestBucket = null;
+    for (const entry of buckets.values()) {
+      if (!bestBucket || entry.score > bestBucket.score) {
+        bestBucket = entry;
+      }
+    }
+
+    if (!bestBucket) {
+      return darkCount > 10 ? 'rgb(28, 25, 26)' : null;
+    }
+
+    let r = Math.round(bestBucket.rSum / bestBucket.count);
+    let g = Math.round(bestBucket.gSum / bestBucket.count);
+    let b = Math.round(bestBucket.bSum / bestBucket.count);
+
+    // Mantener legibilidad sobre fondo blanco/marfil sin apagar el tono
+    const lum = (r + g + b) / 3;
+    if (lum > 185) {
+      r = Math.round(r * 0.78);
+      g = Math.round(g * 0.78);
+      b = Math.round(b * 0.78);
+    }
+
     return `rgb(${r}, ${g}, ${b})`;
   } catch {
     return null;
