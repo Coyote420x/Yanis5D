@@ -147,6 +147,8 @@
 }
 
 .showcase-card__viewport {
+  position: relative;
+  z-index: 2;
   height: 100%;
   transform-origin: center center;
   will-change: transform, opacity;
