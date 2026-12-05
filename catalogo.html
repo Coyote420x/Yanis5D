@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Catálogo — YANIS5D</title>
+  <meta name="description" content="Catálogo YANIS5D: perfumería, belleza, hogar, ropa y calzado de Yanbal, Avon, Ésika, L'BEL, Leonisa y Natura." />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
+
+  <link rel="stylesheet" href="css/tokens.css?v=15" />
+  <link rel="stylesheet" href="css/base.css?v=15" />
+  <link rel="stylesheet" href="css/sections.css?v=15" />
+  <link rel="stylesheet" href="css/cart.css?v=15" />
+</head>
+<body class="catalog-page">
+  <canvas id="threeSceneCanvas" class="three-canvas" aria-hidden="true"></canvas>
+
+  <div class="scroll-progress" aria-hidden="true">
+    <div class="scroll-progress__bar" id="scrollProgressBar"></div>
+  </div>
+
+  <!-- Header con flecha atrás + categorías a la izquierda · Logo centro · Bolsa derecha -->
+  <header class="site-header is-scrolled" id="siteHeader">
+    <div class="site-header__inner">
+      <div class="site-header__left">
+        <a href="index.html" class="back-arrow" aria-label="Volver al inicio" title="Volver a portada">
+          <span aria-hidden="true">←</span>
+        </a>
+        <nav class="site-nav" aria-label="Categorías del catálogo">
+          <a href="#perfumeria" class="site-nav__link is-active" data-scroll-to="#perfumeria">Perfumería</a>
+          <a href="#belleza" class="site-nav__link" data-scroll-to="#belleza">Belleza</a>
+          <a href="#hogar" class="site-nav__link" data-scroll-to="#hogar">Hogar</a>
+          <a href="#ropa" class="site-nav__link" data-scroll-to="#ropa">Ropa</a>
+          <a href="#calzado" class="site-nav__link" data-scroll-to="#calzado">Calzado</a>
+        </nav>
+      </div>
+
+      <a href="index.html" class="brand-logo">
+        <span class="brand-logo__mark">YANIS</span><span class="brand-logo__accent">5D</span>
+      </a>
+
+      <div class="site-header__actions">
+        <button type="button" class="cart-trigger" id="cartTrigger" aria-label="Abrir carrito de compras">
+          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <path d="M16 10a4 4 0 0 1-8 0"></path>
+          </svg>
+          <span class="cart-trigger__label">Bolsa</span>
+          <span class="cart-trigger__badge" id="cartBadge">0</span>
+        </button>
+
+        <button type="button" class="menu-toggle" id="menuToggle" aria-label="Abrir menú" aria-expanded="false">
+          <span></span>
+          <span></span>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-nav" id="mobileNav" aria-hidden="true">
+      <a href="index.html" class="mobile-nav__link">← Volver al inicio</a>
+      <a href="#perfumeria" class="mobile-nav__link" data-scroll-to="#perfumeria">01 · Perfumería</a>
+      <a href="#belleza" class="mobile-nav__link" data-scroll-to="#belleza">02 · Belleza</a>
+      <a href="#hogar" class="mobile-nav__link" data-scroll-to="#hogar">03 · Hogar</a>
+      <a href="#ropa" class="mobile-nav__link" data-scroll-to="#ropa">04 · Ropa</a>
+      <a href="#calzado" class="mobile-nav__link" data-scroll-to="#calzado">05 · Calzado</a>
+    </div>
+  </header>
+
+  <main id="mainContent" class="catalog-main">
+    <!-- BANDA AUTOMÁTICA CONTINUA CON LAS 6 MARCAS EN NEGRO SEPARADAS POR ✦ -->
+    <div class="brands-marquee" aria-label="Marcas disponibles: Yanbal, Avon, Ésika, L'BEL, Leonisa y Natura">
+      <div class="brands-marquee__track">
+        <!-- Grupo 1 -->
+        <div class="brands-marquee__group">
+          <span class="brand-item" aria-label="Yanbal">
+            <svg viewBox="0 0 150 32" class="brand-svg" role="img" aria-hidden="true">
+              <path d="M8 22V10h12v12H8zm2-10v8h8v-8h-8zm4-4l4-4" stroke="currentColor" stroke-width="1.8" fill="none"/>
+              <text x="28" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="600" letter-spacing="4" fill="currentColor">YANBAL</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Avon">
+            <svg viewBox="0 0 112 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="56" y="24" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="21" font-weight="700" letter-spacing="4" fill="currentColor">AVON</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Ésika">
+            <svg viewBox="0 0 115 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="57" y="24" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="27" font-style="italic" font-weight="600" letter-spacing="1" fill="currentColor">ésika</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="L'BEL">
+            <svg viewBox="0 0 115 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="57" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="500" letter-spacing="3.5" fill="currentColor">L’BEL</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Leonisa">
+            <svg viewBox="0 0 135 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="67" y="24" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="26" font-weight="600" letter-spacing="1.5" fill="currentColor">Leonisa</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Natura">
+            <svg viewBox="0 0 125 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="62" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="500" letter-spacing="2" fill="currentColor">natura</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+        </div>
+
+        <!-- Grupo 2 (duplicado para bucle infinito continuo) -->
+        <div class="brands-marquee__group" aria-hidden="true">
+          <span class="brand-item">
+            <svg viewBox="0 0 150 32" class="brand-svg">
+              <path d="M8 22V10h12v12H8zm2-10v8h8v-8h-8zm4-4l4-4" stroke="currentColor" stroke-width="1.8" fill="none"/>
+              <text x="28" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="600" letter-spacing="4" fill="currentColor">YANBAL</text>
+            </svg>
+          </span>
+          <span class="brand-star">✦</span>
+          <span class="brand-item">
+            <svg viewBox="0 0 112 32" class="brand-svg">
+              <text x="56" y="24" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="21" font-weight="700" letter-spacing="4" fill="currentColor">AVON</text>
+            </svg>
+          </span>
+          <span class="brand-star">✦</span>
+          <span class="brand-item">
+            <svg viewBox="0 0 115 32" class="brand-svg">
+              <text x="57" y="24" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="27" font-style="italic" font-weight="600" letter-spacing="1" fill="currentColor">ésika</text>
+            </svg>
+          </span>
+          <span class="brand-star">✦</span>
+          <span class="brand-item">
+            <svg viewBox="0 0 115 32" class="brand-svg">
+              <text x="57" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="500" letter-spacing="3.5" fill="currentColor">L’BEL</text>
+            </svg>
+          </span>
+          <span class="brand-star">✦</span>
+          <span class="brand-item">
+            <svg viewBox="0 0 135 32" class="brand-svg">
+              <text x="67" y="24" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="26" font-weight="600" letter-spacing="1.5" fill="currentColor">Leonisa</text>
+            </svg>
+          </span>
+          <span class="brand-star">✦</span>
+          <span class="brand-item">
+            <svg viewBox="0 0 125 32" class="brand-svg">
+              <text x="62" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="500" letter-spacing="2" fill="currentColor">natura</text>
+            </svg>
+          </span>
+          <span class="brand-star">✦</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- CONTENEDOR DE LAS 5 CATEGORÍAS COMPLETAS -->
+    <div id="catalogSections"></div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container site-footer__inner">
+      <div class="site-footer__brand">
+        <a href="index.html" class="brand-logo brand-logo--light">
+          <span class="brand-logo__mark">YANIS</span><span class="brand-logo__accent">5D</span>
+        </a>
+        <p class="site-footer__tagline">
+          Perfumería · Belleza · Hogar · Ropa · Calzado.<br />
+          Atención personalizada y pedidos directos por WhatsApp.
+        </p>
+      </div>
+
+      <div class="site-footer__links">
+        <a href="#perfumeria" data-scroll-to="#perfumeria">Perfumería</a>
+        <a href="#belleza" data-scroll-to="#belleza">Belleza</a>
+        <a href="#hogar" data-scroll-to="#hogar">Hogar</a>
+        <a href="#ropa" data-scroll-to="#ropa">Ropa</a>
+        <a href="#calzado" data-scroll-to="#calzado">Calzado</a>
+      </div>
+
+      <div class="site-footer__bottom">
+        <p>© <span id="footerYear">2026</span> YANIS5D. Todos los derechos reservados.</p>
+        <p>Precios expresados en Pesos Colombianos (COP).</p>
+      </div>
+    </div>
+  </footer>
+
+  <!-- MODAL DE VISTA RÁPIDA DE PRODUCTO -->
+  <div class="modal-overlay" id="productModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card" id="modalCard">
+      <button type="button" class="modal-close" id="modalClose" aria-label="Cerrar vista rápida">&times;</button>
+      <div class="modal-card__media" id="modalMedia">
+        <img id="modalImage" src="" alt="" />
+        <span class="modal-card__badge" id="modalCategory"></span>
+      </div>
+      <div class="modal-card__body">
+        <p class="modal-card__eyebrow" id="modalTagline"></p>
+        <h3 class="modal-card__title" id="modalTitle"></h3>
+        <p class="modal-card__price" id="modalPrice"></p>
+        <p class="modal-card__desc" id="modalDesc"></p>
+
+        <div class="modal-card__variants" id="modalVariantsWrap">
+          <label class="modal-card__label" id="modalVariantLabel">Opción</label>
+          <div class="variant-pills" id="modalVariants"></div>
+        </div>
+
+        <div class="modal-card__actions">
+          <button type="button" class="btn btn--primary btn--full" id="modalAddBtn">
+            Agregar a la bolsa
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- CARRITO LATERAL (DRAWER) -->
+  <div class="cart-backdrop" id="cartBackdrop" aria-hidden="true"></div>
+  <aside class="cart-drawer" id="cartDrawer" aria-hidden="true" aria-label="Bolsa de compras">
+    <div class="cart-drawer__header">
+      <div>
+        <p class="cart-drawer__eyebrow">Tu selección</p>
+        <h2 class="cart-drawer__title">Bolsa YANIS5D</h2>
+      </div>
+      <button type="button" class="cart-drawer__close" id="cartClose" aria-label="Cerrar bolsa">&times;</button>
+    </div>
+
+    <div class="cart-drawer__body" id="cartItems"></div>
+
+    <div class="cart-drawer__footer" id="cartFooter">
+      <div class="cart-customer">
+        <input type="text" id="customerName" class="cart-input" placeholder="Tu nombre (opcional)" autocomplete="name" />
+        <input type="text" id="customerCity" class="cart-input" placeholder="Ciudad / Dirección de envío (opcional)" />
+      </div>
+
+      <div class="cart-summary">
+        <div class="cart-summary__row">
+          <span>Subtotal</span>
+          <strong id="cartSubtotal">$ 0 COP</strong>
+        </div>
+        <p class="cart-summary__note">El envío se coordina directamente por WhatsApp al confirmar tu pedido.</p>
+      </div>
+
+      <button type="button" class="btn btn--whatsapp btn--full" id="whatsappCheckoutBtn">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+          <path d="M12.03 2C6.5 2 2 6.48 2 12c0 1.97.57 3.81 1.56 5.36L2 22l4.78-1.52A9.96 9.96 0 0 0 12.03 22C17.56 22 22 17.52 22 12S17.56 2 12.03 2zm5.82 14.12c-.25.7-1.44 1.34-2 1.42-.52.08-1.18.11-1.91-.12-.44-.14-1-.33-1.72-.64-3.03-1.31-5-4.38-5.15-4.58-.15-.2-1.23-1.64-1.23-3.13 0-1.49.78-2.22 1.06-2.52.28-.3.61-.38.81-.38.2 0 .41.01.59.01.19 0 .44-.07.69.53.25.6.86 2.1.94 2.25.08.15.13.33.03.53-.1.2-.15.33-.3.51-.15.18-.32.4-.45.54-.15.15-.31.32-.13.62.18.3.79 1.3 1.7 2.11 1.17 1.04 2.15 1.36 2.45 1.51.3.15.48.13.66-.08.18-.2.76-.89.96-1.19.2-.3.4-.25.68-.15.28.1 1.77.84 2.07.99.3.15.5.22.58.35.08.13.08.73-.17 1.43z"/>
+        </svg>
+        Enviar pedido por WhatsApp
+      </button>
+    </div>
+  </aside>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
+  <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
+
+  <script type="module" src="js/main.js?v=15"></script>
+</body>
+</html>

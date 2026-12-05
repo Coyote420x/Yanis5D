@@ -14,7 +14,6 @@ function createProductCardHTML(product) {
           alt="${product.name}"
           loading="lazy"
         />
-        <span class="product-card__swatch" title="Tono principal del producto" aria-hidden="true"></span>
         <span class="product-card__quick">Vista rápida</span>
       </div>
       <div class="product-card__body">
@@ -30,8 +29,9 @@ function createProductCardHTML(product) {
             class="product-card__add"
             data-action="add-to-cart"
             data-product-id="${product.id}"
+            aria-label="Agregar ${product.name} a la bolsa"
           >
-            + Bolsa
+            +
           </button>
         </div>
       </div>
@@ -39,74 +39,58 @@ function createProductCardHTML(product) {
   `;
 }
 
-export function renderCatalogSections(perfumeriaGridEl, otherSectionsContainerEl) {
-  const perfumeria = CATEGORIES.find((c) => c.id === 'perfumeria');
-  if (perfumeria && perfumeriaGridEl) {
-    perfumeriaGridEl.innerHTML = perfumeria.products.map(createProductCardHTML).join('');
-  }
+export function renderCatalogSections(catalogContainerEl) {
+  if (!catalogContainerEl) return;
 
-  const remainingCategories = CATEGORIES.filter((c) => c.id !== 'perfumeria');
-  const html = remainingCategories
-    .map((cat) => {
-      const darkClass = cat.theme.isDark ? 'category-section--dark' : '';
-      const ribbonDarkClass = cat.theme.isDark ? 'chapter-ribbon--dark' : '';
-      const cardsHTML = cat.products.map(createProductCardHTML).join('');
+  const html = CATEGORIES.map((cat) => {
+    const darkClass = cat.theme.isDark ? 'category-section--dark' : '';
+    const cardsHTML = cat.products.map(createProductCardHTML).join('');
 
-      const contentHTML =
-        cat.layout === 'horizontal'
-          ? `
-            <div class="horizontal-stage">
-              <div class="horizontal-track" data-horizontal-track>
-                ${cardsHTML}
-              </div>
+    const contentHTML =
+      cat.layout === 'horizontal'
+        ? `
+          <div class="horizontal-stage">
+            <div class="horizontal-track" data-horizontal-track>
+              ${cardsHTML}
             </div>
-          `
-          : `<div class="products-grid">${cardsHTML}</div>`;
-
-      const ribbonText = Array(4)
-        .fill(`<span>${cat.ribbon}</span><span>✦</span>`)
-        .join('');
-
-      return `
-        <div class="chapter-ribbon ${ribbonDarkClass}" aria-hidden="true">
-          <div class="chapter-ribbon__track" data-ribbon-track>
-            ${ribbonText}
           </div>
+        `
+        : `<div class="products-grid">${cardsHTML}</div>`;
+
+    return `
+      <section
+        class="category-section ${darkClass}"
+        id="${cat.id}"
+        data-section-id="${cat.id}"
+        data-transition="${cat.transition}"
+        data-theme-bg="${cat.theme.bg}"
+        data-theme-text="${cat.theme.text}"
+        data-theme-accent="${cat.theme.accent}"
+        data-theme-dark="${cat.theme.isDark}"
+        style="--section-accent: ${cat.theme.accent};"
+      >
+        <div class="container">
+          <header class="category-section__header">
+            <div>
+              <p class="category-section__index">${cat.number} · Categoría</p>
+              <h2 class="category-section__title">${cat.name}</h2>
+            </div>
+            <p class="category-section__desc">${cat.description}</p>
+          </header>
+
+          ${contentHTML}
         </div>
-        <section
-          class="category-section ${darkClass}"
-          id="${cat.id}"
-          data-section-id="${cat.id}"
-          data-transition="${cat.transition}"
-          data-theme-bg="${cat.theme.bg}"
-          data-theme-text="${cat.theme.text}"
-          data-theme-accent="${cat.theme.accent}"
-          data-theme-dark="${cat.theme.isDark}"
-          style="--section-accent: ${cat.theme.accent};"
-        >
-          <div class="container">
-            <header class="category-section__header">
-              <div>
-                <p class="category-section__index">${cat.number} · Categoría</p>
-                <h2 class="category-section__title">${cat.name}</h2>
-              </div>
-              <p class="category-section__desc">${cat.description}</p>
-            </header>
+      </section>
+    `;
+  }).join('');
 
-            ${contentHTML}
-          </div>
-        </section>
-      `;
-    })
-    .join('');
-
-  if (otherSectionsContainerEl) {
-    otherSectionsContainerEl.innerHTML = html;
-  }
+  catalogContainerEl.innerHTML = html;
 }
 
 export function initQuickViewModal(onAddToCart) {
   const overlay = document.getElementById('productModal');
+  if (!overlay) return { openModal: () => {}, closeModal: () => {} };
+
   const card = document.getElementById('modalCard');
   const closeBtn = document.getElementById('modalClose');
   const imgEl = document.getElementById('modalImage');

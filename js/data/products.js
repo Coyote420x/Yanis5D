@@ -39,7 +39,7 @@ export const CATEGORIES = [
         description: 'Creación moderna y femenina que fusiona notas jugosas de ciruela y rosa damascena sobre un fondo cremoso de vainilla. Uso: aplicar en cuello, muñecas y detrás de las orejas.',
         variantLabel: 'Presentación',
         variants: ['50 ml', 'Edición Estuche'],
-        image: 'imagenes/Marcas/sin fondo/CCORI ROSE2.png',
+        image: 'imagenes/Marcas/YANBAL/CCORI ROSE2.jpg',
       },
       {
         id: 'perf-temptation',

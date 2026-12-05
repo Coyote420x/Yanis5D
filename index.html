@@ -6,7 +6,7 @@
   <title>YANIS5D — Perfumería, Belleza, Hogar, Ropa y Calzado</title>
   <meta name="description" content="YANIS5D: colección curada de perfumería, belleza, hogar, ropa y calzado. Haz tu pedido directo por WhatsApp." />
 
-  <!-- Google Fonts: Cormorant Garamond (editorial serif) + Plus Jakarta Sans (modern UI) -->
+  <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
@@ -15,10 +15,10 @@
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
   <!-- Estilos organizados -->
-  <link rel="stylesheet" href="css/tokens.css?v=14" />
-  <link rel="stylesheet" href="css/base.css?v=14" />
-  <link rel="stylesheet" href="css/sections.css?v=14" />
-  <link rel="stylesheet" href="css/cart.css?v=14" />
+  <link rel="stylesheet" href="css/tokens.css?v=15" />
+  <link rel="stylesheet" href="css/base.css?v=15" />
+  <link rel="stylesheet" href="css/sections.css?v=15" />
+  <link rel="stylesheet" href="css/cart.css?v=15" />
 </head>
 <body>
   <!-- Escenario 3D interactivo (Three.js + ScrollTrigger) -->
@@ -33,14 +33,14 @@
   <header class="site-header" id="siteHeader">
     <div class="site-header__inner">
       <nav class="site-nav" aria-label="Categorías principales">
-        <a href="#perfumeria" class="site-nav__link is-active" data-scroll-to="#perfumeria">Perfumería</a>
-        <a href="#belleza" class="site-nav__link" data-scroll-to="#belleza">Belleza</a>
-        <a href="#hogar" class="site-nav__link" data-scroll-to="#hogar">Hogar</a>
-        <a href="#ropa" class="site-nav__link" data-scroll-to="#ropa">Ropa</a>
-        <a href="#calzado" class="site-nav__link" data-scroll-to="#calzado">Calzado</a>
+        <a href="catalogo.html#perfumeria" class="site-nav__link">Perfumería</a>
+        <a href="catalogo.html#belleza" class="site-nav__link">Belleza</a>
+        <a href="catalogo.html#hogar" class="site-nav__link">Hogar</a>
+        <a href="catalogo.html#ropa" class="site-nav__link">Ropa</a>
+        <a href="catalogo.html#calzado" class="site-nav__link">Calzado</a>
       </nav>
 
-      <a href="#perfumeria" class="brand-logo" data-scroll-to="#perfumeria">
+      <a href="index.html" class="brand-logo">
         <span class="brand-logo__mark">YANIS</span><span class="brand-logo__accent">5D</span>
       </a>
 
@@ -64,16 +64,16 @@
 
     <!-- Menú móvil -->
     <div class="mobile-nav" id="mobileNav" aria-hidden="true">
-      <a href="#perfumeria" class="mobile-nav__link" data-scroll-to="#perfumeria">01 · Perfumería</a>
-      <a href="#belleza" class="mobile-nav__link" data-scroll-to="#belleza">02 · Belleza</a>
-      <a href="#hogar" class="mobile-nav__link" data-scroll-to="#hogar">03 · Hogar</a>
-      <a href="#ropa" class="mobile-nav__link" data-scroll-to="#ropa">04 · Ropa</a>
-      <a href="#calzado" class="mobile-nav__link" data-scroll-to="#calzado">05 · Calzado</a>
+      <a href="catalogo.html#perfumeria" class="mobile-nav__link">01 · Perfumería</a>
+      <a href="catalogo.html#belleza" class="mobile-nav__link">02 · Belleza</a>
+      <a href="catalogo.html#hogar" class="mobile-nav__link">03 · Hogar</a>
+      <a href="catalogo.html#ropa" class="mobile-nav__link">04 · Ropa</a>
+      <a href="catalogo.html#calzado" class="mobile-nav__link">05 · Calzado</a>
     </div>
   </header>
 
   <main id="mainContent">
-    <!-- APERTURA EDITORIAL DIRECTA EN 01 · PERFUMERÍA (CARTIER LA PANTHÈRE) -->
+    <!-- PORTADA LIMPIA EXCLUSIVA (SIN TARJETAS DEBAJO) -->
     <section
       class="perfume-stage"
       id="perfumeria"
@@ -82,7 +82,6 @@
       data-theme-accent="#B57B52"
       data-theme-dark="false"
     >
-      <!-- Fondo sutil Rose Gold -->
       <div class="perfume-stage__ambient" aria-hidden="true"></div>
 
       <!-- Escena fijada limpia estilo editorial -->
@@ -116,10 +115,9 @@
 
           <div class="perfume-stage__cta stage-intro">
             <a
-              href="#perfumeria-coleccion"
+              href="catalogo.html"
               class="pill-cta"
               id="heroExploreCatalog"
-              data-scroll-to="#perfumeria-coleccion"
             >
               <span class="pill-cta__text">Ver catálogo</span>
               <span class="pill-cta__circle" aria-hidden="true">→</span>
@@ -127,84 +125,8 @@
           </div>
         </div>
       </div>
-
-      <!-- Catálogo curado de Perfumería (despliegue limpio tras la escena) -->
-      <div class="perfume-catalog" id="perfumeria-coleccion">
-        <div class="container">
-          <header class="category-section__header">
-            <div>
-              <p class="category-section__index">01 · Selección Perfumería</p>
-              <h2 class="category-section__title">Fragancias que permanecen</h2>
-            </div>
-            <p class="category-section__desc">
-              Cada esencia combina notas de alta fijación con una estética pensada para regalar o convertir en tu firma personal.
-            </p>
-          </header>
-
-          <div class="products-grid" id="perfumeriaGrid"></div>
-        </div>
-      </div>
     </section>
-
-    <!-- CONTENEDOR DINÁMICO DE LAS OTRAS 4 SECCIONES (BELLEZA, HOGAR, ROPA, CALZADO) -->
-    <div id="catalogSections"></div>
   </main>
-
-  <!-- FOOTER -->
-  <footer class="site-footer">
-    <div class="container site-footer__inner">
-      <div class="site-footer__brand">
-        <a href="#perfumeria" class="brand-logo brand-logo--light" data-scroll-to="#perfumeria">
-          <span class="brand-logo__mark">YANIS</span><span class="brand-logo__accent">5D</span>
-        </a>
-        <p class="site-footer__tagline">
-          Perfumería · Belleza · Hogar · Ropa · Calzado.<br />
-          Atención personalizada y pedidos directos por WhatsApp.
-        </p>
-      </div>
-
-      <div class="site-footer__links">
-        <a href="#perfumeria" data-scroll-to="#perfumeria">Perfumería</a>
-        <a href="#belleza" data-scroll-to="#belleza">Belleza</a>
-        <a href="#hogar" data-scroll-to="#hogar">Hogar</a>
-        <a href="#ropa" data-scroll-to="#ropa">Ropa</a>
-        <a href="#calzado" data-scroll-to="#calzado">Calzado</a>
-      </div>
-
-      <div class="site-footer__bottom">
-        <p>© <span id="footerYear">2026</span> YANIS5D. Todos los derechos reservados.</p>
-        <p>Precios expresados en Pesos Colombianos (COP).</p>
-      </div>
-    </div>
-  </footer>
-
-  <!-- MODAL DE VISTA RÁPIDA DE PRODUCTO -->
-  <div class="modal-overlay" id="productModal" aria-hidden="true" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
-    <div class="modal-card" id="modalCard">
-      <button type="button" class="modal-close" id="modalClose" aria-label="Cerrar vista rápida">&times;</button>
-      <div class="modal-card__media" id="modalMedia">
-        <img id="modalImage" src="" alt="" />
-        <span class="modal-card__badge" id="modalCategory"></span>
-      </div>
-      <div class="modal-card__body">
-        <p class="modal-card__eyebrow" id="modalTagline"></p>
-        <h3 class="modal-card__title" id="modalTitle"></h3>
-        <p class="modal-card__price" id="modalPrice"></p>
-        <p class="modal-card__desc" id="modalDesc"></p>
-
-        <div class="modal-card__variants" id="modalVariantsWrap">
-          <label class="modal-card__label" id="modalVariantLabel">Opción</label>
-          <div class="variant-pills" id="modalVariants"></div>
-        </div>
-
-        <div class="modal-card__actions">
-          <button type="button" class="btn btn--primary btn--full" id="modalAddBtn">
-            Agregar a la bolsa
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
 
   <!-- CARRITO LATERAL (DRAWER) -->
   <div class="cart-backdrop" id="cartBackdrop" aria-hidden="true"></div>
@@ -242,15 +164,12 @@
     </div>
   </aside>
 
-  <!-- Notificación flotante (Toast) -->
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-  <!-- Librerías externas: GSAP + ScrollTrigger + Lenis -->
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/gsap.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <!-- Módulos de la aplicación -->
-  <script type="module" src="js/main.js?v=14"></script>
+  <script type="module" src="js/main.js?v=15"></script>
 </body>
 </html>

@@ -65,38 +65,40 @@ export function initAnimations() {
   const bgWordTop = document.getElementById('bgWordTop');
   const perfumeStagePin = document.getElementById('perfumeStagePin');
 
-  // Entrada limpia al cargar la página (en el contenedor padre para no chocar con ScrollTrigger)
+  // Entrada limpia al cargar la portada (en el contenedor padre para no chocar con ScrollTrigger)
   const bgTypeWrap = document.querySelector('.perfume-stage__bg-type');
-  const introTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-  introTl
-    .from(bgTypeWrap, {
-      scale: 0.94,
-      opacity: 0,
-      duration: 1.0,
-      clearProps: 'transform,opacity',
-    })
-    .from(
-      bottleFrame,
-      {
-        y: 36,
-        scale: 0.9,
+  if (bgTypeWrap && bottleFrame) {
+    const introTl = gsap.timeline({ defaults: { ease: 'power3.out' } });
+    introTl
+      .from(bgTypeWrap, {
+        scale: 0.94,
         opacity: 0,
-        duration: 1.1,
-        clearProps: 'opacity',
-      },
-      '-=0.85'
-    )
-    .from(
-      '.stage-intro',
-      {
-        y: 24,
-        opacity: 0,
-        duration: 0.85,
-        stagger: 0.1,
+        duration: 1.0,
         clearProps: 'transform,opacity',
-      },
-      '-=0.75'
-    );
+      })
+      .from(
+        bottleFrame,
+        {
+          y: 36,
+          scale: 0.9,
+          opacity: 0,
+          duration: 1.1,
+          clearProps: 'opacity',
+        },
+        '-=0.85'
+      )
+      .from(
+        '.stage-intro',
+        {
+          y: 24,
+          opacity: 0,
+          duration: 0.85,
+          stagger: 0.1,
+          clearProps: 'transform,opacity',
+        },
+        '-=0.75'
+      );
+  }
 
   // Flotación continua elegante del perfume
   if (bottleFrame) {
@@ -277,6 +279,25 @@ export function initAnimations() {
           start: 'bottom 55%',
           end: 'bottom top',
           scrub: 0.7,
+        },
+      });
+    }
+
+    // 01. Perfumería: Tarjetas emergiendo desde el eje Z al abrir catálogo
+    if (transitionType === 'curtain') {
+      gsap.from(cards, {
+        z: -160,
+        y: 55,
+        rotationX: 14,
+        opacity: 0,
+        stagger: 0.12,
+        duration: 0.9,
+        ease: 'power3.out',
+        clearProps: 'transform,opacity',
+        scrollTrigger: {
+          trigger: section,
+          start: 'top 88%',
+          once: true,
         },
       });
     }

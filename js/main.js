@@ -1,5 +1,6 @@
 /**
  * PUNTO DE ENTRADA PRINCIPAL — YANIS5D
+ * Funciona tanto en la portada (index.html) como en el catálogo (catalogo.html).
  */
 
 import { renderCatalogSections, initQuickViewModal } from './render.js';
@@ -8,20 +9,21 @@ import { initAnimations } from './animations.js';
 import { initThreeScene } from './scene3d.js';
 
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Renderizar 01 Perfumería + las otras 4 categorías (Belleza, Hogar, Ropa, Calzado)
-  const perfumeriaGrid = document.getElementById('perfumeriaGrid');
+  // 1. Renderizar las 5 categorías completas si estamos en catalogo.html
   const catalogContainer = document.getElementById('catalogSections');
-  renderCatalogSections(perfumeriaGrid, catalogContainer);
+  if (catalogContainer) {
+    renderCatalogSections(catalogContainer);
+  }
 
-  // 2. Inicializar carrito + WhatsApp
+  // 2. Inicializar carrito + WhatsApp (compartido en ambas páginas)
   const cart = initCart();
 
-  // 3. Inicializar modal de vista rápida
+  // 3. Inicializar modal de vista rápida si existe en la página
   const modal = initQuickViewModal((productId, variant) => {
     cart.addItem(productId, variant);
   });
 
-  // 4. Delegación global de eventos en todo <main> (incluye botón hero de La Panthère y tarjetas)
+  // 4. Delegación global de eventos en <main>
   const mainContent = document.getElementById('mainContent');
   mainContent?.addEventListener('click', (e) => {
     const addBtn = e.target.closest('[data-action="add-to-cart"]');
@@ -40,7 +42,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const scroller = initAnimations();
   initThreeScene();
 
-  // 6. Navegación suave hacia secciones y menú móvil
+  // 6. Navegación suave hacia anclas locales y menú móvil
   const menuToggle = document.getElementById('menuToggle');
   const mobileNav = document.getElementById('mobileNav');
 
@@ -59,12 +61,17 @@ document.addEventListener('DOMContentLoaded', () => {
   document.querySelectorAll('[data-scroll-to]').forEach((link) => {
     link.addEventListener('click', (e) => {
       const target = link.dataset.scrollTo;
-      if (!target) return;
+      if (!target || !document.querySelector(target)) return;
       e.preventDefault();
       closeMobileMenu();
       scroller.scrollTo(target);
     });
   });
+
+  // Si llegamos a catalogo.html#seccion desde index.html, hacer scroll suave al hash
+  if (window.location.hash && document.querySelector(window.location.hash)) {
+    setTimeout(() => scroller.scrollTo(window.location.hash), 120);
+  }
 
   // 7. Año dinámico en el footer
   const yearEl = document.getElementById('footerYear');
