@@ -399,6 +399,106 @@
   padding-top: 1rem;
 }
 
+/* MODAL DE INICIO DE SESIÓN / CREAR CUENTA */
+.auth-card {
+  position: relative;
+  width: min(100%, 430px);
+  background: var(--rg-pearl);
+  color: var(--rg-plum);
+  border-radius: var(--radius-lg);
+  padding: 2.3rem 2rem 2rem;
+  box-shadow: 0 30px 70px rgba(0, 0, 0, 0.32);
+  transform: translateY(20px) scale(0.98);
+  transition: transform 0.4s var(--ease-luxury);
+}
+
+.modal-overlay.is-open .auth-card {
+  transform: translateY(0) scale(1);
+}
+
+.auth-card__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--rg-dusty);
+  margin-bottom: 0.35rem;
+}
+
+.auth-card__title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.1;
+  margin-bottom: 1.35rem;
+}
+
+.auth-tabs {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.4rem;
+  padding: 0.3rem;
+  border-radius: var(--radius-pill);
+  background: rgba(169, 110, 116, 0.12);
+  margin-bottom: 1.35rem;
+}
+
+.auth-tab {
+  padding: 0.55rem 0.9rem;
+  border-radius: var(--radius-pill);
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--rg-plum-soft);
+  transition: background-color 0.25s ease, color 0.25s ease;
+}
+
+.auth-tab.is-active {
+  background: var(--rg-plum);
+  color: var(--rg-pearl);
+}
+
+.auth-form {
+  display: grid;
+  gap: 0.95rem;
+}
+
+.auth-field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.auth-field label {
+  font-size: 0.76rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--rg-plum-soft);
+}
+
+.auth-error {
+  min-height: 1.1rem;
+  font-size: 0.8rem;
+  color: #b42318;
+}
+
+.auth-logged {
+  display: grid;
+  gap: 0.85rem;
+  text-align: center;
+  padding: 1rem 0 0.4rem;
+}
+
+.auth-logged__text {
+  font-size: 0.88rem;
+  color: var(--rg-plum-soft);
+}
+
+.auth-logged__user {
+  font-family: var(--font-display);
+  font-size: 1.5rem;
+  color: var(--rg-plum);
+}
+
 /* Toast */
 .toast {
   position: fixed;

@@ -3,8 +3,9 @@
  * Funciona tanto en la portada (index.html) como en el catálogo (catalogo.html).
  */
 
-import { renderCatalogSections, initQuickViewModal } from './render.js';
+import { renderCatalogSections, initQuickViewModal, initCatalogFilter } from './render.js';
 import { initCart } from './cart.js';
+import { initAuth } from './auth.js';
 import { initAnimations } from './animations.js';
 import { initThreeScene } from './scene3d.js';
 
@@ -13,10 +14,12 @@ document.addEventListener('DOMContentLoaded', () => {
   const catalogContainer = document.getElementById('catalogSections');
   if (catalogContainer) {
     renderCatalogSections(catalogContainer);
+    initCatalogFilter();
   }
 
-  // 2. Inicializar carrito + WhatsApp (compartido en ambas páginas)
+  // 2. Inicializar carrito + WhatsApp y autenticación (compartidos en ambas páginas)
   const cart = initCart();
+  initAuth();
 
   // 3. Inicializar modal de vista rápida si existe en la página
   const modal = initQuickViewModal((productId, variant) => {

@@ -87,6 +87,81 @@ export function renderCatalogSections(catalogContainerEl) {
   catalogContainerEl.innerHTML = html;
 }
 
+export function initCatalogFilter() {
+  const searchInput = document.getElementById('catalogSearch');
+  const clearBtn = document.getElementById('catalogSearchClear');
+  const categoryPills = document.getElementById('catalogFilterPills');
+  const emptyState = document.getElementById('catalogEmptyState');
+  const resetBtn = document.getElementById('catalogResetBtn');
+
+  if (!searchInput || !categoryPills) return;
+
+  let activeCategory = 'all';
+
+  function applyFilters() {
+    const query = searchInput.value.trim().toLowerCase();
+    clearBtn.hidden = query.length === 0;
+
+    const sections = document.querySelectorAll('.category-section');
+    let totalVisibleCards = 0;
+
+    sections.forEach((section) => {
+      const sectionId = section.dataset.sectionId;
+      const categoryMatches = activeCategory === 'all' || sectionId === activeCategory;
+      const cards = section.querySelectorAll('.product-card');
+      let visibleInSection = 0;
+
+      cards.forEach((card) => {
+        const text = card.textContent.toLowerCase();
+        const matchesQuery = !query || text.includes(query);
+        const show = categoryMatches && matchesQuery;
+        card.style.display = show ? '' : 'none';
+        if (show) {
+          visibleInSection += 1;
+          totalVisibleCards += 1;
+        }
+      });
+
+      section.style.display = visibleInSection > 0 ? '' : 'none';
+    });
+
+    if (emptyState) {
+      emptyState.hidden = totalVisibleCards > 0;
+    }
+
+    if (window.ScrollTrigger) {
+      window.ScrollTrigger.refresh();
+    }
+  }
+
+  searchInput.addEventListener('input', applyFilters);
+
+  clearBtn?.addEventListener('click', () => {
+    searchInput.value = '';
+    applyFilters();
+    searchInput.focus();
+  });
+
+  categoryPills.addEventListener('click', (e) => {
+    const pill = e.target.closest('[data-filter-cat]');
+    if (!pill) return;
+    activeCategory = pill.dataset.filterCat;
+    categoryPills.querySelectorAll('.filter-pill').forEach((el) => {
+      el.classList.toggle('is-active', el === pill);
+    });
+    applyFilters();
+  });
+
+  resetBtn?.addEventListener('click', () => {
+    searchInput.value = '';
+    activeCategory = 'all';
+    categoryPills.querySelectorAll('.filter-pill').forEach((el) => {
+      el.classList.toggle('is-active', el.dataset.filterCat === 'all');
+    });
+    applyFilters();
+  });
+}
+
 export function initQuickViewModal(onAddToCart) {
   const overlay = document.getElementById('productModal');
   if (!overlay) return { openModal: () => {}, closeModal: () => {} };

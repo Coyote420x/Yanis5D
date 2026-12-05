@@ -506,6 +506,122 @@
   }
 }
 
+/* BUSCADOR Y FILTROS DE REFERENCIAS EN CATÁLOGO */
+.catalog-filter-bar {
+  position: relative;
+  z-index: 4;
+  padding: 2.2rem 0 0.5rem;
+}
+
+.catalog-filter-bar__inner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.15rem;
+}
+
+.catalog-search {
+  position: relative;
+  flex: 1 1 320px;
+  max-width: 480px;
+}
+
+.catalog-search__icon {
+  position: absolute;
+  left: 1.05rem;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--rg-dusty);
+  pointer-events: none;
+}
+
+.catalog-search__input {
+  width: 100%;
+  padding: 0.8rem 2.6rem 0.8rem 2.85rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(169, 110, 116, 0.3);
+  background: rgba(255, 255, 255, 0.84);
+  font-family: inherit;
+  font-size: 0.88rem;
+  color: var(--rg-plum);
+  box-shadow: 0 10px 25px -18px rgba(43, 30, 32, 0.25);
+  transition: border-color 0.25s ease, box-shadow 0.25s ease;
+}
+
+.catalog-search__input:focus {
+  outline: none;
+  border-color: var(--rg-dusty);
+  box-shadow: 0 14px 30px -16px rgba(169, 110, 116, 0.35);
+}
+
+.catalog-search__clear {
+  position: absolute;
+  right: 0.8rem;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  font-size: 1.15rem;
+  color: var(--rg-plum-soft);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.catalog-search__clear:hover {
+  background: rgba(169, 110, 116, 0.14);
+}
+
+.catalog-filter-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.filter-pill {
+  padding: 0.55rem 1.05rem;
+  border-radius: var(--radius-pill);
+  border: 1px solid rgba(169, 110, 116, 0.28);
+  background: rgba(255, 255, 255, 0.65);
+  font-size: 0.78rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  color: var(--rg-plum);
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, transform 0.25s var(--ease-luxury);
+}
+
+.filter-pill:hover {
+  transform: translateY(-1px);
+  border-color: var(--rg-dusty);
+}
+
+.filter-pill.is-active {
+  background: var(--rg-plum);
+  border-color: var(--rg-plum);
+  color: var(--rg-pearl);
+}
+
+.catalog-empty {
+  position: relative;
+  z-index: 4;
+  text-align: center;
+  padding: 4.5rem 1rem 6rem;
+}
+
+.catalog-empty__title {
+  font-family: var(--font-display);
+  font-size: 2rem;
+  color: var(--rg-plum);
+  margin-bottom: 0.5rem;
+}
+
+.catalog-empty__desc {
+  color: var(--rg-plum-soft);
+  margin-bottom: 1.5rem;
+}
+
 /* SECCIONES DE CATEGORÍA */
 .category-section {
   position: relative;
