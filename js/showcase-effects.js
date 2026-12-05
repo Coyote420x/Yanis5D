@@ -9,27 +9,27 @@
 
 const WORD_STYLES = {
   fluid: {
-    top: 'rgba(98, 60, 148, 0.62)',
-    mid: 'rgba(122, 82, 174, 0.38)',
-    bot: 'rgba(122, 82, 174, 0.08)',
+    top: 'rgba(104, 66, 152, 0.56)',
+    mid: 'rgba(136, 96, 186, 0.30)',
+    bot: 'rgba(136, 96, 186, 0.03)',
     glow: 'rgba(255, 248, 255, 0.72)',
   },
   caustics: {
-    top: 'rgba(128, 76, 36, 0.64)',
-    mid: 'rgba(156, 98, 52, 0.38)',
-    bot: 'rgba(156, 98, 52, 0.08)',
+    top: 'rgba(134, 80, 38, 0.58)',
+    mid: 'rgba(166, 108, 60, 0.30)',
+    bot: 'rgba(166, 108, 60, 0.03)',
     glow: 'rgba(255, 232, 192, 0.78)',
   },
   dots: {
-    top: 'rgba(42, 84, 66, 0.64)',
-    mid: 'rgba(64, 112, 90, 0.38)',
-    bot: 'rgba(64, 112, 90, 0.08)',
+    top: 'rgba(46, 90, 70, 0.58)',
+    mid: 'rgba(72, 120, 96, 0.30)',
+    bot: 'rgba(72, 120, 96, 0.03)',
     glow: 'rgba(26, 62, 46, 0.85)',
   },
   silk: {
-    top: 'rgba(246, 218, 218, 0.64)',
-    mid: 'rgba(226, 168, 172, 0.36)',
-    bot: 'rgba(226, 168, 172, 0.08)',
+    top: 'rgba(246, 218, 218, 0.56)',
+    mid: 'rgba(226, 168, 172, 0.28)',
+    bot: 'rgba(226, 168, 172, 0.03)',
     glow: 'rgba(255, 236, 232, 0.82)',
   },
 };
@@ -224,9 +224,9 @@ export function initShowcaseEffects() {
     let cursorX = (w - totalW) * 0.5;
     const centerY = h * 0.5 + s.textOffsetY;
 
-    const grad = ctx.createLinearGradient(0, centerY - fontSize * 0.55, 0, centerY + fontSize * 0.55);
+    const grad = ctx.createLinearGradient(0, -fontSize * 0.44, 0, fontSize * 0.46);
     grad.addColorStop(0, style.top);
-    grad.addColorStop(0.54, style.mid);
+    grad.addColorStop(0.52, style.mid);
     grad.addColorStop(1, style.bot);
 
     const radius = Math.min(w, h) * (s.pressed ? 0.34 : 0.25);
