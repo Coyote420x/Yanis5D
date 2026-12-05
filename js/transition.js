@@ -31,24 +31,74 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
 
   let isTransitioning = false;
 
+  function stripIds(root) {
+    root.removeAttribute?.('id');
+    root.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
+  }
+
+  function nextFrames(n = 2) {
+    return new Promise((res) => {
+      const step = (i) => (i <= 0 ? res() : requestAnimationFrame(() => step(i - 1)));
+      step(n);
+    });
+  }
+
   async function navigateTo(url, isBack = false) {
     if (isTransitioning) return;
     isTransitioning = true;
 
     const targetUrl = new URL(url, window.location.href);
-    const minWait = delay(950);
+    const savedScrollY = window.scrollY || window.pageYOffset || 0;
+    const minWait = delay(1000);
+    const SHADOW = '0 34px 90px rgba(31, 20, 23, 0.42)';
+    let snapshotLayer = null;
+    let incomingLayer = null;
 
     try {
+      // 1. CONGELAR LA PANTALLA ACTUAL ANTES DE TOCAR NADA
+      snapshotLayer = document.createElement('div');
+      snapshotLayer.className = 'page-transition-layer' + (isBack ? ' page-transition-layer--behind' : '');
+      const currentHeader = document.getElementById('siteHeader');
+      const currentMain = document.getElementById('mainContent');
+      const currentWater = document.getElementById('waterRippleCanvas');
+
+      let waterSnapImg = null;
+      if (currentWater) {
+        try {
+          waterSnapImg = document.createElement('img');
+          waterSnapImg.src = currentWater.toDataURL('image/png');
+          waterSnapImg.className = 'page-transition-water-snap';
+          await waterSnapImg.decode().catch(() => {});
+        } catch {
+          waterSnapImg = null;
+        }
+      }
+
+      if (currentMain) {
+        const clonedMain = currentMain.cloneNode(true);
+        if (waterSnapImg) {
+          clonedMain.querySelector('#waterRippleCanvas')?.replaceWith(waterSnapImg);
+        }
+        stripIds(clonedMain);
+        if (savedScrollY > 0) clonedMain.style.transform = `translateY(-${savedScrollY}px)`;
+        snapshotLayer.appendChild(clonedMain);
+      }
+      if (currentHeader) {
+        const clonedHeader = currentHeader.cloneNode(true);
+        stripIds(clonedHeader);
+        snapshotLayer.appendChild(clonedHeader);
+      }
+
+      document.body.appendChild(snapshotLayer);
+      await nextFrames(2);
+
+      // 2. Descargar la nueva página
       const res = await fetch(targetUrl.pathname + targetUrl.search);
       if (!res.ok) {
         window.location.href = targetUrl.href;
         return;
       }
-      const htmlText = await res.text();
-      const parser = new DOMParser();
-      const nextDoc = parser.parseFromString(htmlText, 'text/html');
-
-      const nextBodyClass = nextDoc.body.className;
+      const nextDoc = new DOMParser().parseFromString(await res.text(), 'text/html');
       const nextHeader = nextDoc.getElementById('siteHeader');
       const nextMain = nextDoc.getElementById('mainContent');
       const nextFooter = nextDoc.querySelector('.site-footer');
@@ -59,135 +109,92 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
         return;
       }
 
-      // Congelar la vista actual en un overlay fijo como si fuera una captura de pantalla
-      const snapshotLayer = document.createElement('div');
-      snapshotLayer.className = 'page-transition-layer';
-      const currentHeader = document.getElementById('siteHeader');
-      const currentMain = document.getElementById('mainContent');
-      const currentWater = document.getElementById('waterRippleCanvas');
-
-      // Capturar imagen del canvas WebGL si existe antes de mover el DOM
-      let waterSnapImg = null;
-      if (currentWater) {
-        try {
-          const dataUrl = currentWater.toDataURL('image/png');
-          waterSnapImg = document.createElement('img');
-          waterSnapImg.src = dataUrl;
-          waterSnapImg.className = 'page-transition-water-snap';
-        } catch {
-          // Ignorar si tainted
-        }
-      }
-
-      if (currentHeader) snapshotLayer.appendChild(currentHeader.cloneNode(true));
-      if (currentMain) {
-        const clonedMain = currentMain.cloneNode(true);
-        if (waterSnapImg) {
-          const clonedCanvas = clonedMain.querySelector('#waterRippleCanvas');
-          clonedCanvas?.replaceWith(waterSnapImg);
-        }
-        snapshotLayer.appendChild(clonedMain);
-      }
-
-      // Limpiar instancias previas de GSAP/Lenis/Three antes de montar la siguiente vista
       onBeforeSwap?.();
 
-      // Actualizar URL, título y clases del body
       if (targetUrl.href !== window.location.href) {
         window.history.pushState({}, '', targetUrl.pathname + targetUrl.search + targetUrl.hash);
       }
       document.title = nextDoc.title;
-      document.body.className = nextBodyClass;
+      document.body.className = nextDoc.body.className;
 
-      // Reemplazar header, main, footer y modales con la nueva página detrás
-      if (currentHeader && nextHeader) currentHeader.replaceWith(nextHeader);
-      if (currentMain && nextMain) currentMain.replaceWith(nextMain);
-
+      // Retirar vista actual real (la lámina congelada la sigue mostrando)
       const currentFooter = document.querySelector('.site-footer');
-      if (currentFooter && nextFooter) {
-        currentFooter.replaceWith(nextFooter);
-      } else if (!currentFooter && nextFooter) {
-        nextMain.insertAdjacentElement('afterend', nextFooter);
-      } else if (currentFooter && !nextFooter) {
-        currentFooter.remove();
-      }
-
-      // Sincronizar modales (como #productModal y #ceoProductModal en catalogo.html)
       document.querySelectorAll('.modal-overlay').forEach((m) => m.remove());
       const cartBackdrop = document.getElementById('cartBackdrop');
-      nextModals.forEach((m) => {
-        if (cartBackdrop) {
-          document.body.insertBefore(m, cartBackdrop);
-        } else {
-          document.body.appendChild(m);
-        }
-      });
-
-      window.scrollTo(0, 0);
-
-      // Montar lógica de la nueva página (catálogo, filtros, animaciones, etc.) detrás
-      await onMountPage?.();
-
-      // Esperar mínimo ~1s Y a que las primeras imágenes de atrás estén listas
-      await Promise.all([minWait, waitForImages(document.getElementById('mainContent'))]);
-
-      document.body.appendChild(snapshotLayer);
+      nextModals.forEach((m) => document.body.insertBefore(m, cartBackdrop || null));
 
       if (!isBack) {
-        // PORTADA -> CATÁLOGO: encoge la pantalla actual y luego baja hasta desaparecer
-        const tl = gsap.timeline({
-          onComplete: () => {
-            snapshotLayer.remove();
-            isTransitioning = false;
-            window.ScrollTrigger?.refresh();
-          },
-        });
-        tl.to(snapshotLayer, {
-          scale: 0.72,
-          borderRadius: '28px',
-          boxShadow: '0 34px 80px rgba(31, 20, 23, 0.35)',
-          duration: 0.45,
-          ease: 'power2.inOut',
-        }).to(snapshotLayer, {
-          y: '112vh',
-          duration: 0.55,
-          ease: 'power3.in',
-        });
-      } else {
-        // CATÁLOGO -> PORTADA (ATRÁS): la nueva portada sale desde abajo pequeña y luego se agranda
-        snapshotLayer.remove();
-        const incomingStage = document.getElementById('mainContent');
-        if (incomingStage) {
-          gsap.set(incomingStage, {
-            position: 'relative',
-            zIndex: 450,
-            y: '100vh',
-            scale: 0.72,
-            borderRadius: '28px',
-            overflow: 'hidden',
-          });
-          const tl = gsap.timeline({
+        // PORTADA -> CATÁLOGO: la nueva página se monta detrás de la lámina
+        if (currentHeader && nextHeader) currentHeader.replaceWith(nextHeader);
+        if (currentMain) currentMain.replaceWith(nextMain);
+        if (currentFooter && nextFooter) currentFooter.replaceWith(nextFooter);
+        else if (!currentFooter && nextFooter) nextMain.insertAdjacentElement('afterend', nextFooter);
+        else if (currentFooter && !nextFooter) currentFooter.remove();
+
+        window.scrollTo(0, 0);
+        await onMountPage?.();
+        await Promise.all([minWait, waitForImages(document.getElementById('mainContent'))]);
+
+        gsap
+          .timeline({
             onComplete: () => {
-              gsap.set(incomingStage, { clearProps: 'all' });
+              snapshotLayer.remove();
               isTransitioning = false;
               window.ScrollTrigger?.refresh();
             },
-          });
-          tl.to(incomingStage, {
-            y: 0,
-            duration: 0.55,
-            ease: 'power3.out',
-          }).to(incomingStage, {
+          })
+          .to(snapshotLayer, {
+            scale: 0.42,
+            borderRadius: '32px',
+            boxShadow: SHADOW,
+            duration: 0.5,
+            ease: 'power2.inOut',
+          })
+          .to(snapshotLayer, { y: '115vh', duration: 0.55, ease: 'power3.in' });
+      } else {
+        // CATÁLOGO -> PORTADA: la portada carga fuera de pantalla, sube pequeña y se agranda
+        incomingLayer = document.createElement('div');
+        incomingLayer.className = 'page-transition-incoming';
+        gsap.set(incomingLayer, { y: '115vh', scale: 0.42, borderRadius: '32px', boxShadow: SHADOW });
+
+        currentHeader?.remove();
+        currentMain?.remove();
+        currentFooter?.remove();
+        if (nextHeader) incomingLayer.appendChild(nextHeader);
+        incomingLayer.appendChild(nextMain);
+        document.body.appendChild(incomingLayer);
+
+        window.scrollTo(0, 0);
+        await onMountPage?.();
+        await Promise.all([minWait, waitForImages(nextMain)]);
+
+        const layer = incomingLayer;
+        gsap
+          .timeline({
+            onComplete: () => {
+              // Sacar la portada de la lámina y dejarla como página normal
+              if (nextHeader) document.body.insertBefore(nextHeader, layer);
+              document.body.insertBefore(nextMain, layer);
+              if (nextFooter) nextMain.insertAdjacentElement('afterend', nextFooter);
+              layer.remove();
+              snapshotLayer.remove();
+              isTransitioning = false;
+              window.dispatchEvent(new Event('resize'));
+              window.ScrollTrigger?.refresh();
+            },
+          })
+          .to(layer, { y: 0, duration: 0.55, ease: 'power3.out' })
+          .to(layer, {
             scale: 1,
             borderRadius: '0px',
-            duration: 0.45,
+            boxShadow: '0 0 0 rgba(0,0,0,0)',
+            duration: 0.5,
             ease: 'power2.inOut',
           });
-        } else {
-          isTransitioning = false;
-        }
       }
     } catch {
+      snapshotLayer?.remove();
+      incomingLayer?.remove();
       window.location.href = targetUrl.href;
     }
   }

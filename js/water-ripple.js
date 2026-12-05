@@ -164,6 +164,7 @@ export function initWaterRipple() {
       canvas,
       alpha: false,
       antialias: false,
+      preserveDrawingBuffer: true,
       powerPreference: 'high-performance',
     });
   } catch {

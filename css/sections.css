@@ -482,17 +482,20 @@
 .brands-marquee__track {
   display: flex;
   width: max-content;
-  animation: brandMarquee 26s linear infinite;
+  animation: brandMarquee 60s linear infinite;
   will-change: transform;
 }
 
-.brands-marquee:hover .brands-marquee__track {
-  animation-play-state: paused;
+.brands-marquee__half {
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
 }
 
 .brands-marquee__group {
   display: flex;
   align-items: center;
+  flex-shrink: 0;
   gap: 2.4rem;
   padding-right: 2.4rem;
 }
@@ -1151,6 +1154,28 @@ body.is-ceo .ceo-card-tools {
   overflow: hidden;
   transform-origin: center center;
   will-change: transform, border-radius;
+}
+
+.page-transition-layer--behind {
+  z-index: 400;
+}
+
+.page-transition-incoming {
+  position: fixed;
+  inset: 0;
+  z-index: 500;
+  background: var(--theme-bg, #faf5f4);
+  overflow: hidden;
+  transform-origin: center center;
+  will-change: transform, border-radius;
+}
+
+.page-transition-layer .site-header,
+.page-transition-incoming .site-header {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
 }
 
 .page-transition-water-snap {

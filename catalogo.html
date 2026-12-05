@@ -12,10 +12,10 @@
 
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
-  <link rel="stylesheet" href="css/tokens.css?v=32" />
-  <link rel="stylesheet" href="css/base.css?v=32" />
-  <link rel="stylesheet" href="css/sections.css?v=32" />
-  <link rel="stylesheet" href="css/cart.css?v=32" />
+  <link rel="stylesheet" href="css/tokens.css?v=33" />
+  <link rel="stylesheet" href="css/base.css?v=33" />
+  <link rel="stylesheet" href="css/sections.css?v=33" />
+  <link rel="stylesheet" href="css/cart.css?v=33" />
 </head>
 <body class="catalog-page">
   <canvas id="threeSceneCanvas" class="three-canvas" aria-hidden="true"></canvas>
@@ -83,7 +83,7 @@
     <!-- BANDA AUTOMÁTICA CONTINUA CON LAS 6 MARCAS EN NEGRO SEPARADAS POR ✦ -->
     <div class="brands-marquee" aria-label="Marcas disponibles: Yanbal, Avon, Ésika, L'BEL, Leonisa y Natura">
       <div class="brands-marquee__track">
-        <!-- Grupo 1 -->
+<div class="brands-marquee__half">
         <div class="brands-marquee__group">
           <span class="brand-item" aria-label="Yanbal">
             <svg viewBox="0 0 150 32" class="brand-svg" role="img" aria-hidden="true">
@@ -128,49 +128,230 @@
           </span>
           <span class="brand-star" aria-hidden="true">✦</span>
         </div>
-
-        <!-- Grupo 2 (duplicado para bucle infinito continuo) -->
-        <div class="brands-marquee__group" aria-hidden="true">
-          <span class="brand-item">
-            <svg viewBox="0 0 150 32" class="brand-svg">
+        <div class="brands-marquee__group">
+          <span class="brand-item" aria-label="Yanbal">
+            <svg viewBox="0 0 150 32" class="brand-svg" role="img" aria-hidden="true">
               <path d="M8 22V10h12v12H8zm2-10v8h8v-8h-8zm4-4l4-4" stroke="currentColor" stroke-width="1.8" fill="none"/>
               <text x="28" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="600" letter-spacing="4" fill="currentColor">YANBAL</text>
             </svg>
           </span>
-          <span class="brand-star">✦</span>
-          <span class="brand-item">
-            <svg viewBox="0 0 112 32" class="brand-svg">
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Avon">
+            <svg viewBox="0 0 112 32" class="brand-svg" role="img" aria-hidden="true">
               <text x="56" y="24" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="21" font-weight="700" letter-spacing="4" fill="currentColor">AVON</text>
             </svg>
           </span>
-          <span class="brand-star">✦</span>
-          <span class="brand-item">
-            <svg viewBox="0 0 115 32" class="brand-svg">
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Ésika">
+            <svg viewBox="0 0 115 32" class="brand-svg" role="img" aria-hidden="true">
               <text x="57" y="24" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="27" font-style="italic" font-weight="600" letter-spacing="1" fill="currentColor">ésika</text>
             </svg>
           </span>
-          <span class="brand-star">✦</span>
-          <span class="brand-item">
-            <svg viewBox="0 0 115 32" class="brand-svg">
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="L'BEL">
+            <svg viewBox="0 0 115 32" class="brand-svg" role="img" aria-hidden="true">
               <text x="57" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="500" letter-spacing="3.5" fill="currentColor">L’BEL</text>
             </svg>
           </span>
-          <span class="brand-star">✦</span>
-          <span class="brand-item">
-            <svg viewBox="0 0 135 32" class="brand-svg">
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Leonisa">
+            <svg viewBox="0 0 135 32" class="brand-svg" role="img" aria-hidden="true">
               <text x="67" y="24" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="26" font-weight="600" letter-spacing="1.5" fill="currentColor">Leonisa</text>
             </svg>
           </span>
-          <span class="brand-star">✦</span>
-          <span class="brand-item">
-            <svg viewBox="0 0 125 32" class="brand-svg">
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Natura">
+            <svg viewBox="0 0 125 32" class="brand-svg" role="img" aria-hidden="true">
               <text x="62" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="500" letter-spacing="2" fill="currentColor">natura</text>
             </svg>
           </span>
-          <span class="brand-star">✦</span>
+          <span class="brand-star" aria-hidden="true">✦</span>
         </div>
+        <div class="brands-marquee__group">
+          <span class="brand-item" aria-label="Yanbal">
+            <svg viewBox="0 0 150 32" class="brand-svg" role="img" aria-hidden="true">
+              <path d="M8 22V10h12v12H8zm2-10v8h8v-8h-8zm4-4l4-4" stroke="currentColor" stroke-width="1.8" fill="none"/>
+              <text x="28" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="600" letter-spacing="4" fill="currentColor">YANBAL</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Avon">
+            <svg viewBox="0 0 112 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="56" y="24" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="21" font-weight="700" letter-spacing="4" fill="currentColor">AVON</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Ésika">
+            <svg viewBox="0 0 115 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="57" y="24" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="27" font-style="italic" font-weight="600" letter-spacing="1" fill="currentColor">ésika</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="L'BEL">
+            <svg viewBox="0 0 115 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="57" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="500" letter-spacing="3.5" fill="currentColor">L’BEL</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Leonisa">
+            <svg viewBox="0 0 135 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="67" y="24" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="26" font-weight="600" letter-spacing="1.5" fill="currentColor">Leonisa</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Natura">
+            <svg viewBox="0 0 125 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="62" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="500" letter-spacing="2" fill="currentColor">natura</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+        </div>
+</div>
+<div class="brands-marquee__half" aria-hidden="true">
+        <div class="brands-marquee__group">
+          <span class="brand-item" aria-label="Yanbal">
+            <svg viewBox="0 0 150 32" class="brand-svg" role="img" aria-hidden="true">
+              <path d="M8 22V10h12v12H8zm2-10v8h8v-8h-8zm4-4l4-4" stroke="currentColor" stroke-width="1.8" fill="none"/>
+              <text x="28" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="600" letter-spacing="4" fill="currentColor">YANBAL</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Avon">
+            <svg viewBox="0 0 112 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="56" y="24" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="21" font-weight="700" letter-spacing="4" fill="currentColor">AVON</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Ésika">
+            <svg viewBox="0 0 115 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="57" y="24" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="27" font-style="italic" font-weight="600" letter-spacing="1" fill="currentColor">ésika</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="L'BEL">
+            <svg viewBox="0 0 115 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="57" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="500" letter-spacing="3.5" fill="currentColor">L’BEL</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Leonisa">
+            <svg viewBox="0 0 135 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="67" y="24" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="26" font-weight="600" letter-spacing="1.5" fill="currentColor">Leonisa</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Natura">
+            <svg viewBox="0 0 125 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="62" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="500" letter-spacing="2" fill="currentColor">natura</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+        </div>
+        <div class="brands-marquee__group">
+          <span class="brand-item" aria-label="Yanbal">
+            <svg viewBox="0 0 150 32" class="brand-svg" role="img" aria-hidden="true">
+              <path d="M8 22V10h12v12H8zm2-10v8h8v-8h-8zm4-4l4-4" stroke="currentColor" stroke-width="1.8" fill="none"/>
+              <text x="28" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="600" letter-spacing="4" fill="currentColor">YANBAL</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Avon">
+            <svg viewBox="0 0 112 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="56" y="24" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="21" font-weight="700" letter-spacing="4" fill="currentColor">AVON</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Ésika">
+            <svg viewBox="0 0 115 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="57" y="24" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="27" font-style="italic" font-weight="600" letter-spacing="1" fill="currentColor">ésika</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="L'BEL">
+            <svg viewBox="0 0 115 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="57" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="500" letter-spacing="3.5" fill="currentColor">L’BEL</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Leonisa">
+            <svg viewBox="0 0 135 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="67" y="24" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="26" font-weight="600" letter-spacing="1.5" fill="currentColor">Leonisa</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Natura">
+            <svg viewBox="0 0 125 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="62" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="500" letter-spacing="2" fill="currentColor">natura</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+        </div>
+        <div class="brands-marquee__group">
+          <span class="brand-item" aria-label="Yanbal">
+            <svg viewBox="0 0 150 32" class="brand-svg" role="img" aria-hidden="true">
+              <path d="M8 22V10h12v12H8zm2-10v8h8v-8h-8zm4-4l4-4" stroke="currentColor" stroke-width="1.8" fill="none"/>
+              <text x="28" y="23" font-family="'Plus Jakarta Sans', sans-serif" font-size="18" font-weight="600" letter-spacing="4" fill="currentColor">YANBAL</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Avon">
+            <svg viewBox="0 0 112 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="56" y="24" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="21" font-weight="700" letter-spacing="4" fill="currentColor">AVON</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Ésika">
+            <svg viewBox="0 0 115 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="57" y="24" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="27" font-style="italic" font-weight="600" letter-spacing="1" fill="currentColor">ésika</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="L'BEL">
+            <svg viewBox="0 0 115 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="57" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="500" letter-spacing="3.5" fill="currentColor">L’BEL</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Leonisa">
+            <svg viewBox="0 0 135 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="67" y="24" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="26" font-weight="600" letter-spacing="1.5" fill="currentColor">Leonisa</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+
+          <span class="brand-item" aria-label="Natura">
+            <svg viewBox="0 0 125 32" class="brand-svg" role="img" aria-hidden="true">
+              <text x="62" y="23" text-anchor="middle" font-family="'Plus Jakarta Sans', sans-serif" font-size="20" font-weight="500" letter-spacing="2" fill="currentColor">natura</text>
+            </svg>
+          </span>
+          <span class="brand-star" aria-hidden="true">✦</span>
+        </div>
+</div>
       </div>
-    </div>
 
     <!-- LAYOUT DE CATÁLOGO CON PANEL LATERAL DE FILTROS + PRODUCTOS -->
     <div class="container catalog-layout">
@@ -457,6 +638,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=32"></script>
+  <script type="module" src="js/main.js?v=33"></script>
 </body>
 </html>
