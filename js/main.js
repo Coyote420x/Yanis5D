@@ -17,6 +17,7 @@ import { initAuth } from './auth.js';
 import { initAnimations } from './animations.js';
 import { initThreeScene } from './scene3d.js';
 import { initWaterRipple } from './water-ripple.js';
+import { initEffectsLab } from './effects-lab.js';
 import { initPageTransitions } from './transition.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -24,15 +25,18 @@ document.addEventListener('DOMContentLoaded', async () => {
   let scroller = null;
   let destroyWater = null;
   let destroyThree = null;
+  let destroyEffectsLab = null;
   let filterController = null;
 
   function cleanupPageInstances() {
     scroller?.destroy?.();
     destroyWater?.();
     destroyThree?.();
+    destroyEffectsLab?.();
     scroller = null;
     destroyWater = null;
     destroyThree = null;
+    destroyEffectsLab = null;
     filterController = null;
   }
 
@@ -88,8 +92,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     });
 
-    // 5. Inicializar efecto agua en portada, animaciones GSAP + Lenis y escena 3D
+    // 5. Inicializar efecto agua en portada, laboratorio temporal de 10 efectos, GSAP + Lenis y escena 3D
     destroyWater = initWaterRipple();
+    destroyEffectsLab = initEffectsLab();
     scroller = initAnimations();
     destroyThree = initThreeScene();
 

@@ -15,10 +15,10 @@
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
   <!-- Estilos organizados -->
-  <link rel="stylesheet" href="css/tokens.css?v=38" />
-  <link rel="stylesheet" href="css/base.css?v=38" />
-  <link rel="stylesheet" href="css/sections.css?v=38" />
-  <link rel="stylesheet" href="css/cart.css?v=38" />
+  <link rel="stylesheet" href="css/tokens.css?v=39" />
+  <link rel="stylesheet" href="css/base.css?v=39" />
+  <link rel="stylesheet" href="css/sections.css?v=39" />
+  <link rel="stylesheet" href="css/cart.css?v=39" />
 </head>
 <body>
   <!-- Escenario 3D interactivo (Three.js + ScrollTrigger) -->
@@ -391,6 +391,18 @@
       </div>
     </div>
 
+    <!-- LABORATORIO TEMPORAL DE 10 EFECTOS INTERACTIVOS AL CURSOR (PARA ELEGIR 4 Y LUEGO BORRAR) -->
+    <section class="effects-lab" id="effectsLab" aria-label="Laboratorio temporal de efectos interactivos">
+      <div class="container">
+        <header class="effects-lab__header">
+          <p class="effects-lab__eyebrow">Vista temporal de prueba</p>
+          <h2 class="effects-lab__title">Elige tus 4 efectos interactivos</h2>
+          <p class="effects-lab__desc">Pasa el mouse sobre cada cuadrado para probar el efecto en vivo. Cuando me digas cuáles prefieres para Belleza, Hogar, Ropa y Calzado, borro esta sección.</p>
+        </header>
+        <div class="effects-lab__grid" id="effectsLabGrid"></div>
+      </div>
+    </section>
+
     <!-- Indicador lateral minimalista de las 5 cartas -->
     <nav class="showcase-rail" id="showcaseRail" aria-label="Navegar cartas de presentación">
       <button type="button" class="showcase-rail__dot is-active" data-card-target="0" aria-label="01 Perfumería" title="01 · Perfumería"><span>01</span></button>
@@ -493,6 +505,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=38"></script>
+  <script type="module" src="js/main.js?v=39"></script>
 </body>
 </html>
