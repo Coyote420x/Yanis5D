@@ -29,6 +29,7 @@ export function initAuth() {
   if (!triggerBtn || !overlay) return;
 
   const closeBtn = document.getElementById('authClose');
+  const authTabs = document.getElementById('authTabs');
   const tabLogin = document.getElementById('authTabLogin');
   const tabRegister = document.getElementById('authTabRegister');
   const form = document.getElementById('authForm');
@@ -40,8 +41,8 @@ export function initAuth() {
   const errorEl = document.getElementById('authError');
   const loggedBox = document.getElementById('authLoggedBox');
   const loggedUserEl = document.getElementById('authLoggedUser');
-  const ceoToolsBox = document.getElementById('authCeoTools');
   const logoutBtn = document.getElementById('authLogoutBtn');
+  const deleteBtn = document.getElementById('authDeleteBtn');
   const toastEl = document.getElementById('toast');
 
   let mode = 'login';
@@ -106,19 +107,14 @@ export function initAuth() {
     document.body.classList.toggle('is-ceo', isCeo);
 
     if (session) {
-      const displayName = session.name || session.phone;
-      triggerBtn.title = `Cuenta activa: ${displayName}`;
-      triggerBtn.setAttribute('aria-label', `Cuenta activa: ${displayName}`);
+      const displayRole = isCeo ? 'CEO' : 'Cliente';
+      triggerBtn.title = `Cuenta activa: ${displayRole}`;
+      triggerBtn.setAttribute('aria-label', `Cuenta activa: ${displayRole}`);
       triggerBtn.classList.add('is-authenticated');
+      if (authTabs) authTabs.hidden = true;
       form.hidden = true;
       loggedBox.hidden = false;
-      loggedUserEl.textContent = isCeo
-        ? `${session.name} · Modo CEO`
-        : session.name
-          ? `${session.name} (${session.phone})`
-          : session.phone;
-
-      if (ceoToolsBox) ceoToolsBox.hidden = !isCeo;
+      loggedUserEl.textContent = displayRole;
 
       if (customerNameInput && !customerNameInput.value && session.name) {
         customerNameInput.value = session.name;
@@ -127,9 +123,9 @@ export function initAuth() {
       triggerBtn.title = 'Iniciar sesión';
       triggerBtn.setAttribute('aria-label', 'Iniciar sesión o crear cuenta');
       triggerBtn.classList.remove('is-authenticated');
+      if (authTabs) authTabs.hidden = false;
       form.hidden = false;
       loggedBox.hidden = true;
-      if (ceoToolsBox) ceoToolsBox.hidden = true;
     }
 
     window.dispatchEvent(new CustomEvent('yanis5d:auth-change', { detail: { session, isCeo } }));
@@ -238,6 +234,18 @@ export function initAuth() {
     syncUI();
     setMode('login');
     showToast('Has cerrado sesión');
+  });
+
+  deleteBtn?.addEventListener('click', () => {
+    const session = loadSession();
+    if (session?.phone) {
+      const remaining = loadUsers().filter((u) => u.phone !== session.phone);
+      saveUsers(remaining);
+    }
+    saveSession(null);
+    syncUI();
+    setMode('login');
+    showToast('Cuenta eliminada');
   });
 
   setMode('login');

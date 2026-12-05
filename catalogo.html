@@ -12,10 +12,10 @@
 
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
-  <link rel="stylesheet" href="css/tokens.css?v=23" />
-  <link rel="stylesheet" href="css/base.css?v=23" />
-  <link rel="stylesheet" href="css/sections.css?v=23" />
-  <link rel="stylesheet" href="css/cart.css?v=23" />
+  <link rel="stylesheet" href="css/tokens.css?v=24" />
+  <link rel="stylesheet" href="css/base.css?v=24" />
+  <link rel="stylesheet" href="css/sections.css?v=24" />
+  <link rel="stylesheet" href="css/cart.css?v=24" />
 </head>
 <body class="catalog-page">
   <canvas id="threeSceneCanvas" class="three-canvas" aria-hidden="true"></canvas>
@@ -407,7 +407,7 @@
       <p class="auth-card__eyebrow">Cuenta YANIS5D</p>
       <h2 class="auth-card__title" id="authModalTitle">Bienvenida a tu espacio</h2>
 
-      <div class="auth-tabs" role="tablist">
+      <div class="auth-tabs" id="authTabs" role="tablist">
         <button type="button" class="auth-tab is-active" id="authTabLogin" role="tab">Iniciar sesión</button>
         <button type="button" class="auth-tab" id="authTabRegister" role="tab">Crear cuenta</button>
       </div>
@@ -438,15 +438,14 @@
       <div class="auth-logged" id="authLoggedBox" hidden>
         <p class="auth-logged__text">Sesión activa como:</p>
         <strong class="auth-logged__user" id="authLoggedUser"></strong>
-        <div class="auth-ceo-tools" id="authCeoTools" hidden>
-          <p class="auth-ceo-tools__hint">Haz clic en el lápiz <strong>✎</strong> de cualquier producto para cambiar su precio o estado de oferta.</p>
-          <button type="button" class="btn btn--ghost btn--full" id="ceoResetPricesBtn">
-            Restablecer precios originales
+        <div class="auth-logged__actions">
+          <button type="button" class="btn btn--ghost" id="authLogoutBtn">
+            Cerrar sesión
+          </button>
+          <button type="button" class="btn btn--danger-outline" id="authDeleteBtn">
+            Eliminar cuenta
           </button>
         </div>
-        <button type="button" class="btn btn--ghost btn--full" id="authLogoutBtn">
-          Cerrar sesión
-        </button>
       </div>
     </div>
   </div>
@@ -457,6 +456,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=23"></script>
+  <script type="module" src="js/main.js?v=24"></script>
 </body>
 </html>
