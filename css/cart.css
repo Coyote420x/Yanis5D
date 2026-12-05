@@ -104,7 +104,7 @@
 
 .cart-item {
   display: grid;
-  grid-template-columns: 74px 1fr;
+  grid-template-columns: 92px 1fr;
   gap: 1rem;
   padding: 0.85rem;
   border-radius: var(--radius-sm);
@@ -113,9 +113,10 @@
 }
 
 .cart-item__img {
-  width: 74px;
-  height: 88px;
-  object-fit: cover;
+  width: 92px;
+  height: 106px;
+  object-fit: contain;
+  background: transparent;
   border-radius: 8px;
 }
 

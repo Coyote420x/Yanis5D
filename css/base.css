@@ -15,6 +15,28 @@
   display: none !important;
 }
 
+/* Ocultar barras de scroll por defecto manteniendo el desplazamiento activo */
+html,
+body,
+.filter-sidebar,
+.ceo-product-card,
+.ceo-tags-selector,
+.cart-drawer__body {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+.filter-sidebar::-webkit-scrollbar,
+.ceo-product-card::-webkit-scrollbar,
+.ceo-tags-selector::-webkit-scrollbar,
+.cart-drawer__body::-webkit-scrollbar {
+  width: 0;
+  height: 0;
+  display: none;
+}
+
 html {
   font-size: 16px;
   -webkit-font-smoothing: antialiased;

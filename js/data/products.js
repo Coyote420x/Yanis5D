@@ -972,11 +972,24 @@ function inferCategoryId(entry) {
   return 'perfumeria';
 }
 
+let brandFolderCounts = {};
+
+export function getBrandFolderCount(brand) {
+  if (Object.prototype.hasOwnProperty.call(brandFolderCounts, brand)) {
+    return brandFolderCounts[brand];
+  }
+  return null;
+}
+
 export async function loadAutoBrandProducts() {
   try {
     const res = await fetch('js/data/marcas-manifest.json?t=' + Date.now());
     if (!res.ok) return;
-    const entries = await res.json();
+    const payload = await res.json();
+    const entries = Array.isArray(payload) ? payload : payload?.items;
+    if (!Array.isArray(payload) && payload?.counts && typeof payload.counts === 'object') {
+      brandFolderCounts = payload.counts;
+    }
     if (!Array.isArray(entries)) return;
 
     const existingImages = new Set(

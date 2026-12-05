@@ -763,6 +763,23 @@ body.is-ceo .ceo-filter-pencil {
   color: #fff;
 }
 
+.filter-sort-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0.42rem;
+}
+
+.filter-sort-grid .filter-chip {
+  text-align: center;
+  padding: 0.42rem 0.5rem;
+  font-size: 0.73rem;
+}
+
+.filter-save-btn {
+  padding: 0.7rem 1rem;
+  font-size: 0.78rem;
+}
+
 /* Switch Oferta % */
 .filter-switch-row {
   display: flex;
@@ -1309,6 +1326,7 @@ body.is-ceo .ceo-card-pencil {
   overflow: hidden;
   display: flex;
   flex-direction: column;
+  cursor: pointer;
   box-shadow: var(--shadow-soft);
   transition: transform 0.45s var(--ease-luxury), box-shadow 0.45s var(--ease-luxury), border-color 0.4s ease;
 }

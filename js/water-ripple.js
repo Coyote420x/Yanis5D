@@ -1,7 +1,7 @@
 /**
- * SIMULACIÓN DE AGUA INTERACTIVA SOBRE EL DEGRADADO DE PORTADA — YANIS5D
- * Shader GLSL en Three.js que genera ondas concéntricas y estela fluida con brillo especular
- * al pasar el mouse o tocar la pantalla.
+ * SIMULACIÓN DE AGUA SUTIL INTERACTIVA SOBRE DEGRADADO Y LETRAS — YANIS5D
+ * Shader GLSL en Three.js: ondas suaves al pasar el mouse que refractan tanto
+ * el degradado Rose Gold como la tipografía gigante CCORI ROSÉ.
  */
 
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js';
@@ -23,6 +23,10 @@ const FRAGMENT_SHADER = `
   uniform float uTime;
   uniform vec2 uResolution;
   uniform vec4 uRipples[${MAX_RIPPLES}]; // xy = uv pos, z = startTime, w = strength
+  uniform sampler2D uTextMap;
+  uniform float uTextScale;
+  uniform float uTextOpacity;
+  uniform float uTextOffsetY;
 
   // Degradado radial Rose Gold exacto de la portada
   vec3 sampleRoseGoldGradient(vec2 uv) {
@@ -46,23 +50,22 @@ const FRAGMENT_SHADER = `
     for (int i = 0; i < ${MAX_RIPPLES}; i++) {
       vec4 rip = uRipples[i];
       float age = uTime - rip.z;
-      if (rip.w <= 0.0 || age < 0.0 || age > 3.2) continue;
+      if (rip.w <= 0.0 || age < 0.0 || age > 3.0) continue;
 
       vec2 diff = uv - rip.xy;
       diff.x *= aspect;
       float dist = length(diff);
 
-      // Frente de onda expandiéndose hacia afuera como agua real
-      float speed = 0.42;
+      // Onda suave y sedosa expandiéndose hacia afuera
+      float speed = 0.34;
       float radius = age * speed;
       float ringDist = dist - radius;
 
-      float envelope = exp(-ringDist * ringDist * 140.0) * exp(-age * 1.15);
-      float wave = sin(ringDist * 38.0) * envelope;
+      float envelope = exp(-ringDist * ringDist * 110.0) * exp(-age * 1.35);
+      float wave = sin(ringDist * 26.0) * envelope;
 
-      // Segunda onda armónica sutil detrás de la principal
-      float trailEnvelope = exp(-pow(ringDist + 0.06, 2.0) * 90.0) * exp(-age * 1.35);
-      float trail = sin((ringDist + 0.06) * 28.0) * trailEnvelope * 0.45;
+      float trailEnvelope = exp(-pow(ringDist + 0.065, 2.0) * 75.0) * exp(-age * 1.6);
+      float trail = sin((ringDist + 0.065) * 20.0) * trailEnvelope * 0.38;
 
       h += (wave + trail) * rip.w;
     }
@@ -71,7 +74,7 @@ const FRAGMENT_SHADER = `
 
   void main() {
     float aspect = uResolution.x / max(uResolution.y, 1.0);
-    float eps = 0.0035;
+    float eps = 0.004;
 
     float hC = computeWaveHeight(vUv, aspect);
     float hX = computeWaveHeight(vUv + vec2(eps, 0.0), aspect);
@@ -79,29 +82,80 @@ const FRAGMENT_SHADER = `
 
     vec2 grad = vec2(hX - hC, hY - hC) / eps;
 
-    // Refracción sutil del degradado debajo de la superficie
-    vec2 refractedUv = clamp(vUv - grad * 0.018, 0.0, 1.0);
+    // Refracción sutil del degradado y de las letras bajo el agua
+    vec2 refractedUv = clamp(vUv - grad * 0.009, 0.0, 1.0);
     vec3 baseColor = sampleRoseGoldGradient(refractedUv);
 
-    // Normal de la superficie del agua + luz especular cálida
-    vec3 normal = normalize(vec3(-grad.x * 0.38, -grad.y * 0.38, 1.0));
+    // Muestrear textura de letras CCORI ROSÉ aplicando la misma refracción del agua
+    vec2 textUv = refractedUv - vec2(0.5, 0.5 - uTextOffsetY);
+    textUv = (textUv / max(uTextScale, 0.1)) + vec2(0.5, 0.5);
+    vec4 textSample = vec4(0.0);
+    if (textUv.x >= 0.0 && textUv.x <= 1.0 && textUv.y >= 0.0 && textUv.y <= 1.0) {
+      textSample = texture2D(uTextMap, textUv);
+    }
+
+    vec3 withText = mix(baseColor, textSample.rgb, textSample.a * uTextOpacity);
+
+    // Normal suave + brillo especular sutil de agua
+    vec3 normal = normalize(vec3(-grad.x * 0.22, -grad.y * 0.22, 1.0));
     vec3 lightDir = normalize(vec3(0.35, 0.55, 0.85));
     vec3 viewDir = vec3(0.0, 0.0, 1.0);
     vec3 halfVec = normalize(lightDir + viewDir);
 
-    float spec = pow(max(dot(normal, halfVec), 0.0), 34.0);
-    float diffuseShift = dot(normal, lightDir) * 0.065;
+    float spec = pow(max(dot(normal, halfVec), 0.0), 42.0);
+    float diffuseShift = dot(normal, lightDir) * 0.03;
 
-    vec3 highlight = vec3(1.0, 0.97, 0.96) * spec * 0.55;
-    vec3 finalColor = clamp(baseColor + diffuseShift + highlight, 0.0, 1.0);
+    vec3 highlight = vec3(1.0, 0.98, 0.97) * spec * 0.25;
+    vec3 finalColor = clamp(withText + diffuseShift + highlight, 0.0, 1.0);
 
     gl_FragColor = vec4(finalColor, 1.0);
   }
 `;
 
+function createWordTexture(width, height) {
+  const canvas = document.createElement('canvas');
+  const texW = Math.min(2048, Math.max(1024, Math.round(width * 1.5)));
+  const texH = Math.min(1024, Math.max(512, Math.round(height * 1.5)));
+  canvas.width = texW;
+  canvas.height = texH;
+  const ctx = canvas.getContext('2d');
+
+  ctx.clearRect(0, 0, texW, texH);
+
+  // Tamaño proporcionado que nunca se sale de los bordes (como clamp(3rem, 11vw, 10.5rem))
+  const fontSize = Math.min(texW * 0.118, 210);
+  ctx.font = `500 ${fontSize}px "Cormorant Garamond", Georgia, serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  const cy = texH * 0.5;
+  const grad = ctx.createLinearGradient(0, cy - fontSize * 0.5, 0, cy + fontSize * 0.55);
+  grad.addColorStop(0, 'rgba(126, 82, 88, 0.48)');
+  grad.addColorStop(0.52, 'rgba(169, 110, 116, 0.26)');
+  grad.addColorStop(1, 'rgba(169, 110, 116, 0.03)');
+
+  ctx.fillStyle = grad;
+  ctx.fillText('CCORI ROSÉ', texW * 0.5, cy);
+
+  // Máscara horizontal suave en los extremos izquierdo y derecho
+  ctx.globalCompositeOperation = 'destination-in';
+  const mask = ctx.createLinearGradient(0, 0, texW, 0);
+  mask.addColorStop(0, 'rgba(0,0,0,0)');
+  mask.addColorStop(0.1, 'rgba(0,0,0,1)');
+  mask.addColorStop(0.9, 'rgba(0,0,0,1)');
+  mask.addColorStop(1, 'rgba(0,0,0,0)');
+  ctx.fillStyle = mask;
+  ctx.fillRect(0, 0, texW, texH);
+
+  const texture = new THREE.CanvasTexture(canvas);
+  texture.colorSpace = THREE.SRGBColorSpace;
+  return texture;
+}
+
 export function initWaterRipple() {
   const canvas = document.getElementById('waterRippleCanvas');
   const stage = document.getElementById('perfumeStagePin');
+  const domWord = document.getElementById('bgWordTop');
   if (!canvas || !stage) return null;
 
   let renderer;
@@ -116,8 +170,16 @@ export function initWaterRipple() {
     return null;
   }
 
+  const w = stage.clientWidth || window.innerWidth;
+  const h = stage.clientHeight || window.innerHeight;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-  renderer.setSize(stage.clientWidth || window.innerWidth, stage.clientHeight || window.innerHeight);
+  renderer.setSize(w, h);
+
+  // Ocultar texto DOM para evitar duplicación y renderizarlo bajo el agua WebGL
+  if (domWord) {
+    domWord.style.opacity = '0';
+    domWord.dataset.renderedInWater = 'true';
+  }
 
   const scene = new THREE.Scene();
   const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0, 1);
@@ -125,16 +187,41 @@ export function initWaterRipple() {
   const rippleArray = Array.from({ length: MAX_RIPPLES }, () => new THREE.Vector4(0.5, 0.5, -10, 0));
   let rippleIndex = 0;
 
+  let wordTexture = createWordTexture(w, h);
+
   const uniforms = {
     uTime: { value: 0 },
-    uResolution: {
-      value: new THREE.Vector2(
-        stage.clientWidth || window.innerWidth,
-        stage.clientHeight || window.innerHeight
-      ),
-    },
+    uResolution: { value: new THREE.Vector2(w, h) },
     uRipples: { value: rippleArray },
+    uTextMap: { value: wordTexture },
+    uTextScale: { value: 1.0 },
+    uTextOpacity: { value: 1.0 },
+    uTextOffsetY: { value: 0.0 },
   };
+
+  // Vincular escala y desvanecimiento progresivo de las letras con GSAP ScrollTrigger
+  const gsap = window.gsap;
+  const ScrollTrigger = window.ScrollTrigger;
+  if (gsap && ScrollTrigger && window.innerWidth >= 1025) {
+    const textProxy = { scale: 1, opacity: 1, offsetY: 0 };
+    gsap.to(textProxy, {
+      scale: 0.85,
+      opacity: 0,
+      offsetY: 0.03,
+      ease: 'power2.in',
+      scrollTrigger: {
+        trigger: stage,
+        start: 'top top',
+        end: '+=85%',
+        scrub: 1,
+      },
+      onUpdate: () => {
+        uniforms.uTextScale.value = textProxy.scale;
+        uniforms.uTextOpacity.value = textProxy.opacity;
+        uniforms.uTextOffsetY.value = textProxy.offsetY;
+      },
+    });
+  }
 
   const material = new THREE.ShaderMaterial({
     vertexShader: VERTEX_SHADER,
@@ -152,7 +239,7 @@ export function initWaterRipple() {
   let lastX = -1;
   let lastY = -1;
 
-  function spawnRipple(clientX, clientY, strength = 0.65) {
+  function spawnRipple(clientX, clientY, strength = 0.28) {
     const rect = stage.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
 
@@ -165,10 +252,10 @@ export function initWaterRipple() {
     rippleIndex = (rippleIndex + 1) % MAX_RIPPLES;
   }
 
-  // Gota inicial sutil al entrar para dar vida al agua
+  // Onda suave inicial
   setTimeout(() => {
     const rect = stage.getBoundingClientRect();
-    spawnRipple(rect.left + rect.width * 0.5, rect.top + rect.height * 0.48, 0.55);
+    spawnRipple(rect.left + rect.width * 0.5, rect.top + rect.height * 0.48, 0.26);
   }, 450);
 
   const onPointerMove = (e) => {
@@ -177,28 +264,31 @@ export function initWaterRipple() {
     const dy = e.clientY - lastY;
     const moved = Math.hypot(dx, dy);
 
-    if (now - lastSpawnTime > 38 && moved > 6) {
+    if (now - lastSpawnTime > 52 && moved > 8) {
       lastSpawnTime = now;
       lastX = e.clientX;
       lastY = e.clientY;
-      const strength = Math.min(0.85, 0.35 + moved * 0.012);
+      const strength = Math.min(0.36, 0.16 + moved * 0.004);
       spawnRipple(e.clientX, e.clientY, strength);
     }
   };
 
   const onPointerDown = (e) => {
-    spawnRipple(e.clientX, e.clientY, 1.0);
+    spawnRipple(e.clientX, e.clientY, 0.42);
   };
 
   stage.addEventListener('pointermove', onPointerMove, { passive: true });
   stage.addEventListener('pointerdown', onPointerDown, { passive: true });
 
   const onResize = () => {
-    const w = stage.clientWidth || window.innerWidth;
-    const h = stage.clientHeight || window.innerHeight;
+    const nw = stage.clientWidth || window.innerWidth;
+    const nh = stage.clientHeight || window.innerHeight;
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.75));
-    renderer.setSize(w, h);
-    uniforms.uResolution.value.set(w, h);
+    renderer.setSize(nw, nh);
+    uniforms.uResolution.value.set(nw, nh);
+    wordTexture.dispose();
+    wordTexture = createWordTexture(nw, nh);
+    uniforms.uTextMap.value = wordTexture;
   };
   window.addEventListener('resize', onResize);
 
@@ -216,6 +306,7 @@ export function initWaterRipple() {
     stage.removeEventListener('pointerdown', onPointerDown);
     window.removeEventListener('resize', onResize);
     quad.geometry.dispose();
+    wordTexture.dispose();
     material.dispose();
     renderer.dispose();
   };

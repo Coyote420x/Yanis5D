@@ -24,7 +24,6 @@ export function initCart() {
   const subtotalEl = document.getElementById('cartSubtotal');
   const checkoutBtn = document.getElementById('whatsappCheckoutBtn');
   const nameInput = document.getElementById('customerName');
-  const cityInput = document.getElementById('customerCity');
   const toastEl = document.getElementById('toast');
 
   let toastTimer = null;
@@ -193,10 +192,8 @@ export function initCart() {
     lines.push('');
     lines.push(`*Total estimado:* ${formatCOP(getSubtotal())}`);
 
-    const customerName = nameInput.value.trim();
-    const customerCity = cityInput.value.trim();
+    const customerName = nameInput?.value.trim();
     if (customerName) lines.push(`*Nombre:* ${customerName}`);
-    if (customerCity) lines.push(`*Envío / Ciudad:* ${customerCity}`);
 
     lines.push('');
     lines.push('Quedo atento(a) para confirmar disponibilidad y pago. ¡Gracias!');

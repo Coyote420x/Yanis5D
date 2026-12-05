@@ -51,15 +51,15 @@ document.addEventListener('DOMContentLoaded', async () => {
       return;
     }
 
-    const quickTrigger = e.target.closest('[data-action="quick-view"]');
-    if (quickTrigger) {
-      modal.openModal(quickTrigger.dataset.productId);
+    const quickCard = e.target.closest('.product-card');
+    if (quickCard) {
+      modal.openModal(quickCard.dataset.productId);
     }
   });
 
-  // 5. Inicializar animaciones GSAP + ScrollTrigger + Lenis, escena 3D y efecto agua en portada
-  const scroller = initAnimations();
+  // 5. Inicializar efecto agua en portada, animaciones GSAP + Lenis y escena 3D
   initWaterRipple();
+  const scroller = initAnimations();
   initThreeScene();
 
   // 6. Navegación suave hacia anclas locales y menú móvil

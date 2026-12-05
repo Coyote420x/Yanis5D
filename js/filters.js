@@ -11,10 +11,20 @@
 import {
   CATEGORIES,
   formatCOP,
-  getEffectivePrice,
+  getBrandFolderCount,
   getFilterSchema,
   saveFilterSchema,
 } from './data/products.js';
+
+function formatThousands(num) {
+  const digits = String(num).replace(/\D/g, '');
+  if (!digits) return '';
+  return new Intl.NumberFormat('es-CO').format(Number(digits));
+}
+
+function parseThousands(str) {
+  return Number(String(str).replace(/\D/g, '')) || 0;
+}
 
 export function getAllAssignableFilterLabels() {
   const schema = getFilterSchema();
@@ -54,12 +64,50 @@ export function initFilterSidebar() {
 
   const state = {
     query: '',
+    sort: 'default', // 'default' | 'az' | 'za' | 'price-asc' | 'price-desc'
     category: 'all',
     subcategory: '',
     ranges: {}, // { groupId: maxVal }
     selectedLabels: new Set(),
     toggles: new Set(),
   };
+
+  // Guardar orden original de las tarjetas para poder restaurar al limpiar orden
+  document.querySelectorAll('.products-grid').forEach((grid) => {
+    [...grid.querySelectorAll('.product-card')].forEach((card, idx) => {
+      card.dataset.origIndex = String(idx);
+    });
+  });
+
+  function applySortOrder() {
+    document.querySelectorAll('.products-grid').forEach((grid) => {
+      const cards = [...grid.querySelectorAll('.product-card')];
+      cards.sort((a, b) => {
+        if (state.sort === 'az') {
+          const nameA = a.querySelector('.product-card__title')?.textContent.trim() || '';
+          const nameB = b.querySelector('.product-card__title')?.textContent.trim() || '';
+          return nameA.localeCompare(nameB, 'es');
+        }
+        if (state.sort === 'za') {
+          const nameA = a.querySelector('.product-card__title')?.textContent.trim() || '';
+          const nameB = b.querySelector('.product-card__title')?.textContent.trim() || '';
+          return nameB.localeCompare(nameA, 'es');
+        }
+        if (state.sort === 'price-asc') {
+          const pA = Number(a.dataset.effectivePrice || a.dataset.price || 0);
+          const pB = Number(b.dataset.effectivePrice || b.dataset.price || 0);
+          return pA - pB;
+        }
+        if (state.sort === 'price-desc') {
+          const pA = Number(a.dataset.effectivePrice || a.dataset.price || 0);
+          const pB = Number(b.dataset.effectivePrice || b.dataset.price || 0);
+          return pB - pA;
+        }
+        return Number(a.dataset.origIndex || 0) - Number(b.dataset.origIndex || 0);
+      });
+      cards.forEach((card) => grid.appendChild(card));
+    });
+  }
 
   function initRangeDefaults() {
     schema.forEach((grp) => {
@@ -70,6 +118,10 @@ export function initFilterSidebar() {
   }
 
   function countMatchesForLabel(label, matchField = '') {
+    if (matchField === 'brand') {
+      const folderCount = getBrandFolderCount(label);
+      if (typeof folderCount === 'number') return folderCount;
+    }
     const cards = document.querySelectorAll('.product-card');
     let count = 0;
     cards.forEach((card) => {
@@ -87,6 +139,7 @@ export function initFilterSidebar() {
 
   function applyFilters() {
     if (clearBtn) clearBtn.hidden = state.query.length === 0;
+    applySortOrder();
 
     const sections = document.querySelectorAll('.category-section');
     let totalVisible = 0;
@@ -290,7 +343,35 @@ export function initFilterSidebar() {
       })
       .join('');
 
-    sidebarContent.innerHTML = groupsHTML;
+    const sortOptions = [
+      { id: 'az', label: 'A - Z' },
+      { id: 'za', label: 'Z - A' },
+      { id: 'price-asc', label: 'Menor a mayor precio' },
+      { id: 'price-desc', label: 'Mayor a menor precio' },
+    ];
+
+    const fixedSortHTML = `
+      <div class="filter-group filter-group--padded">
+        <h3 class="filter-group__title">Ordenar por</h3>
+        <div class="filter-sort-grid">
+          ${sortOptions
+            .map(
+              (opt) => `
+                <button
+                  type="button"
+                  class="filter-chip ${state.sort === opt.id ? 'is-active' : ''}"
+                  data-filter-sort="${opt.id}"
+                >
+                  ${opt.label}
+                </button>
+              `
+            )
+            .join('')}
+        </div>
+      </div>
+    `;
+
+    sidebarContent.innerHTML = fixedSortHTML + groupsHTML;
   }
 
   function renderEditSidebar() {
@@ -316,11 +397,23 @@ export function initFilterSidebar() {
               <div class="filter-edit-range-grid">
                 <label>
                   <span>Mín COP</span>
-                  <input type="number" class="filter-edit-input" value="${grp.min}" step="1000" data-edit-range-min="${grp.id}" />
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    class="filter-edit-input"
+                    value="${formatThousands(grp.min)}"
+                    data-edit-range-min="${grp.id}"
+                  />
                 </label>
                 <label>
                   <span>Máx COP</span>
-                  <input type="number" class="filter-edit-input" value="${grp.max}" step="1000" data-edit-range-max="${grp.id}" />
+                  <input
+                    type="text"
+                    inputmode="numeric"
+                    class="filter-edit-input"
+                    value="${formatThousands(grp.max)}"
+                    data-edit-range-max="${grp.id}"
+                  />
                 </label>
               </div>
             </div>
@@ -403,6 +496,9 @@ export function initFilterSidebar() {
           <span class="silver-plus-bar__icon">+</span>
         </button>
         ${addMenuHTML}
+        <button type="button" class="btn btn--primary btn--full filter-save-btn" id="filterSaveSchemaBtn">
+          Guardar cambios
+        </button>
       </div>
     `;
 
@@ -425,6 +521,7 @@ export function initFilterSidebar() {
 
   function resetAllFilters() {
     state.query = '';
+    state.sort = 'default';
     state.category = 'all';
     state.subcategory = '';
     state.selectedLabels.clear();
@@ -458,6 +555,46 @@ export function initFilterSidebar() {
           saveFilterSchema(schema);
           renderSidebar();
           applyFilters();
+        }
+        return;
+      }
+
+      if (e.target.closest('#filterSaveSchemaBtn')) {
+        // Persistir cualquier texto/rango que esté escrito en los inputs actuales
+        sidebarContent.querySelectorAll('[data-edit-group-title]').forEach((inp) => {
+          const g = schema.find((x) => x.id === inp.dataset.editGroupTitle);
+          if (g && inp.value.trim()) g.title = inp.value.trim();
+        });
+        sidebarContent.querySelectorAll('[data-edit-item]').forEach((inp) => {
+          const [gid, iid] = inp.dataset.editItem.split('::');
+          const g = schema.find((x) => x.id === gid);
+          const it = g?.items?.find((x) => x.id === iid);
+          if (it && inp.value.trim()) it.label = inp.value.trim();
+        });
+        sidebarContent.querySelectorAll('[data-edit-range-min]').forEach((inp) => {
+          const g = schema.find((x) => x.id === inp.dataset.editRangeMin);
+          if (g) g.min = parseThousands(inp.value);
+        });
+        sidebarContent.querySelectorAll('[data-edit-range-max]').forEach((inp) => {
+          const g = schema.find((x) => x.id === inp.dataset.editRangeMax);
+          if (g) {
+            g.max = Math.max(g.min + 1000, parseThousands(inp.value));
+            state.ranges[g.id] = g.max;
+          }
+        });
+
+        saveFilterSchema(schema);
+        isEditMode = false;
+        showAddTypeMenu = false;
+        editToggleBtn?.classList.remove('is-active');
+        renderSidebar();
+        applyFilters();
+
+        const toastEl = document.getElementById('toast');
+        if (toastEl) {
+          toastEl.textContent = 'Filtros guardados correctamente';
+          toastEl.classList.add('is-visible');
+          setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
         }
         return;
       }
@@ -524,6 +661,16 @@ export function initFilterSidebar() {
         renderSidebar();
         return;
       }
+      return;
+    }
+
+    // Vista pública: Ordenamiento fijo
+    const sortBtn = e.target.closest('[data-filter-sort]');
+    if (sortBtn) {
+      const sortId = sortBtn.dataset.filterSort;
+      state.sort = state.sort === sortId ? 'default' : sortId;
+      renderSidebar();
+      applyFilters();
       return;
     }
 
@@ -599,7 +746,7 @@ export function initFilterSidebar() {
       if (minInput) {
         const grp = schema.find((g) => g.id === minInput.dataset.editRangeMin);
         if (grp) {
-          grp.min = Math.max(0, Number(minInput.value) || 0);
+          grp.min = Math.max(0, parseThousands(minInput.value));
           if (grp.min > grp.max) grp.max = grp.min + 10000;
           state.ranges[grp.id] = grp.max;
           saveFilterSchema(schema);
@@ -611,7 +758,7 @@ export function initFilterSidebar() {
       if (maxInput) {
         const grp = schema.find((g) => g.id === maxInput.dataset.editRangeMax);
         if (grp) {
-          grp.max = Math.max(grp.min + 1000, Number(maxInput.value) || 100000);
+          grp.max = Math.max(grp.min + 1000, parseThousands(maxInput.value));
           state.ranges[grp.id] = grp.max;
           saveFilterSchema(schema);
         }
@@ -676,6 +823,12 @@ export function initFilterSidebar() {
   });
 
   sidebarContent.addEventListener('input', (e) => {
+    const priceTextInput = e.target.closest('[data-edit-range-min], [data-edit-range-max]');
+    if (priceTextInput) {
+      priceTextInput.value = formatThousands(priceTextInput.value);
+      return;
+    }
+
     const rangeInput = e.target.closest('[data-range-input]');
     if (rangeInput) {
       const id = rangeInput.dataset.rangeInput;

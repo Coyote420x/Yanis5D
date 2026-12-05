@@ -193,18 +193,21 @@ export function initAnimations() {
 
     stageScrollTl
       .fromTo(
-        bgWordTop,
-        { scale: 1, opacity: 1, y: 0 },
-        { scale: 0.85, opacity: 0, y: -24, ease: 'power2.in', duration: 1 },
-        0
-      )
-      .fromTo(
         bottleOrbit,
         { scale: 1, y: 0, z: 0, rotationZ: -10, rotationY: -6, rotationX: 4 },
         { scale: 1.24, y: -14, z: 75, rotationZ: 2, rotationY: 16, rotationX: -6, ease: 'none', duration: 1 },
         0
       )
       .fromTo(bottleImg, { scale: 1 }, { scale: 1.12, ease: 'none', duration: 1 }, 0);
+
+    if (bgWordTop && bgWordTop.dataset.renderedInWater !== 'true') {
+      stageScrollTl.fromTo(
+        bgWordTop,
+        { scale: 1, opacity: 1, y: 0 },
+        { scale: 0.85, opacity: 0, y: -24, ease: 'power2.in', duration: 1 },
+        0
+      );
+    }
   });
 
   // =========================================================================
