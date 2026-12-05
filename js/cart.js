@@ -16,10 +16,15 @@ const STORAGE_KEY = 'yanis5d_cart_v1';
 export function initCart() {
   const drawer = document.getElementById('cartDrawer');
   const backdrop = document.getElementById('cartBackdrop');
-  const triggerBtn = document.getElementById('cartTrigger');
-  const heroCartBtn = document.getElementById('heroOpenCart');
   const closeBtn = document.getElementById('cartClose');
-  const badgeEl = document.getElementById('cartBadge');
+
+  function syncHeaderBadge() {
+    const badge = document.getElementById('cartBadge');
+    if (badge) {
+      const totalCount = cart.reduce((acc, item) => acc + item.qty, 0);
+      badge.textContent = String(totalCount);
+    }
+  }
   const itemsEl = document.getElementById('cartItems');
   const subtotalEl = document.getElementById('cartSubtotal');
   const checkoutBtn = document.getElementById('whatsappCheckoutBtn');
@@ -144,8 +149,7 @@ export function initCart() {
   }
 
   function renderCart() {
-    const totalCount = cart.reduce((acc, item) => acc + item.qty, 0);
-    badgeEl.textContent = String(totalCount);
+    syncHeaderBadge();
 
     const subtotal = getSubtotal();
     subtotalEl.textContent = formatCOP(subtotal);
@@ -232,8 +236,21 @@ export function initCart() {
     if (cartAction === 'remove') removeItem(key);
   });
 
-  triggerBtn.addEventListener('click', openCart);
-  if (heroCartBtn) heroCartBtn.addEventListener('click', openCart);
+  function bindHeaderTriggers() {
+    const trigger = document.getElementById('cartTrigger');
+    const heroBtn = document.getElementById('heroOpenCart');
+    if (trigger && trigger.dataset.cartBound !== 'true') {
+      trigger.dataset.cartBound = 'true';
+      trigger.addEventListener('click', openCart);
+    }
+    if (heroBtn && heroBtn.dataset.cartBound !== 'true') {
+      heroBtn.dataset.cartBound = 'true';
+      heroBtn.addEventListener('click', openCart);
+    }
+    syncHeaderBadge();
+  }
+
+  bindHeaderTriggers();
   closeBtn.addEventListener('click', closeCart);
   backdrop.addEventListener('click', closeCart);
   document.addEventListener('keydown', (e) => {
@@ -244,5 +261,5 @@ export function initCart() {
 
   renderCart();
 
-  return { addItem, openCart, closeCart };
+  return { addItem, openCart, closeCart, bindHeaderTriggers };
 }

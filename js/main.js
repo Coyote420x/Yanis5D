@@ -45,8 +45,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       filterController = initFilterSidebar();
     }
 
-    // 2. Re-vincular autenticación del header de la vista actual
+    // 2. Re-vincular autenticación y botón de Bolsa del header recién montado
     initAuth();
+    cart.bindHeaderTriggers();
 
     // 3. Inicializar modal de vista rápida y modal editor CEO
     const modal = initQuickViewModal((productId, variant, qty) => {
