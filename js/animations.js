@@ -160,7 +160,7 @@ export function initAnimations() {
       .fromTo(
         bottleOrbit,
         { scale: 1, y: 0, z: 0, rotationZ: -10, rotationY: 0, rotationX: 0 },
-        { scale: 1.24, y: -14, z: 75, rotationZ: 2, rotationY: 12, rotationX: -6, ease: 'none', duration: 1 },
+        { scale: 1.24, y: -14, z: 75, rotationZ: 2, rotationY: 360, rotationX: -4, ease: 'none', duration: 1 },
         0
       )
       .fromTo(bottleImg, { scale: 1 }, { scale: 1.12, ease: 'none', duration: 1 }, 0);
