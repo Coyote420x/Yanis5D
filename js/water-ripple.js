@@ -135,7 +135,7 @@ function createWordTexture(width, height) {
   grad.addColorStop(1, 'rgba(169, 110, 116, 0.03)');
 
   ctx.fillStyle = grad;
-  ctx.fillText('CCORI ROSÉ', texW * 0.5, cy);
+  ctx.fillText('PERFUMERÍA', texW * 0.5, cy);
 
   // Máscara horizontal suave en los extremos izquierdo y derecho
   ctx.globalCompositeOperation = 'destination-in';
@@ -200,22 +200,22 @@ export function initWaterRipple() {
     uTextOffsetY: { value: 0.0 },
   };
 
-  // Vincular escala y desvanecimiento progresivo de las letras con GSAP ScrollTrigger al entrar la carta 2
+  // Vincular escala y desvanecimiento de "PERFUMERÍA" a la Fase 1 de la carta 1 (antes de que entre la carta 2)
   const gsap = window.gsap;
   const ScrollTrigger = window.ScrollTrigger;
-  const nextCard = document.getElementById('belleza');
+  const firstSlot = stage.closest('.showcase-slot');
   if (gsap && ScrollTrigger) {
     const textProxy = { scale: 1, opacity: 1, offsetY: 0 };
     gsap.to(textProxy, {
-      scale: 0.88,
-      opacity: 0.35,
-      offsetY: 0.025,
-      ease: 'none',
+      scale: 0.84,
+      opacity: 0,
+      offsetY: 0.03,
+      ease: 'power2.in',
       scrollTrigger: {
-        trigger: nextCard || stage,
-        start: nextCard ? 'top bottom' : 'top top',
-        end: nextCard ? 'top top' : '+=85%',
-        scrub: 0.8,
+        trigger: firstSlot || stage,
+        start: 'top top',
+        end: () => `+=${Math.round(window.innerHeight * 0.85)}`,
+        scrub: 0.9,
       },
       onUpdate: () => {
         uniforms.uTextScale.value = textProxy.scale;

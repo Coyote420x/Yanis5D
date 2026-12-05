@@ -84,17 +84,21 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
         if (liveCards.length) {
           const clonedStack = clonedMain.querySelector('.showcase-stack');
           if (clonedStack) {
+            const clonedCards = [...clonedMain.querySelectorAll('.showcase-card')];
+            clonedStack.innerHTML = '';
             clonedStack.style.position = 'relative';
             clonedStack.style.height = '100vh';
+            clonedStack.style.overflow = 'hidden';
+            clonedCards.forEach((c, idx) => {
+              c.style.position = 'absolute';
+              c.style.top = `${liveTops[idx]}px`;
+              c.style.left = '0';
+              c.style.width = '100%';
+              c.style.height = '100vh';
+              c.style.zIndex = String(idx + 1);
+              clonedStack.appendChild(c);
+            });
           }
-          const clonedCards = [...clonedMain.querySelectorAll('.showcase-card')];
-          clonedCards.forEach((c, idx) => {
-            c.style.position = 'absolute';
-            c.style.top = `${liveTops[idx]}px`;
-            c.style.left = '0';
-            c.style.width = '100%';
-            c.style.height = '100vh';
-          });
         } else if (savedScrollY > 0) {
           clonedMain.style.transform = `translateY(-${savedScrollY}px)`;
         }

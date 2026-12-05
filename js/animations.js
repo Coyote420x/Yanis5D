@@ -139,16 +139,25 @@ export function initAnimations() {
       );
   }
 
-  // Flotación continua elegante e inclinación 3D en las 5 cartas de presentación
+  // Coreografía unificada de 2 fases en las 5 cartas de presentación:
+  // Fase 1 (0 -> 85svh): zoom + rotación 3D del producto y desaparición de las letras de fondo
+  // Fase 2 (85svh -> 185svh): la carta queda fija y la siguiente se sobrepone desde abajo
+  const showcaseSlots = gsap.utils.toArray('.showcase-slot');
   const showcaseCards = gsap.utils.toArray('.showcase-card');
   const showcaseRail = document.getElementById('showcaseRail');
   const railDots = [...document.querySelectorAll('.showcase-rail__dot')];
 
-  showcaseCards.forEach((card, idx) => {
+  showcaseSlots.forEach((slot, idx) => {
+    const card = slot.querySelector('.showcase-card');
+    if (!card) return;
+
     const floatFrame = card.querySelector('.showcase-hero-frame');
     const orbit = card.querySelector('.showcase-hero-orbit');
     const heroImg = card.querySelector('.bottle-frame__img');
+    const bgWord = card.querySelector('.bg-word');
+    const innerViewport = card.querySelector('.showcase-card__viewport');
 
+    // Flotación continua elegante
     if (floatFrame) {
       gsap.to(floatFrame, {
         y: -12,
@@ -159,9 +168,10 @@ export function initAnimations() {
       });
     }
 
-    if (orbit && heroImg) {
-      const tiltX = gsap.quickTo(orbit, 'rotationX', { duration: 0.55, ease: 'power3.out' });
-      const tiltY = gsap.quickTo(orbit, 'rotationY', { duration: 0.55, ease: 'power3.out' });
+    // Inclinación 3D interactiva al mover el mouse (sin chocar con el zoom del scroll)
+    if (floatFrame && heroImg) {
+      const tiltX = gsap.quickTo(floatFrame, 'rotationX', { duration: 0.55, ease: 'power3.out' });
+      const tiltY = gsap.quickTo(floatFrame, 'rotationY', { duration: 0.55, ease: 'power3.out' });
       const imgShiftX = gsap.quickTo(heroImg, 'x', { duration: 0.6, ease: 'power3.out' });
       const imgShiftY = gsap.quickTo(heroImg, 'y', { duration: 0.6, ease: 'power3.out' });
 
@@ -169,8 +179,8 @@ export function initAnimations() {
         const rect = card.getBoundingClientRect();
         const nx = (e.clientX - rect.left) / rect.width - 0.5;
         const ny = (e.clientY - rect.top) / rect.height - 0.5;
-        tiltY(nx * 15);
-        tiltX(-ny * 11);
+        tiltY(nx * 14);
+        tiltX(-ny * 10);
         imgShiftX(nx * -9);
         imgShiftY(ny * -7);
       });
@@ -183,16 +193,52 @@ export function initAnimations() {
       });
     }
 
-    // Efecto de profundidad al sobreponerse la siguiente carta desde abajo
-    const nextCard = showcaseCards[idx + 1];
-    const innerViewport = card.querySelector('.showcase-card__viewport');
-    if (nextCard && innerViewport) {
+    // FASE 1: Zoom al modelo + desaparición de las letras ANTES de que entre la siguiente carta
+    if (orbit && heroImg) {
+      const isTilted =
+        !orbit.classList.contains('showcase-hero-orbit--straight') &&
+        !orbit.classList.contains('showcase-hero-orbit--wide');
+      const startRotZ = isTilted ? -10 : 0;
+      const endRotZ = isTilted ? 2 : 4;
+
+      const phase1Tl = gsap.timeline({
+        scrollTrigger: {
+          trigger: slot,
+          start: 'top top',
+          end: () => `+=${Math.round(window.innerHeight * 0.85)}`,
+          scrub: 0.9,
+          invalidateOnRefresh: true,
+        },
+      });
+
+      phase1Tl
+        .fromTo(
+          orbit,
+          { scale: 1, y: 0, z: 0, rotationZ: startRotZ, rotationY: -6, rotationX: 4 },
+          { scale: 1.24, y: -14, z: 75, rotationZ: endRotZ, rotationY: 16, rotationX: -6, ease: 'none', duration: 1 },
+          0
+        )
+        .fromTo(heroImg, { scale: 1 }, { scale: 1.12, ease: 'none', duration: 1 }, 0);
+
+      if (bgWord && bgWord.dataset.renderedInWater !== 'true') {
+        phase1Tl.fromTo(
+          bgWord,
+          { scale: 1, opacity: 1, y: 0 },
+          { scale: 0.84, opacity: 0, y: -24, ease: 'power2.in', duration: 1 },
+          0
+        );
+      }
+    }
+
+    // FASE 2: Profundidad sutil mientras la siguiente carta entra desde abajo y se sobrepone
+    const nextSlot = showcaseSlots[idx + 1];
+    if (nextSlot && innerViewport) {
       gsap.to(innerViewport, {
         scale: 0.93,
         opacity: 0.68,
         ease: 'none',
         scrollTrigger: {
-          trigger: nextCard,
+          trigger: nextSlot,
           start: 'top bottom',
           end: 'top top',
           scrub: true,
@@ -201,28 +247,30 @@ export function initAnimations() {
     }
   });
 
-  // Navegación del indicador lateral 01–05
-  if (showcaseCards.length && railDots.length) {
+  // Navegación del indicador lateral 01–05 y sincronización de tema por slot
+  if (showcaseSlots.length && railDots.length) {
     const setActiveRail = (activeIdx) => {
       railDots.forEach((dot, i) => dot.classList.toggle('is-active', i === activeIdx));
       const isDark = showcaseCards[activeIdx]?.dataset.themeDark === 'true';
       showcaseRail?.classList.toggle('is-dark', isDark);
     };
 
-    showcaseCards.forEach((card, idx) => {
+    showcaseSlots.forEach((slot, idx) => {
       ScrollTrigger.create({
-        trigger: card,
+        trigger: slot,
         start: 'top 55%',
-        end: 'bottom 55%',
+        end: () => `+=${Math.round(window.innerHeight * 1.85)}`,
         onEnter: () => setActiveRail(idx),
         onEnterBack: () => setActiveRail(idx),
+        invalidateOnRefresh: true,
       });
     });
 
     railDots.forEach((dot) => {
       dot.addEventListener('click', () => {
         const idx = Number(dot.dataset.cardTarget || 0);
-        const targetY = idx * window.innerHeight;
+        const targetSlot = showcaseSlots[idx];
+        const targetY = targetSlot ? targetSlot.offsetTop : idx * window.innerHeight * 1.85;
         if (lenis) {
           lenis.scrollTo(targetY, { duration: 1.05 });
         } else {
@@ -256,12 +304,14 @@ export function initAnimations() {
   }
 
   themedSections.forEach((section) => {
+    const slot = section.closest('.showcase-slot');
     ScrollTrigger.create({
-      trigger: section,
+      trigger: slot || section,
       start: 'top 45%',
-      end: 'bottom 45%',
+      end: slot ? () => `+=${Math.round(window.innerHeight * 1.85)}` : 'bottom 45%',
       onEnter: () => applyTheme(section),
       onEnterBack: () => applyTheme(section),
+      invalidateOnRefresh: true,
     });
   });
 
