@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YANIS5D — Perfumería, Belleza, Hogar, Vestimenta y Calzado</title>
+  <title>YANIS5D — Perfumería, Belleza, Hogar, Vestimenta, Calzado y Accesorios</title>
   <meta name="description" content="YANIS5D: colección curada de perfumería, belleza, hogar, vestimenta y calzado. Haz tu pedido directo por WhatsApp." />
 
   <!-- Prefetch del catálogo para transición instantánea -->
@@ -19,10 +19,10 @@
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
   <!-- Estilos organizados -->
-  <link rel="stylesheet" href="css/tokens.css?v=43" />
-  <link rel="stylesheet" href="css/base.css?v=43" />
-  <link rel="stylesheet" href="css/sections.css?v=43" />
-  <link rel="stylesheet" href="css/cart.css?v=43" />
+  <link rel="stylesheet" href="css/tokens.css?v=44" />
+  <link rel="stylesheet" href="css/base.css?v=44" />
+  <link rel="stylesheet" href="css/sections.css?v=44" />
+  <link rel="stylesheet" href="css/cart.css?v=44" />
 </head>
 <body>
   <!-- Escenario 3D interactivo (Three.js + ScrollTrigger) -->
@@ -48,6 +48,7 @@
         <a href="catalogo.html#hogar" class="site-nav__link">Hogar</a>
         <a href="catalogo.html#ropa" class="site-nav__link">Vestimenta</a>
         <a href="catalogo.html#calzado" class="site-nav__link">Calzado</a>
+        <a href="catalogo.html#accesorios" class="site-nav__link">Accesorios</a>
       </nav>
 
       <div class="site-header__actions">
@@ -82,6 +83,7 @@
       <a href="catalogo.html#hogar" class="mobile-nav__link">03 · Hogar</a>
       <a href="catalogo.html#ropa" class="mobile-nav__link">04 · Vestimenta</a>
       <a href="catalogo.html#calzado" class="mobile-nav__link">05 · Calzado</a>
+      <a href="catalogo.html#accesorios" class="mobile-nav__link">06 · Accesorios</a>
     </div>
   </header>
 
@@ -308,7 +310,7 @@
       </div>
 
       <!-- 05 · CALZADO (Efecto 03 · Tela / Seda Ondulante) -->
-      <div class="showcase-slot showcase-slot--before-footer" style="--card-index: 5;" data-slot-index="4">
+      <div class="showcase-slot" style="--card-index: 5;" data-slot-index="4">
         <section
           class="showcase-card showcase-card--calzado"
           id="calzado"
@@ -360,8 +362,61 @@
         </section>
       </div>
 
-      <!-- 06 · CIERRE NEGRO A MEDIA PANTALLA (QUIÉNES SOMOS) -->
-      <div class="showcase-slot showcase-slot--footer" style="--card-index: 6;">
+      <!-- 06 · ACCESORIOS (Destellos) -->
+      <div class="showcase-slot showcase-slot--before-footer" style="--card-index: 6;" data-slot-index="5">
+        <section
+          class="showcase-card showcase-card--accesorios"
+          id="accesorios"
+          style="--card-index: 6;"
+          data-card-index="5"
+          data-theme-bg="#E3F1F2"
+          data-theme-text="#12292D"
+          data-theme-accent="#2F7480"
+          data-theme-pill-bg="rgba(226, 242, 244, 0.84)"
+          data-theme-pill-border="rgba(47, 116, 128, 0.24)"
+          data-theme-dark="false"
+        >
+          <div class="showcase-card__ambient showcase-card__ambient--accesorios" aria-hidden="true"></div>
+          <canvas class="showcase-fx-canvas" data-fx="sparkle" data-word="ACCESORIOS" aria-hidden="true"></canvas>
+
+          <div class="perfume-stage__viewport showcase-card__viewport">
+            <div class="perfume-stage__bg-type" aria-hidden="true">
+              <span class="bg-word bg-word--center bg-word--accesorios">ACCESORIOS</span>
+            </div>
+
+            <div class="perfume-stage__center">
+              <div class="bottle-orbit showcase-hero-orbit showcase-hero-orbit--straight">
+                <div class="bottle-frame bottle-frame--floating showcase-hero-frame">
+                  <img
+                    src="imagenes/portada/accesorios-hero.webp"
+                    alt="Bolso Mini Estructurado"
+                    class="bottle-frame__img bottle-frame__img--cutout showcase-hero-img"
+                    decoding="async"
+                  />
+                </div>
+              </div>
+            </div>
+
+            <div class="container perfume-stage__bottom">
+              <div class="perfume-stage__caption">
+                <p class="stage-caption__text">
+                  <strong>Bolso Mini Estructurado</strong> — detalles que completan tu estilo: bolsos, gafas, joyería y relojes con acabados cuidados.
+                </p>
+              </div>
+
+              <div class="perfume-stage__cta">
+                <a href="catalogo.html#accesorios" class="pill-cta pill-cta--accesorios">
+                  <span class="pill-cta__text">Ver accesorios</span>
+                  <span class="pill-cta__circle" aria-hidden="true">→</span>
+                </a>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
+
+      <!-- 07 · CIERRE NEGRO A MEDIA PANTALLA (QUIÉNES SOMOS) -->
+      <div class="showcase-slot showcase-slot--footer" style="--card-index: 7;">
         <footer
           class="showcase-footer-card"
           id="nosotros"
@@ -379,7 +434,7 @@
                 <span class="brand-logo__mark">YANIS</span><span class="brand-logo__accent">5D</span>
               </a>
               <p class="showcase-footer-card__copy">
-                Somos una boutique digital colombiana que reúne lo mejor de <strong>Yanbal, Avon, Ésika, L’BEL, Leonisa y Natura</strong> en cinco universos: perfumería, belleza, hogar, vestimenta y calzado, con atención cercana y pedidos directos por WhatsApp.
+                Somos una boutique digital colombiana que reúne lo mejor de <strong>Yanbal, Avon, Ésika, L’BEL, Leonisa y Natura</strong> en seis universos: perfumería, belleza, hogar, vestimenta, calzado y accesorios, con atención cercana y pedidos directos por WhatsApp.
               </p>
             </div>
 
@@ -391,6 +446,7 @@
                 <li><a href="catalogo.html#hogar">03 · Hogar</a></li>
                 <li><a href="catalogo.html#ropa">04 · Vestimenta</a></li>
                 <li><a href="catalogo.html#calzado">05 · Calzado</a></li>
+                <li><a href="catalogo.html#accesorios">06 · Accesorios</a></li>
               </ul>
             </div>
 
@@ -406,19 +462,32 @@
 
           <div class="container showcase-footer-card__bottom">
             <span>© <span id="footerYear">2026</span> YANIS5D · Todos los derechos reservados.</span>
-            <span>Perfumería · Belleza · Hogar · Vestimenta · Calzado</span>
+            <span>Perfumería · Belleza · Hogar · Vestimenta · Calzado · Accesorios</span>
           </div>
         </footer>
       </div>
     </div>
 
-    <!-- Indicador lateral minimalista de las 5 cartas -->
+    <!-- LABORATORIO TEMPORAL DE 70 EFECTOS INTERACTIVOS (PARA ELEGIR Y LUEGO BORRAR) -->
+    <section class="effects-lab" id="effectsLab" aria-label="Laboratorio temporal de efectos interactivos">
+      <div class="container">
+        <header class="effects-lab__header">
+          <p class="effects-lab__eyebrow">Vista temporal de prueba</p>
+          <h2 class="effects-lab__title">70 efectos para elegir</h2>
+          <p class="effects-lab__desc">14 mecánicas distintas × 5 paletas de color. Pasa el mouse o mantén el dedo presionado sobre cada cuadrado. Dime los números que te gusten y borro esta sección.</p>
+        </header>
+        <div class="effects-lab__grid" id="effectsLabGrid"></div>
+      </div>
+    </section>
+
+    <!-- Indicador lateral minimalista de las cartas -->
     <nav class="showcase-rail" id="showcaseRail" aria-label="Navegar cartas de presentación">
       <button type="button" class="showcase-rail__dot is-active" data-card-target="0" aria-label="01 Perfumería" title="01 · Perfumería"><span>01</span></button>
       <button type="button" class="showcase-rail__dot" data-card-target="1" aria-label="02 Belleza" title="02 · Belleza"><span>02</span></button>
       <button type="button" class="showcase-rail__dot" data-card-target="2" aria-label="03 Hogar" title="03 · Hogar"><span>03</span></button>
       <button type="button" class="showcase-rail__dot" data-card-target="3" aria-label="04 Vestimenta" title="04 · Vestimenta"><span>04</span></button>
       <button type="button" class="showcase-rail__dot" data-card-target="4" aria-label="05 Calzado" title="05 · Calzado"><span>05</span></button>
+      <button type="button" class="showcase-rail__dot" data-card-target="5" aria-label="06 Accesorios" title="06 · Accesorios"><span>06</span></button>
     </nav>
   </main>
 
@@ -514,6 +583,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=43"></script>
+  <script type="module" src="js/main.js?v=44"></script>
 </body>
 </html>

@@ -18,6 +18,7 @@ import { initAnimations } from './animations.js';
 import { initThreeScene } from './scene3d.js';
 import { initWaterRipple } from './water-ripple.js';
 import { initShowcaseEffects } from './showcase-effects.js';
+import { initEffectsLab } from './effects-lab.js';
 import { initPageTransitions } from './transition.js';
 
 // Al reiniciar la página, volver siempre al inicio (tope superior)
@@ -37,6 +38,7 @@ document.addEventListener('DOMContentLoaded', async () => {
   let destroyWater = null;
   let destroyThree = null;
   let destroyEffectsLab = null;
+  let destroyLab = null;
   let filterController = null;
 
   function cleanupPageInstances() {
@@ -44,10 +46,12 @@ document.addEventListener('DOMContentLoaded', async () => {
     destroyWater?.();
     destroyThree?.();
     destroyEffectsLab?.();
+    destroyLab?.();
     scroller = null;
     destroyWater = null;
     destroyThree = null;
     destroyEffectsLab = null;
+    destroyLab = null;
     filterController = null;
   }
 
@@ -106,6 +110,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     // 5. Inicializar efecto agua en portada, 4 efectos interactivos en cartas 2-5, GSAP + Lenis y escena 3D
     destroyWater = initWaterRipple();
     destroyEffectsLab = initShowcaseEffects();
+    destroyLab = initEffectsLab();
     scroller = initAnimations();
     destroyThree = initThreeScene();
 

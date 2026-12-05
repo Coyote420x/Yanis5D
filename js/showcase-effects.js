@@ -8,6 +8,12 @@
  */
 
 const WORD_STYLES = {
+  sparkle: {
+    top: 'rgba(30, 96, 108, 0.58)',
+    mid: 'rgba(47, 116, 128, 0.30)',
+    bot: 'rgba(47, 116, 128, 0.03)',
+    glow: 'rgba(240, 255, 255, 0.82)',
+  },
   fluid: {
     top: 'rgba(104, 66, 152, 0.56)',
     mid: 'rgba(136, 96, 186, 0.30)',
@@ -258,7 +264,7 @@ export function initShowcaseEffects() {
         ox = (dx / (dist + 22)) * inf * 20;
         oy = (dy / (dist + 22)) * inf * 22;
         sc = 1 + inf * 0.14;
-      } else if (fx === 'silk') {
+    } else if (fx === 'silk') {
         const wave = Math.sin(cx * 0.012 + s.t * 1.6 + idx * 0.4) * (4 + inf * 14);
         oy = wave + (dy / (dist + 30)) * inf * 18;
         rot = Math.sin(s.t * 1.5 + idx) * inf * 0.06;
@@ -401,6 +407,54 @@ export function initShowcaseEffects() {
           ctx.fill();
         }
       }
+    } else if (fx === 'sparkle') {
+      // 06 · Destellos (Accesorios — brillos dorados y turquesa que huyen y vuelven al cursor/dedo)
+      drawInteractiveWord(s, px, py, activeStrength);
+      if (!s.stars) {
+        s.stars = Array.from({ length: w < 640 ? 34 : 52 }, () => {
+          const x = Math.random();
+          const y = Math.random();
+          return { x, y, bx: x, by: y, r: 1.4 + Math.random() * 3.2, a: 0.35 + Math.random() * 0.55, vx: 0, vy: 0, ph: Math.random() * 6, gold: Math.random() < 0.45 };
+        });
+      }
+      s.stars.forEach((p) => {
+        const x = p.x * w;
+        const y = p.y * h;
+        const dx = x - px;
+        const dy = y - py;
+        const d = Math.hypot(dx, dy);
+        if ((s.hover || s.pressed) && d < 150) {
+          p.vx += (dx / (d + 8)) * 0.0034 * (1 + s.pressEnergy);
+          p.vy += (dy / (d + 8)) * 0.0034 * (1 + s.pressEnergy);
+        }
+        p.vx += (p.bx - p.x) * 0.014;
+        p.vy += (p.by - p.y) * 0.014;
+        p.vx *= 0.88;
+        p.vy *= 0.88;
+        p.x += p.vx;
+        p.y += p.vy;
+        const tw = 0.55 + 0.45 * Math.sin(s.t * 2.2 + p.ph);
+        const rx = p.x * w;
+        const ry = p.y * h;
+        const col = p.gold ? '214, 164, 74' : '47, 116, 128';
+        const g = ctx.createRadialGradient(rx, ry, 0, rx, ry, p.r * 3);
+        g.addColorStop(0, `rgba(${col}, ${p.a * tw})`);
+        g.addColorStop(1, `rgba(${col}, 0)`);
+        ctx.fillStyle = g;
+        ctx.beginPath();
+        ctx.arc(rx, ry, p.r * 3, 0, Math.PI * 2);
+        ctx.fill();
+        if (p.r > 3) {
+          ctx.strokeStyle = `rgba(${col}, ${p.a * tw * 0.8})`;
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          ctx.moveTo(rx - p.r * 3, ry);
+          ctx.lineTo(rx + p.r * 3, ry);
+          ctx.moveTo(rx, ry - p.r * 3);
+          ctx.lineTo(rx, ry + p.r * 3);
+          ctx.stroke();
+        }
+      });
     } else if (fx === 'silk') {
       // 03 · Tela / Seda Ondulante (Calzado — Ondas satinadas rose-gold sobre azul noche)
       drawInteractiveWord(s, px, py, activeStrength);

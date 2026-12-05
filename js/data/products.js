@@ -772,6 +772,85 @@ export const CATEGORIES = [
       },
     ],
   },
+  {
+    id: 'accesorios',
+    number: '06',
+    name: 'Accesorios',
+    description: 'Detalles que completan tu estilo: bolsos, gafas, joyería y relojes con acabados cuidados.',
+    subcategories: ['Bolsos', 'Gafas', 'Joyería', 'Relojes'],
+    layout: 'grid',
+    transition: 'stack',
+    theme: {
+      bg: '#E3F1F2',
+      text: '#12292D',
+      accent: '#2F7480',
+      pillBg: 'rgba(226, 242, 244, 0.86)',
+      pillBorder: 'rgba(47, 116, 128, 0.24)',
+      isDark: false,
+    },
+    products: [
+      {
+        id: 'acc-bolso-mini',
+        name: 'Bolso Mini Estructurado',
+        brand: 'YANIS5D',
+        subcategory: 'Bolsos',
+        tags: ['Noche / Especial', 'Luminoso'],
+        onSale: true,
+        tagline: 'Herraje Dorado · Cadena',
+        price: 165000,
+        accent: '#2F7480',
+        description: 'Bolso compacto de línea estructurada con cadena dorada desmontable y cierre metálico.',
+        variantLabel: 'Color',
+        variants: ['Verde petróleo', 'Negro', 'Rosa'],
+        image: 'https://images.unsplash.com/photo-1584917865442-de89df76afd3?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'acc-gafas-sol',
+        name: 'Gafas de Sol Cat-Eye',
+        brand: 'YANIS5D',
+        subcategory: 'Gafas',
+        tags: ['Día a Día', 'Luminoso'],
+        onSale: false,
+        tagline: 'Protección UV400',
+        price: 98000,
+        accent: '#8A5A44',
+        description: 'Monturas livianas con lentes polarizados y protección UV400 para el día a día.',
+        variantLabel: 'Color',
+        variants: ['Carey', 'Negro'],
+        image: 'https://images.unsplash.com/photo-1572635196237-14b3f281503f?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'acc-reloj-rose',
+        name: 'Reloj Minimal Rose',
+        brand: 'YANIS5D',
+        subcategory: 'Relojes',
+        tags: ['Día a Día', 'Satinado'],
+        onSale: false,
+        tagline: 'Acero · Correa Cuero',
+        price: 215000,
+        accent: '#B48A78',
+        description: 'Caja delgada, esfera limpia y correa en cuero vegano para un look sobrio.',
+        variantLabel: 'Color',
+        variants: ['Oro rosa', 'Plateado'],
+        image: 'https://images.unsplash.com/photo-1523170335258-f5ed11844a49?auto=format&fit=crop&w=900&q=80',
+      },
+      {
+        id: 'acc-collar-perla',
+        name: 'Collar Perla y Oro',
+        brand: 'YANIS5D',
+        subcategory: 'Joyería',
+        tags: ['Noche / Especial', 'Natural'],
+        onSale: true,
+        tagline: 'Baño de Oro 18k',
+        price: 128000,
+        accent: '#C9A25E',
+        description: 'Cadena fina con dije de perla cultivada y baño de oro hipoalergénico.',
+        variantLabel: 'Largo',
+        variants: ['40 cm', '45 cm'],
+        image: 'https://images.unsplash.com/photo-1535632066927-ab7c9ab60908?auto=format&fit=crop&w=900&q=80',
+      },
+    ],
+  },
 ];
 
 export function findProductById(productId) {
@@ -950,6 +1029,16 @@ export function getFilterSchema() {
             grp.title = 'Vestimenta';
           }
         });
+        // Asegurar que las categorías nuevas (p. ej. Accesorios) aparezcan en filtros guardados
+        const defaults = getDefaultFilterSchema();
+        const lastCatIdx = parsed.map((g) => g.type).lastIndexOf('category');
+        defaults
+          .filter((d) => d.type === 'category')
+          .forEach((d) => {
+            if (!parsed.some((g) => g.type === 'category' && g.categoryId === d.categoryId)) {
+              parsed.splice(Math.max(lastCatIdx + 1, 0), 0, { ...d, isOpen: false });
+            }
+          });
         return parsed;
       }
     }
