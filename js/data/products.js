@@ -29,6 +29,8 @@ export const CATEGORIES = [
       bg: '#FAF5F4',
       text: '#2B1E20',
       accent: '#B57B52',
+      pillBg: 'rgba(250, 236, 235, 0.86)',
+      pillBorder: 'rgba(169, 110, 116, 0.24)',
       isDark: false,
     },
     products: [
@@ -508,9 +510,11 @@ export const CATEGORIES = [
     layout: 'grid',
     transition: 'stagger',
     theme: {
-      bg: '#F4E4E3',
-      text: '#2B1E20',
-      accent: '#9E5E66',
+      bg: '#F3ECF9',
+      text: '#261E2E',
+      accent: '#7D5BA6',
+      pillBg: 'rgba(241, 231, 252, 0.86)',
+      pillBorder: 'rgba(125, 91, 166, 0.24)',
       isDark: false,
     },
     products: [
@@ -570,9 +574,11 @@ export const CATEGORIES = [
     layout: 'grid',
     transition: 'stack',
     theme: {
-      bg: '#EFE4E2',
-      text: '#2B1E20',
-      accent: '#8D5B61',
+      bg: '#F3E6D6',
+      text: '#2C2119',
+      accent: '#A86E44',
+      pillBg: 'rgba(247, 235, 219, 0.86)',
+      pillBorder: 'rgba(168, 110, 68, 0.24)',
       isDark: false,
     },
     products: [
@@ -641,15 +647,17 @@ export const CATEGORIES = [
   {
     id: 'ropa',
     number: '04',
-    name: 'Ropa',
+    name: 'Vestimenta',
     description: 'Siluetas modernas, telas con caída impecable y tonos pensados para destacar con sutileza.',
     subcategories: ['Blazers & Conjuntos', 'Vestidos', 'Casual Chic'],
     layout: 'grid',
     transition: 'stack',
     theme: {
-      bg: '#E8D5D5',
-      text: '#2B1E20',
-      accent: '#7E5258',
+      bg: '#E4EFE9',
+      text: '#1C2A24',
+      accent: '#49705E',
+      pillBg: 'rgba(225, 239, 231, 0.86)',
+      pillBorder: 'rgba(73, 112, 94, 0.24)',
       isDark: false,
     },
     products: [
@@ -709,9 +717,11 @@ export const CATEGORIES = [
     layout: 'grid',
     transition: 'contrast',
     theme: {
-      bg: '#2A1C1F',
+      bg: '#121622',
       text: '#FAF5F4',
       accent: '#E2A8AC',
+      pillBg: 'rgba(20, 25, 39, 0.88)',
+      pillBorder: 'rgba(226, 168, 172, 0.24)',
       isDark: true,
     },
     products: [
@@ -930,7 +940,14 @@ export function getFilterSchema() {
     const raw = localStorage.getItem(FILTERS_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        parsed.forEach((grp) => {
+          if (grp.categoryId === 'ropa' && grp.title === 'Ropa') {
+            grp.title = 'Vestimenta';
+          }
+        });
+        return parsed;
+      }
     }
   } catch {
     // Ignorar

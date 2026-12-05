@@ -216,10 +216,10 @@ export function initAnimations() {
         .fromTo(
           orbit,
           { scale: 1, y: 0, z: 0, rotationZ: startRotZ, rotationY: -6, rotationX: 4 },
-          { scale: 1.24, y: -14, z: 75, rotationZ: endRotZ, rotationY: 16, rotationX: -6, ease: 'none', duration: 1 },
+          { scale: 1.16, y: -10, z: 55, rotationZ: endRotZ, rotationY: 14, rotationX: -5, ease: 'none', duration: 1 },
           0
         )
-        .fromTo(heroImg, { scale: 1 }, { scale: 1.12, ease: 'none', duration: 1 }, 0);
+        .fromTo(heroImg, { scale: 1 }, { scale: 1.06, ease: 'none', duration: 1 }, 0);
 
       if (bgWord && bgWord.dataset.renderedInWater !== 'true') {
         phase1Tl.fromTo(
@@ -288,20 +288,29 @@ export function initAnimations() {
   const navLinks = document.querySelectorAll('.site-nav__link');
 
   function applyTheme(section) {
+    if (!section) return;
     const bg = section.dataset.themeBg;
     const text = section.dataset.themeText;
     const accent = section.dataset.themeAccent;
+    const pillBg = section.dataset.themePillBg;
+    const pillBorder = section.dataset.themePillBorder;
     const isDark = section.dataset.themeDark === 'true';
 
     if (bg) document.documentElement.style.setProperty('--theme-bg', bg);
     if (text) document.documentElement.style.setProperty('--theme-text', text);
     if (accent) document.documentElement.style.setProperty('--theme-accent', accent);
+    if (pillBg) document.documentElement.style.setProperty('--pill-bg', pillBg);
+    if (pillBorder) document.documentElement.style.setProperty('--pill-border', pillBorder);
     header?.classList.toggle('is-dark', isDark);
 
     const activeId = section.getAttribute('id');
     navLinks.forEach((link) => {
       link.classList.toggle('is-active', link.getAttribute('href') === `#${activeId}`);
     });
+  }
+
+  if (themedSections.length) {
+    applyTheme(themedSections[0]);
   }
 
   themedSections.forEach((section) => {

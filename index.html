@@ -3,8 +3,12 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>YANIS5D — Perfumería, Belleza, Hogar, Ropa y Calzado</title>
-  <meta name="description" content="YANIS5D: colección curada de perfumería, belleza, hogar, ropa y calzado. Haz tu pedido directo por WhatsApp." />
+  <title>YANIS5D — Perfumería, Belleza, Hogar, Vestimenta y Calzado</title>
+  <meta name="description" content="YANIS5D: colección curada de perfumería, belleza, hogar, vestimenta y calzado. Haz tu pedido directo por WhatsApp." />
+
+  <!-- Prefetch del catálogo para transición instantánea -->
+  <link rel="prefetch" href="catalogo.html" as="document" />
+  <link rel="prefetch" href="js/data/marcas-manifest.json" as="fetch" crossorigin />
 
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -15,10 +19,10 @@
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
   <!-- Estilos organizados -->
-  <link rel="stylesheet" href="css/tokens.css?v=39" />
-  <link rel="stylesheet" href="css/base.css?v=39" />
-  <link rel="stylesheet" href="css/sections.css?v=39" />
-  <link rel="stylesheet" href="css/cart.css?v=39" />
+  <link rel="stylesheet" href="css/tokens.css?v=40" />
+  <link rel="stylesheet" href="css/base.css?v=40" />
+  <link rel="stylesheet" href="css/sections.css?v=40" />
+  <link rel="stylesheet" href="css/cart.css?v=40" />
 </head>
 <body>
   <!-- Escenario 3D interactivo (Three.js + ScrollTrigger) -->
@@ -42,7 +46,7 @@
         <a href="catalogo.html#perfumeria" class="site-nav__link">Perfumería</a>
         <a href="catalogo.html#belleza" class="site-nav__link">Belleza</a>
         <a href="catalogo.html#hogar" class="site-nav__link">Hogar</a>
-        <a href="catalogo.html#ropa" class="site-nav__link">Ropa</a>
+        <a href="catalogo.html#ropa" class="site-nav__link">Vestimenta</a>
         <a href="catalogo.html#calzado" class="site-nav__link">Calzado</a>
       </nav>
 
@@ -76,7 +80,7 @@
       <a href="catalogo.html#perfumeria" class="mobile-nav__link">01 · Perfumería</a>
       <a href="catalogo.html#belleza" class="mobile-nav__link">02 · Belleza</a>
       <a href="catalogo.html#hogar" class="mobile-nav__link">03 · Hogar</a>
-      <a href="catalogo.html#ropa" class="mobile-nav__link">04 · Ropa</a>
+      <a href="catalogo.html#ropa" class="mobile-nav__link">04 · Vestimenta</a>
       <a href="catalogo.html#calzado" class="mobile-nav__link">05 · Calzado</a>
     </div>
   </header>
@@ -94,6 +98,8 @@
           data-theme-bg="#FAF5F4"
           data-theme-text="#2B1E20"
           data-theme-accent="#B57B52"
+          data-theme-pill-bg="rgba(250, 236, 235, 0.84)"
+          data-theme-pill-border="rgba(169, 110, 116, 0.24)"
           data-theme-dark="false"
         >
           <div class="perfume-stage__ambient" aria-hidden="true"></div>
@@ -109,10 +115,12 @@
               <div class="bottle-orbit showcase-hero-orbit" id="bottleOrbit">
                 <div class="bottle-frame bottle-frame--floating showcase-hero-frame" id="bottleFrame">
                   <img
-                    src="imagenes/Marcas/sin fondo/CCORI ROSE2.png"
+                    src="imagenes/portada/perfumeria-hero.webp"
                     alt="Ccori Rosé Parfum 50 ml Yanbal"
-                    class="bottle-frame__img bottle-frame__img--cutout"
+                    class="bottle-frame__img bottle-frame__img--cutout showcase-hero-img showcase-hero-img--perfume"
                     id="bottleImg"
+                    fetchpriority="high"
+                    decoding="async"
                   />
                 </div>
               </div>
@@ -120,7 +128,6 @@
 
             <div class="container perfume-stage__bottom">
               <div class="perfume-stage__caption stage-intro">
-                <p class="showcase-card__index">01 · Perfumería</p>
                 <p class="stage-caption__text">
                   <strong>Ccori Rosé Parfum 50 ml Yanbal</strong> — floral ambarado intenso que fusiona notas jugosas de ciruela, rosa damascena y vainilla cremosa.
                 </p>
@@ -141,7 +148,7 @@
         </section>
       </div>
 
-      <!-- 02 · BELLEZA -->
+      <!-- 02 · BELLEZA (Efecto 01 · Fluido Sedoso) -->
       <div class="showcase-slot" style="--card-index: 2;" data-slot-index="1">
         <section
           class="showcase-card showcase-card--belleza"
@@ -151,9 +158,12 @@
           data-theme-bg="#F3ECF9"
           data-theme-text="#261E2E"
           data-theme-accent="#7D5BA6"
+          data-theme-pill-bg="rgba(241, 231, 252, 0.84)"
+          data-theme-pill-border="rgba(125, 91, 166, 0.24)"
           data-theme-dark="false"
         >
           <div class="showcase-card__ambient showcase-card__ambient--belleza" aria-hidden="true"></div>
+          <canvas class="showcase-fx-canvas" data-fx="fluid" aria-hidden="true"></canvas>
 
           <div class="perfume-stage__viewport showcase-card__viewport">
             <div class="perfume-stage__bg-type" aria-hidden="true">
@@ -164,9 +174,10 @@
               <div class="bottle-orbit showcase-hero-orbit">
                 <div class="bottle-frame bottle-frame--floating showcase-hero-frame">
                   <img
-                    src="imagenes/portada/belleza-hero.png"
+                    src="imagenes/portada/belleza-hero.webp"
                     alt="Sérum Luminoso Rose Glow"
                     class="bottle-frame__img bottle-frame__img--cutout showcase-hero-img"
+                    decoding="async"
                   />
                 </div>
               </div>
@@ -174,7 +185,6 @@
 
             <div class="container perfume-stage__bottom">
               <div class="perfume-stage__caption">
-                <p class="showcase-card__index">02 · Belleza</p>
                 <p class="stage-caption__text">
                   <strong>Sérum Luminoso Rose Glow</strong> — cuidado facial botánico y maquillaje satinado diseñado para resaltar tu brillo natural.
                 </p>
@@ -191,7 +201,7 @@
         </section>
       </div>
 
-      <!-- 03 · HOGAR -->
+      <!-- 03 · HOGAR (Efecto 09 · Caústicas de Luz) -->
       <div class="showcase-slot" style="--card-index: 3;" data-slot-index="2">
         <section
           class="showcase-card showcase-card--hogar"
@@ -201,9 +211,12 @@
           data-theme-bg="#F3E6D6"
           data-theme-text="#2C2119"
           data-theme-accent="#A86E44"
+          data-theme-pill-bg="rgba(247, 235, 219, 0.84)"
+          data-theme-pill-border="rgba(168, 110, 68, 0.24)"
           data-theme-dark="false"
         >
           <div class="showcase-card__ambient showcase-card__ambient--hogar" aria-hidden="true"></div>
+          <canvas class="showcase-fx-canvas" data-fx="caustics" aria-hidden="true"></canvas>
 
           <div class="perfume-stage__viewport showcase-card__viewport">
             <div class="perfume-stage__bg-type" aria-hidden="true">
@@ -214,9 +227,10 @@
               <div class="bottle-orbit showcase-hero-orbit showcase-hero-orbit--wide">
                 <div class="bottle-frame bottle-frame--floating showcase-hero-frame">
                   <img
-                    src="imagenes/portada/hogar-hero.png"
+                    src="imagenes/portada/hogar-hero.webp"
                     alt="Vela Artesanal Cera de Soya"
                     class="bottle-frame__img bottle-frame__img--cutout showcase-hero-img"
+                    decoding="async"
                   />
                 </div>
               </div>
@@ -224,7 +238,6 @@
 
             <div class="container perfume-stage__bottom">
               <div class="perfume-stage__caption">
-                <p class="showcase-card__index">03 · Hogar</p>
                 <p class="stage-caption__text">
                   <strong>Vela Artesanal Cera de Soya</strong> — aromas envolventes y piezas minimalistas que transforman cada espacio en un refugio elegante.
                 </p>
@@ -241,7 +254,7 @@
         </section>
       </div>
 
-      <!-- 04 · ROPA -->
+      <!-- 04 · VESTIMENTA (Efecto 10 · Ondas de Puntos) -->
       <div class="showcase-slot" style="--card-index: 4;" data-slot-index="3">
         <section
           class="showcase-card showcase-card--ropa"
@@ -251,22 +264,26 @@
           data-theme-bg="#E4EFE9"
           data-theme-text="#1C2A24"
           data-theme-accent="#49705E"
+          data-theme-pill-bg="rgba(225, 239, 231, 0.84)"
+          data-theme-pill-border="rgba(73, 112, 94, 0.24)"
           data-theme-dark="false"
         >
           <div class="showcase-card__ambient showcase-card__ambient--ropa" aria-hidden="true"></div>
+          <canvas class="showcase-fx-canvas" data-fx="dots" aria-hidden="true"></canvas>
 
           <div class="perfume-stage__viewport showcase-card__viewport">
             <div class="perfume-stage__bg-type" aria-hidden="true">
-              <span class="bg-word bg-word--center bg-word--ropa">ROPA</span>
+              <span class="bg-word bg-word--center bg-word--ropa">VESTIMENTA</span>
             </div>
 
             <div class="perfume-stage__center">
               <div class="bottle-orbit showcase-hero-orbit showcase-hero-orbit--straight">
                 <div class="bottle-frame bottle-frame--floating showcase-hero-frame">
                   <img
-                    src="imagenes/portada/ropa-hero.png"
+                    src="imagenes/portada/vestimenta-hero.webp"
                     alt="Blazer Estructurado Rose"
                     class="bottle-frame__img bottle-frame__img--cutout showcase-hero-img"
+                    decoding="async"
                   />
                 </div>
               </div>
@@ -274,7 +291,6 @@
 
             <div class="container perfume-stage__bottom">
               <div class="perfume-stage__caption">
-                <p class="showcase-card__index">04 · Ropa</p>
                 <p class="stage-caption__text">
                   <strong>Blazer Estructurado Rose</strong> — siluetas modernas, telas con caída impecable y tonos suaves pensados para destacar con sutileza.
                 </p>
@@ -282,7 +298,7 @@
 
               <div class="perfume-stage__cta">
                 <a href="catalogo.html#ropa" class="pill-cta">
-                  <span class="pill-cta__text">Ver ropa</span>
+                  <span class="pill-cta__text">Ver vestimenta</span>
                   <span class="pill-cta__circle" aria-hidden="true">→</span>
                 </a>
               </div>
@@ -291,7 +307,7 @@
         </section>
       </div>
 
-      <!-- 05 · CALZADO -->
+      <!-- 05 · CALZADO (Efecto 03 · Tela / Seda Ondulante) -->
       <div class="showcase-slot showcase-slot--before-footer" style="--card-index: 5;" data-slot-index="4">
         <section
           class="showcase-card showcase-card--calzado"
@@ -301,9 +317,12 @@
           data-theme-bg="#121622"
           data-theme-text="#FAF5F4"
           data-theme-accent="#E2A8AC"
+          data-theme-pill-bg="rgba(20, 25, 39, 0.86)"
+          data-theme-pill-border="rgba(226, 168, 172, 0.24)"
           data-theme-dark="true"
         >
           <div class="showcase-card__ambient showcase-card__ambient--calzado" aria-hidden="true"></div>
+          <canvas class="showcase-fx-canvas" data-fx="silk" aria-hidden="true"></canvas>
 
           <div class="perfume-stage__viewport showcase-card__viewport">
             <div class="perfume-stage__bg-type" aria-hidden="true">
@@ -314,9 +333,10 @@
               <div class="bottle-orbit showcase-hero-orbit showcase-hero-orbit--straight">
                 <div class="bottle-frame bottle-frame--floating showcase-hero-frame">
                   <img
-                    src="imagenes/portada/calzado-hero.png"
+                    src="imagenes/portada/calzado-hero.webp"
                     alt="Sandalia Tacón Aura Rose"
                     class="bottle-frame__img bottle-frame__img--cutout showcase-hero-img"
+                    decoding="async"
                   />
                 </div>
               </div>
@@ -324,7 +344,6 @@
 
             <div class="container perfume-stage__bottom">
               <div class="perfume-stage__caption">
-                <p class="showcase-card__index">05 · Calzado</p>
                 <p class="stage-caption__text">
                   <strong>Sandalia Tacón Aura Rose</strong> — el cierre perfecto de cada look: acabado metalizado, diseño sofisticado y comodidad en cada paso.
                 </p>
@@ -349,6 +368,8 @@
           data-theme-bg="#0B0A0B"
           data-theme-text="#FAF5F4"
           data-theme-accent="#E2A8AC"
+          data-theme-pill-bg="rgba(15, 13, 15, 0.88)"
+          data-theme-pill-border="rgba(243, 213, 212, 0.18)"
           data-theme-dark="true"
         >
           <div class="container showcase-footer-card__inner">
@@ -358,7 +379,7 @@
                 <span class="brand-logo__mark">YANIS</span><span class="brand-logo__accent">5D</span>
               </a>
               <p class="showcase-footer-card__copy">
-                Somos una boutique digital colombiana que reúne lo mejor de <strong>Yanbal, Avon, Ésika, L’BEL, Leonisa y Natura</strong> en cinco universos: perfumería, belleza, hogar, ropa y calzado, con atención cercana y pedidos directos por WhatsApp.
+                Somos una boutique digital colombiana que reúne lo mejor de <strong>Yanbal, Avon, Ésika, L’BEL, Leonisa y Natura</strong> en cinco universos: perfumería, belleza, hogar, vestimenta y calzado, con atención cercana y pedidos directos por WhatsApp.
               </p>
             </div>
 
@@ -368,7 +389,7 @@
                 <li><a href="catalogo.html#perfumeria">01 · Perfumería</a></li>
                 <li><a href="catalogo.html#belleza">02 · Belleza</a></li>
                 <li><a href="catalogo.html#hogar">03 · Hogar</a></li>
-                <li><a href="catalogo.html#ropa">04 · Ropa</a></li>
+                <li><a href="catalogo.html#ropa">04 · Vestimenta</a></li>
                 <li><a href="catalogo.html#calzado">05 · Calzado</a></li>
               </ul>
             </div>
@@ -385,30 +406,18 @@
 
           <div class="container showcase-footer-card__bottom">
             <span>© <span id="footerYear">2026</span> YANIS5D · Todos los derechos reservados.</span>
-            <span>Perfumería · Belleza · Hogar · Ropa · Calzado</span>
+            <span>Perfumería · Belleza · Hogar · Vestimenta · Calzado</span>
           </div>
         </footer>
       </div>
     </div>
-
-    <!-- LABORATORIO TEMPORAL DE 10 EFECTOS INTERACTIVOS AL CURSOR (PARA ELEGIR 4 Y LUEGO BORRAR) -->
-    <section class="effects-lab" id="effectsLab" aria-label="Laboratorio temporal de efectos interactivos">
-      <div class="container">
-        <header class="effects-lab__header">
-          <p class="effects-lab__eyebrow">Vista temporal de prueba</p>
-          <h2 class="effects-lab__title">Elige tus 4 efectos interactivos</h2>
-          <p class="effects-lab__desc">Pasa el mouse sobre cada cuadrado para probar el efecto en vivo. Cuando me digas cuáles prefieres para Belleza, Hogar, Ropa y Calzado, borro esta sección.</p>
-        </header>
-        <div class="effects-lab__grid" id="effectsLabGrid"></div>
-      </div>
-    </section>
 
     <!-- Indicador lateral minimalista de las 5 cartas -->
     <nav class="showcase-rail" id="showcaseRail" aria-label="Navegar cartas de presentación">
       <button type="button" class="showcase-rail__dot is-active" data-card-target="0" aria-label="01 Perfumería" title="01 · Perfumería"><span>01</span></button>
       <button type="button" class="showcase-rail__dot" data-card-target="1" aria-label="02 Belleza" title="02 · Belleza"><span>02</span></button>
       <button type="button" class="showcase-rail__dot" data-card-target="2" aria-label="03 Hogar" title="03 · Hogar"><span>03</span></button>
-      <button type="button" class="showcase-rail__dot" data-card-target="3" aria-label="04 Ropa" title="04 · Ropa"><span>04</span></button>
+      <button type="button" class="showcase-rail__dot" data-card-target="3" aria-label="04 Vestimenta" title="04 · Vestimenta"><span>04</span></button>
       <button type="button" class="showcase-rail__dot" data-card-target="4" aria-label="05 Calzado" title="05 · Calzado"><span>05</span></button>
     </nav>
   </main>
@@ -505,6 +514,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=39"></script>
+  <script type="module" src="js/main.js?v=40"></script>
 </body>
 </html>

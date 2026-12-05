@@ -1,16 +1,43 @@
 /**
- * TRANSICIÓN CINEMATOGRÁFICA SPA ENTRE PORTADA Y CATÁLOGO — YANIS5D
- * - Al ir al Catálogo: espera a que cargue detrás (mín. 1s o hasta que esté listo),
- *   encoge la portada como una lámina y la desliza hacia abajo hasta desaparecer.
- * - Al volver atrás: la portada sube desde abajo pequeña y luego se agranda hasta 100%.
+ * TRANSICIÓN CINEMATOGRÁFICA SPA OPTIMIZADA ENTRE PORTADA Y CATÁLOGO — YANIS5D
+ * - Precarga en segundo plano (prefetch) del documento destino y manifiesto de marcas.
+ * - Congela la pantalla actual antes de cambiar el DOM (cero parpadeos).
+ * - Espera rápida (~260ms mínimo o hasta que las imágenes clave estén listas) para máxima fluidez.
  */
 
-function waitForImages(container, timeoutMs = 4500) {
-  const imgs = [...container.querySelectorAll('img')].slice(0, 6);
+const htmlCache = new Map();
+
+async function fetchPageHtml(pathnameAndSearch) {
+  if (htmlCache.has(pathnameAndSearch)) {
+    return htmlCache.get(pathnameAndSearch);
+  }
+  const res = await fetch(pathnameAndSearch);
+  if (!res.ok) return null;
+  const text = await res.text();
+  htmlCache.set(pathnameAndSearch, text);
+  return text;
+}
+
+function prefetchOppositePage() {
+  const isCatalog = window.location.pathname.includes('catalogo');
+  const nextPath = isCatalog ? 'index.html' : 'catalogo.html';
+  const url = new URL(nextPath, window.location.href);
+  const key = url.pathname + url.search;
+  if (!htmlCache.has(key)) {
+    fetchPageHtml(key).catch(() => {});
+  }
+  if (!isCatalog) {
+    fetch('js/data/marcas-manifest.json').catch(() => {});
+  }
+}
+
+function waitForImages(container, timeoutMs = 1800) {
+  if (!container) return Promise.resolve();
+  const imgs = [...container.querySelectorAll('img')].slice(0, 3);
   if (!imgs.length) return Promise.resolve();
 
   const imgPromises = imgs.map((img) => {
-    if (img.complete) return Promise.resolve();
+    if (img.complete && img.naturalWidth > 0) return Promise.resolve();
     return new Promise((res) => {
       img.addEventListener('load', res, { once: true });
       img.addEventListener('error', res, { once: true });
@@ -31,6 +58,13 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
 
   let isTransitioning = false;
 
+  // Precargar la vista contraria apenas la página actual esté tranquila
+  if ('requestIdleCallback' in window) {
+    window.requestIdleCallback(prefetchOppositePage, { timeout: 1200 });
+  } else {
+    setTimeout(prefetchOppositePage, 650);
+  }
+
   function stripIds(root) {
     root.removeAttribute?.('id');
     root.querySelectorAll('[id]').forEach((n) => n.removeAttribute('id'));
@@ -49,7 +83,7 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
 
     const targetUrl = new URL(url, window.location.href);
     const savedScrollY = window.scrollY || window.pageYOffset || 0;
-    const minWait = delay(1000);
+    const minWait = delay(260);
     const SHADOW = '0 34px 90px rgba(31, 20, 23, 0.42)';
     let snapshotLayer = null;
     let incomingLayer = null;
@@ -68,7 +102,6 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
           waterSnapImg = document.createElement('img');
           waterSnapImg.src = currentWater.toDataURL('image/png');
           waterSnapImg.className = 'page-transition-water-snap';
-          await waterSnapImg.decode().catch(() => {});
         } catch {
           waterSnapImg = null;
         }
@@ -77,6 +110,16 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
       if (currentMain) {
         const liveCards = [...currentMain.querySelectorAll('.showcase-card')];
         const liveTops = liveCards.map((c) => c.getBoundingClientRect().top);
+        const liveFxData = liveCards.map((c) => {
+          const fxCanvas = c.querySelector('.showcase-fx-canvas');
+          if (!fxCanvas) return null;
+          try {
+            return fxCanvas.toDataURL('image/png');
+          } catch {
+            return null;
+          }
+        });
+
         const clonedMain = currentMain.cloneNode(true);
         if (waterSnapImg) {
           clonedMain.querySelector('#waterRippleCanvas')?.replaceWith(waterSnapImg);
@@ -90,6 +133,12 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
             clonedStack.style.height = '100vh';
             clonedStack.style.overflow = 'hidden';
             clonedCards.forEach((c, idx) => {
+              if (liveFxData[idx]) {
+                const fxImg = document.createElement('img');
+                fxImg.src = liveFxData[idx];
+                fxImg.className = 'showcase-fx-canvas';
+                c.querySelector('.showcase-fx-canvas')?.replaceWith(fxImg);
+              }
               c.style.position = 'absolute';
               c.style.top = `${liveTops[idx]}px`;
               c.style.left = '0';
@@ -105,6 +154,7 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
         stripIds(clonedMain);
         snapshotLayer.appendChild(clonedMain);
       }
+
       if (currentHeader) {
         const clonedHeader = currentHeader.cloneNode(true);
         stripIds(clonedHeader);
@@ -114,13 +164,13 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
       document.body.appendChild(snapshotLayer);
       await nextFrames(2);
 
-      // 2. Descargar la nueva página
-      const res = await fetch(targetUrl.pathname + targetUrl.search);
-      if (!res.ok) {
+      // 2. Obtener HTML (instantáneo desde caché si ya se precargó)
+      const htmlText = await fetchPageHtml(targetUrl.pathname + targetUrl.search);
+      if (!htmlText) {
         window.location.href = targetUrl.href;
         return;
       }
-      const nextDoc = new DOMParser().parseFromString(await res.text(), 'text/html');
+      const nextDoc = new DOMParser().parseFromString(htmlText, 'text/html');
       const nextHeader = nextDoc.getElementById('siteHeader');
       const nextMain = nextDoc.getElementById('mainContent');
       const nextFooter = nextDoc.querySelector('.site-footer');
@@ -139,14 +189,12 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
       document.title = nextDoc.title;
       document.body.className = nextDoc.body.className;
 
-      // Retirar vista actual real (la lámina congelada la sigue mostrando)
       const currentFooter = document.querySelector('.site-footer');
       document.querySelectorAll('.modal-overlay').forEach((m) => m.remove());
       const cartBackdrop = document.getElementById('cartBackdrop');
       nextModals.forEach((m) => document.body.insertBefore(m, cartBackdrop || null));
 
       if (!isBack) {
-        // PORTADA -> CATÁLOGO: la nueva página se monta detrás de la lámina
         if (currentHeader && nextHeader) currentHeader.replaceWith(nextHeader);
         if (currentMain) currentMain.replaceWith(nextMain);
         if (currentFooter && nextFooter) currentFooter.replaceWith(nextFooter);
@@ -169,12 +217,11 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
             scale: 0.42,
             borderRadius: '32px',
             boxShadow: SHADOW,
-            duration: 0.5,
+            duration: 0.42,
             ease: 'power2.inOut',
           })
-          .to(snapshotLayer, { y: '115vh', duration: 0.55, ease: 'power3.in' });
+          .to(snapshotLayer, { y: '115vh', duration: 0.46, ease: 'power3.in' });
       } else {
-        // CATÁLOGO -> PORTADA: la portada carga fuera de pantalla, sube pequeña y se agranda
         incomingLayer = document.createElement('div');
         incomingLayer.className = 'page-transition-incoming';
         gsap.set(incomingLayer, { y: '115vh', scale: 0.42, borderRadius: '32px', boxShadow: SHADOW });
@@ -194,7 +241,6 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
         gsap
           .timeline({
             onComplete: () => {
-              // Sacar la portada de la lámina y dejarla como página normal
               if (nextHeader) document.body.insertBefore(nextHeader, layer);
               document.body.insertBefore(nextMain, layer);
               if (nextFooter) nextMain.insertAdjacentElement('afterend', nextFooter);
@@ -205,12 +251,12 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
               window.ScrollTrigger?.refresh();
             },
           })
-          .to(layer, { y: 0, duration: 0.55, ease: 'power3.out' })
+          .to(layer, { y: 0, duration: 0.46, ease: 'power3.out' })
           .to(layer, {
             scale: 1,
             borderRadius: '0px',
             boxShadow: '0 0 0 rgba(0,0,0,0)',
-            duration: 0.5,
+            duration: 0.42,
             ease: 'power2.inOut',
           });
       }
@@ -221,6 +267,22 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
     }
   }
 
+  // Precargar al pasar el mouse sobre cualquier enlace interno
+  document.addEventListener(
+    'pointerenter',
+    (e) => {
+      const link = e.target?.closest?.('a[href]');
+      if (!link) return;
+      const href = link.getAttribute('href');
+      if (!href || href.startsWith('#') || href.startsWith('http') || href.startsWith('mailto:')) return;
+      const url = new URL(href, window.location.href);
+      if (url.origin === window.location.origin && url.pathname !== window.location.pathname) {
+        fetchPageHtml(url.pathname + url.search).catch(() => {});
+      }
+    },
+    true
+  );
+
   // Interceptar clics en enlaces internos entre index.html y catalogo.html
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a[href]');
@@ -230,8 +292,6 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
 
     const url = new URL(href, window.location.href);
     if (url.origin !== window.location.origin) return;
-
-    // Si vamos al mismo archivo con hash, dejar scroll normal
     if (url.pathname === window.location.pathname && url.hash) return;
 
     e.preventDefault();

@@ -1,10 +1,10 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Catálogo — YANIS5D</title>
-  <meta name="description" content="Catálogo YANIS5D: perfumería, belleza, hogar, ropa y calzado de Yanbal, Avon, Ésika, L'BEL, Leonisa y Natura." />
+  <meta name="description" content="Catálogo YANIS5D: perfumería, belleza, hogar, vestimenta y calzado de Yanbal, Avon, Ésika, L'BEL, Leonisa y Natura." />
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -12,10 +12,10 @@
 
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
-  <link rel="stylesheet" href="css/tokens.css?v=39" />
-  <link rel="stylesheet" href="css/base.css?v=39" />
-  <link rel="stylesheet" href="css/sections.css?v=39" />
-  <link rel="stylesheet" href="css/cart.css?v=39" />
+  <link rel="stylesheet" href="css/tokens.css?v=40" />
+  <link rel="stylesheet" href="css/base.css?v=40" />
+  <link rel="stylesheet" href="css/sections.css?v=40" />
+  <link rel="stylesheet" href="css/cart.css?v=40" />
 </head>
 <body class="catalog-page">
   <canvas id="threeSceneCanvas" class="three-canvas" aria-hidden="true"></canvas>
@@ -31,18 +31,18 @@
         <a href="index.html" class="back-arrow" aria-label="Volver al inicio" title="Volver a portada">
           <span aria-hidden="true">←</span>
         </a>
-        <nav class="site-nav" aria-label="Categorías del catálogo">
-          <a href="#perfumeria" class="site-nav__link is-active" data-scroll-to="#perfumeria">Perfumería</a>
-          <a href="#belleza" class="site-nav__link" data-scroll-to="#belleza">Belleza</a>
-          <a href="#hogar" class="site-nav__link" data-scroll-to="#hogar">Hogar</a>
-          <a href="#ropa" class="site-nav__link" data-scroll-to="#ropa">Ropa</a>
-          <a href="#calzado" class="site-nav__link" data-scroll-to="#calzado">Calzado</a>
-        </nav>
+        <a href="index.html" class="brand-logo">
+          <span class="brand-logo__mark">YANIS</span><span class="brand-logo__accent">5D</span>
+        </a>
       </div>
 
-      <a href="index.html" class="brand-logo">
-        <span class="brand-logo__mark">YANIS</span><span class="brand-logo__accent">5D</span>
-      </a>
+      <nav class="site-nav" aria-label="Categorías del catálogo">
+        <a href="#perfumeria" class="site-nav__link is-active" data-scroll-to="#perfumeria">Perfumería</a>
+        <a href="#belleza" class="site-nav__link" data-scroll-to="#belleza">Belleza</a>
+        <a href="#hogar" class="site-nav__link" data-scroll-to="#hogar">Hogar</a>
+        <a href="#ropa" class="site-nav__link" data-scroll-to="#ropa">Vestimenta</a>
+        <a href="#calzado" class="site-nav__link" data-scroll-to="#calzado">Calzado</a>
+      </nav>
 
       <div class="site-header__actions">
         <button type="button" class="auth-trigger" id="authTrigger" aria-label="Iniciar sesión o crear cuenta" title="Iniciar sesión">
@@ -74,7 +74,7 @@
       <a href="#perfumeria" class="mobile-nav__link" data-scroll-to="#perfumeria">01 · Perfumería</a>
       <a href="#belleza" class="mobile-nav__link" data-scroll-to="#belleza">02 · Belleza</a>
       <a href="#hogar" class="mobile-nav__link" data-scroll-to="#hogar">03 · Hogar</a>
-      <a href="#ropa" class="mobile-nav__link" data-scroll-to="#ropa">04 · Ropa</a>
+      <a href="#ropa" class="mobile-nav__link" data-scroll-to="#ropa">04 · Vestimenta</a>
       <a href="#calzado" class="mobile-nav__link" data-scroll-to="#calzado">05 · Calzado</a>
     </div>
   </header>
@@ -421,7 +421,7 @@
           <span class="brand-logo__mark">YANIS</span><span class="brand-logo__accent">5D</span>
         </a>
         <p class="site-footer__tagline">
-          Perfumería · Belleza · Hogar · Ropa · Calzado.<br />
+          Perfumería · Belleza · Hogar · Vestimenta · Calzado.<br />
           Atención personalizada y pedidos directos por WhatsApp.
         </p>
       </div>
@@ -430,7 +430,7 @@
         <a href="#perfumeria" data-scroll-to="#perfumeria">Perfumería</a>
         <a href="#belleza" data-scroll-to="#belleza">Belleza</a>
         <a href="#hogar" data-scroll-to="#hogar">Hogar</a>
-        <a href="#ropa" data-scroll-to="#ropa">Ropa</a>
+        <a href="#ropa" data-scroll-to="#ropa">Vestimenta</a>
         <a href="#calzado" data-scroll-to="#calzado">Calzado</a>
       </div>
 
@@ -639,6 +639,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=39"></script>
+  <script type="module" src="js/main.js?v=40"></script>
 </body>
 </html>

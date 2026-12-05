@@ -17,7 +17,7 @@ import { initAuth } from './auth.js';
 import { initAnimations } from './animations.js';
 import { initThreeScene } from './scene3d.js';
 import { initWaterRipple } from './water-ripple.js';
-import { initEffectsLab } from './effects-lab.js';
+import { initShowcaseEffects } from './showcase-effects.js';
 import { initPageTransitions } from './transition.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
@@ -92,9 +92,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       }
     });
 
-    // 5. Inicializar efecto agua en portada, laboratorio temporal de 10 efectos, GSAP + Lenis y escena 3D
+    // 5. Inicializar efecto agua en portada, 4 efectos interactivos en cartas 2-5, GSAP + Lenis y escena 3D
     destroyWater = initWaterRipple();
-    destroyEffectsLab = initEffectsLab();
+    destroyEffectsLab = initShowcaseEffects();
     scroller = initAnimations();
     destroyThree = initThreeScene();
 
