@@ -12,10 +12,10 @@
 
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
-  <link rel="stylesheet" href="css/tokens.css?v=16" />
-  <link rel="stylesheet" href="css/base.css?v=16" />
-  <link rel="stylesheet" href="css/sections.css?v=16" />
-  <link rel="stylesheet" href="css/cart.css?v=16" />
+  <link rel="stylesheet" href="css/tokens.css?v=17" />
+  <link rel="stylesheet" href="css/base.css?v=17" />
+  <link rel="stylesheet" href="css/sections.css?v=17" />
+  <link rel="stylesheet" href="css/cart.css?v=17" />
 </head>
 <body class="catalog-page">
   <canvas id="threeSceneCanvas" class="three-canvas" aria-hidden="true"></canvas>
@@ -173,43 +173,50 @@
       </div>
     </div>
 
-    <!-- BUSCADOR Y FILTROS DE REFERENCIAS -->
-    <section class="catalog-filter-bar" id="catalogFilterBar" aria-label="Buscar y filtrar referencias">
-      <div class="container catalog-filter-bar__inner">
-        <div class="catalog-search">
-          <svg class="catalog-search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="11" cy="11" r="8"></circle>
-            <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
-          </svg>
-          <input
-            type="text"
-            id="catalogSearch"
-            class="catalog-search__input"
-            placeholder="Buscar referencia, marca o aroma (ej. Ccori, Temptation, Yanbal...)"
-            autocomplete="off"
-          />
-          <button type="button" class="catalog-search__clear" id="catalogSearchClear" aria-label="Limpiar búsqueda" hidden>&times;</button>
+    <!-- LAYOUT DE CATÁLOGO CON PANEL LATERAL DE FILTROS + PRODUCTOS -->
+    <div class="container catalog-layout">
+      <!-- Botón móvil para abrir filtros -->
+      <button type="button" class="mobile-filter-toggle" id="mobileFilterToggle" aria-expanded="false">
+        <span>Filtrar por</span>
+        <span aria-hidden="true">▾</span>
+      </button>
+
+      <!-- Panel lateral izquierdo estilo e-commerce -->
+      <aside class="filter-sidebar" id="filterSidebar" aria-label="Filtrar referencias">
+        <div class="filter-sidebar__header">
+          <h2 class="filter-sidebar__title">FILTRAR POR</h2>
+          <button type="button" class="filter-clear-btn" id="filterClearAll">Limpiar filtros</button>
+        </div>
+        <div id="filterSidebarContent"></div>
+      </aside>
+
+      <!-- Columna derecha: buscador rápido + secciones de productos -->
+      <div class="catalog-content">
+        <div class="catalog-search-wrap">
+          <div class="catalog-search">
+            <svg class="catalog-search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"></circle>
+              <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+            </svg>
+            <input
+              type="text"
+              id="catalogSearch"
+              class="catalog-search__input"
+              placeholder="Buscar referencia, marca o aroma (ej. Ccori, Temptation, Yanbal...)"
+              autocomplete="off"
+            />
+            <button type="button" class="catalog-search__clear" id="catalogSearchClear" aria-label="Limpiar búsqueda" hidden>&times;</button>
+          </div>
         </div>
 
-        <div class="catalog-filter-pills" id="catalogFilterPills" role="group" aria-label="Filtrar por categoría">
-          <button type="button" class="filter-pill is-active" data-filter-cat="all">Todas</button>
-          <button type="button" class="filter-pill" data-filter-cat="perfumeria">Perfumería</button>
-          <button type="button" class="filter-pill" data-filter-cat="belleza">Belleza</button>
-          <button type="button" class="filter-pill" data-filter-cat="hogar">Hogar</button>
-          <button type="button" class="filter-pill" data-filter-cat="ropa">Ropa</button>
-          <button type="button" class="filter-pill" data-filter-cat="calzado">Calzado</button>
+        <div id="catalogSections"></div>
+
+        <div class="catalog-empty" id="catalogEmptyState" hidden>
+          <p class="catalog-empty__title">No encontramos referencias con esos filtros</p>
+          <p class="catalog-empty__desc">Prueba ajustando el precio, marca o limpia los filtros activos.</p>
+          <button type="button" class="btn btn--primary" id="catalogResetBtn">Ver todas las referencias</button>
         </div>
       </div>
-    </section>
-
-    <!-- CONTENEDOR DE LAS 5 CATEGORÍAS COMPLETAS -->
-    <div id="catalogSections"></div>
-
-    <!-- ESTADO VACÍO CUANDO NO HAY COINCIDENCIAS -->
-    <div class="container catalog-empty" id="catalogEmptyState" hidden>
-      <p class="catalog-empty__title">No encontramos referencias con esa búsqueda</p>
-      <p class="catalog-empty__desc">Prueba con otro nombre o vuelve a mostrar todas las categorías.</p>
-      <button type="button" class="btn btn--primary" id="catalogResetBtn">Ver todas las referencias</button>
     </div>
   </main>
 
@@ -356,6 +363,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=16"></script>
+  <script type="module" src="js/main.js?v=17"></script>
 </body>
 </html>

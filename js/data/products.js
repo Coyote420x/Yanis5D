@@ -10,6 +10,8 @@ export const STORE_CONFIG = {
   currency: 'COP',
 };
 
+export const BRAND_LIST = ['Yanbal', 'Avon', 'Ésika', "L'BEL", 'Leonisa', 'Natura', 'YANIS5D'];
+
 export function formatCOP(value) {
   return `$ ${new Intl.NumberFormat('es-CO').format(value)} COP`;
 }
@@ -19,8 +21,8 @@ export const CATEGORIES = [
     id: 'perfumeria',
     number: '01',
     name: 'Perfumería',
-    ribbon: '01 · PERFUMERÍA DE AUTOR · AROMAS QUE PERMANECEN',
     description: 'Fragancias envolventes con notas florales, amaderadas y almizcle que dejan huella.',
+    subcategories: ['Para Mujer', 'Para Hombre', 'Florales', 'Ambarados & Dulces'],
     layout: 'grid',
     transition: 'curtain',
     theme: {
@@ -33,6 +35,10 @@ export const CATEGORIES = [
       {
         id: 'perf-ccori-rose',
         name: 'Ccori Rosé Parfum 50 ml Yanbal',
+        brand: 'Yanbal',
+        subcategory: 'Ambarados & Dulces',
+        tags: ['Para Mujer', 'Floral', 'Ambarado'],
+        onSale: true,
         tagline: 'Floral Ambarado Intenso · Yanbal',
         price: 189000,
         accent: '#C48488',
@@ -44,6 +50,10 @@ export const CATEGORIES = [
       {
         id: 'perf-temptation',
         name: 'Temptation Eau de Parfum',
+        brand: 'Yanbal',
+        subcategory: 'Para Mujer',
+        tags: ['Para Mujer', 'Floral', 'Noche / Especial'],
+        onSale: false,
         tagline: 'Yanbal · 50 ml',
         price: 175000,
         accent: '#C79B3B',
@@ -55,6 +65,10 @@ export const CATEGORIES = [
       {
         id: 'perf-cielo',
         name: 'Cielo Eau de Parfum',
+        brand: 'Yanbal',
+        subcategory: 'Florales',
+        tags: ['Para Mujer', 'Floral', 'Día a Día'],
+        onSale: true,
         tagline: 'Yanbal · 50 ml',
         price: 168000,
         accent: '#3F8EA3',
@@ -69,8 +83,8 @@ export const CATEGORIES = [
     id: 'belleza',
     number: '02',
     name: 'Belleza',
-    ribbon: '02 · BELLEZA & SKINCARE · BRILLO NATURAL ROSE GOLD',
     description: 'Cuidado facial y maquillaje luminoso diseñado para resaltar tu brillo natural.',
+    subcategories: ['Skincare & Sérums', 'Labios', 'Ojos & Paletas', 'Cuidado Corporal'],
     layout: 'grid',
     transition: 'stagger',
     theme: {
@@ -83,6 +97,10 @@ export const CATEGORIES = [
       {
         id: 'bell-serum-glow',
         name: 'Sérum Luminoso Rose Glow',
+        brand: "L'BEL",
+        subcategory: 'Skincare & Sérums',
+        tags: ['Luminoso', 'Natural', 'Día a Día'],
+        onSale: true,
         tagline: 'Skincare · 30 ml',
         price: 98000,
         accent: '#C97B84',
@@ -94,6 +112,10 @@ export const CATEGORIES = [
       {
         id: 'bell-lip-silk',
         name: 'Labial Seda Satinada',
+        brand: 'Ésika',
+        subcategory: 'Labios',
+        tags: ['Satinado', 'Día a Día'],
+        onSale: false,
         tagline: 'Maquillaje · Larga duración',
         price: 58000,
         accent: '#A84E5A',
@@ -105,6 +127,10 @@ export const CATEGORIES = [
       {
         id: 'bell-paleta-nude',
         name: 'Paleta Esencia Rose Gold',
+        brand: 'Avon',
+        subcategory: 'Ojos & Paletas',
+        tags: ['Luminoso', 'Noche / Especial'],
+        onSale: false,
         tagline: 'Sombras · 12 tonos',
         price: 125000,
         accent: '#9C6B6E',
@@ -119,10 +145,10 @@ export const CATEGORIES = [
     id: 'hogar',
     number: '03',
     name: 'Hogar',
-    ribbon: '03 · HOGAR SENSORIAL · ESPACIOS CON CARÁCTER',
     description: 'Piezas aromáticas y decorativas que transforman tus espacios en un refugio elegante.',
-    layout: 'horizontal',
-    transition: 'horizontal',
+    subcategories: ['Velas & Aromas', 'Decoración', 'Textiles'],
+    layout: 'grid',
+    transition: 'stack',
     theme: {
       bg: '#EFE4E2',
       text: '#2B1E20',
@@ -133,6 +159,10 @@ export const CATEGORIES = [
       {
         id: 'hog-vela-seda',
         name: 'Vela Artesanal Cera de Soya',
+        brand: 'Natura',
+        subcategory: 'Velas & Aromas',
+        tags: ['Hogar', 'Ambarado', 'Natural'],
+        onSale: true,
         tagline: 'Aroma · Vainilla & Higo',
         price: 72000,
         accent: '#A67C6D',
@@ -144,6 +174,10 @@ export const CATEGORIES = [
       {
         id: 'hog-difusor-ambar',
         name: 'Difusor de Varillas Luxury',
+        brand: 'YANIS5D',
+        subcategory: 'Velas & Aromas',
+        tags: ['Hogar', 'Ambarado'],
+        onSale: false,
         tagline: 'Aromatizador · 200 ml',
         price: 89000,
         accent: '#8F6258',
@@ -155,6 +189,10 @@ export const CATEGORIES = [
       {
         id: 'hog-jarron-org',
         name: 'Jarrón Cerámica Escultural',
+        brand: 'YANIS5D',
+        subcategory: 'Decoración',
+        tags: ['Hogar', 'Natural'],
+        onSale: false,
         tagline: 'Decoración · Acabado mate',
         price: 115000,
         accent: '#B08982',
@@ -166,6 +204,10 @@ export const CATEGORIES = [
       {
         id: 'hog-manta-lino',
         name: 'Manta Tejida Soft Touch',
+        brand: 'YANIS5D',
+        subcategory: 'Textiles',
+        tags: ['Hogar', 'Natural'],
+        onSale: false,
         tagline: 'Textil · 130 x 170 cm',
         price: 145000,
         accent: '#9A6E73',
@@ -180,8 +222,8 @@ export const CATEGORIES = [
     id: 'ropa',
     number: '04',
     name: 'Ropa',
-    ribbon: '04 · ROPA CONTEMPORÁNEA · SILUETAS ATEMPORALES',
     description: 'Siluetas modernas, telas con caída impecable y tonos pensados para destacar con sutileza.',
+    subcategories: ['Blazers & Conjuntos', 'Vestidos', 'Casual Chic'],
     layout: 'grid',
     transition: 'stack',
     theme: {
@@ -194,6 +236,10 @@ export const CATEGORIES = [
       {
         id: 'rop-blazer-satin',
         name: 'Blazer Estructurado Rose',
+        brand: 'Leonisa',
+        subcategory: 'Blazers & Conjuntos',
+        tags: ['Satinado', 'Día a Día', 'Noche / Especial'],
+        onSale: false,
         tagline: 'Colección Cápsula',
         price: 245000,
         accent: '#9E686F',
@@ -205,6 +251,10 @@ export const CATEGORIES = [
       {
         id: 'rop-vestido-seda',
         name: 'Vestido Midi Caída Seda',
+        brand: 'YANIS5D',
+        subcategory: 'Vestidos',
+        tags: ['Satinado', 'Luminoso', 'Noche / Especial'],
+        onSale: true,
         tagline: 'Elegancia Nocturna',
         price: 220000,
         accent: '#B3787E',
@@ -216,6 +266,10 @@ export const CATEGORIES = [
       {
         id: 'rop-conjunto-lino',
         name: 'Conjunto Lino Contemporáneo',
+        brand: 'Leonisa',
+        subcategory: 'Casual Chic',
+        tags: ['Natural', 'Día a Día'],
+        onSale: false,
         tagline: 'Dos piezas · Fresco',
         price: 198000,
         accent: '#8D6E6B',
@@ -230,8 +284,8 @@ export const CATEGORIES = [
     id: 'calzado',
     number: '05',
     name: 'Calzado',
-    ribbon: '05 · CALZADO DE FIRMA · ELEGANCIA EN CADA PASO',
     description: 'El cierre perfecto de cada look: diseño sofisticado y comodidad pensada para cada paso.',
+    subcategories: ['Tacones & Sandalias', 'Botines', 'Mocasines'],
     layout: 'grid',
     transition: 'contrast',
     theme: {
@@ -244,6 +298,10 @@ export const CATEGORIES = [
       {
         id: 'cal-sandalia-aura',
         name: 'Sandalia Tacón Aura Rose',
+        brand: 'YANIS5D',
+        subcategory: 'Tacones & Sandalias',
+        tags: ['Luminoso', 'Noche / Especial'],
+        onSale: true,
         tagline: 'Acabado Metalizado',
         price: 195000,
         accent: '#D99B9F',
@@ -255,6 +313,10 @@ export const CATEGORIES = [
       {
         id: 'cal-botin-velvet',
         name: 'Botín Urbano Elegante',
+        brand: 'YANIS5D',
+        subcategory: 'Botines',
+        tags: ['Día a Día', 'Noche / Especial'],
+        onSale: false,
         tagline: 'Cuero Vegano · Tacón medio',
         price: 235000,
         accent: '#C48B8F',
@@ -266,6 +328,10 @@ export const CATEGORIES = [
       {
         id: 'cal-mocasin-perla',
         name: 'Mocasín Clásico Perla',
+        brand: 'YANIS5D',
+        subcategory: 'Mocasines',
+        tags: ['Natural', 'Día a Día'],
+        onSale: false,
         tagline: 'Casual Chic',
         price: 178000,
         accent: '#D4A5A5',
