@@ -954,3 +954,69 @@ export function resetFilterSchema() {
 
 // Aplicar cambios guardados al cargar el catálogo
 applyPriceOverrides();
+
+function inferCategoryId(entry) {
+  const txt = `${entry.name} ${entry.image}`.toLowerCase();
+  if (/desodorante|biomilk|loción|locion|jabon|jabón|crema|serum|sérum|labial|base|rubor|polvo|tinta|pestanina|mystic/.test(txt)) {
+    return 'belleza';
+  }
+  if (/zapato|sandalia|botin|botín|tenis|mocasin|mocasín|tacón|tacon/.test(txt)) {
+    return 'calzado';
+  }
+  if (/vestido|blazer|blusa|pantalon|pantalón|conjunto|lenceria|lencería|faja|brassier|top/.test(txt)) {
+    return 'ropa';
+  }
+  if (/vela|difusor|jarron|jarrón|manta|cojin|cojín|hogar/.test(txt)) {
+    return 'hogar';
+  }
+  return 'perfumeria';
+}
+
+export async function loadAutoBrandProducts() {
+  try {
+    const res = await fetch('js/data/marcas-manifest.json?t=' + Date.now());
+    if (!res.ok) return;
+    const entries = await res.json();
+    if (!Array.isArray(entries)) return;
+
+    const existingImages = new Set(
+      CATEGORIES.flatMap((c) => c.products.map((p) => p.image.toLowerCase()))
+    );
+
+    for (const entry of entries) {
+      if (!entry?.image || existingImages.has(entry.image.toLowerCase())) continue;
+      if (entry.image.toLowerCase().includes('/sin fondo/')) continue;
+
+      const catId = inferCategoryId(entry);
+      const targetCat = CATEGORIES.find((c) => c.id === catId) || CATEGORIES[0];
+      const slug = entry.image
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/^-|-$/g, '');
+
+      targetCat.products.push({
+        id: `auto-${slug}`,
+        name: entry.name,
+        brand: entry.brand || 'YANIS5D',
+        subcategory: targetCat.subcategories?.[0] || '',
+        tags: [entry.brand || 'YANIS5D'],
+        onSale: false,
+        stock: 8,
+        soldOut: false,
+        tagline: `${entry.brand} · Nuevo ingreso`,
+        price: 85000,
+        accent: '#A96E74',
+        description: `Producto original ${entry.brand} disponible en YANIS5D.`,
+        variantLabel: 'Presentación',
+        variants: ['Estándar'],
+        image: entry.image,
+      });
+
+      existingImages.add(entry.image.toLowerCase());
+    }
+
+    applyPriceOverrides();
+  } catch {
+    // Ignorar si no hay manifest disponible
+  }
+}

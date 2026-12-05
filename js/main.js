@@ -4,17 +4,19 @@
  */
 
 import { renderCatalogSections, initQuickViewModal, initProductCeoModal } from './render.js';
+import { loadAutoBrandProducts } from './data/products.js';
 import { initFilterSidebar } from './filters.js';
 import { initCart } from './cart.js';
 import { initAuth } from './auth.js';
 import { initAnimations } from './animations.js';
 import { initThreeScene } from './scene3d.js';
 
-document.addEventListener('DOMContentLoaded', () => {
-  // 1. Renderizar las 5 categorías completas e inicializar filtros si estamos en catalogo.html
+document.addEventListener('DOMContentLoaded', async () => {
+  // 1. Cargar productos automáticos de Marcas/ y renderizar catálogo si estamos en catalogo.html
   const catalogContainer = document.getElementById('catalogSections');
   let filterController = null;
   if (catalogContainer) {
+    await loadAutoBrandProducts();
     renderCatalogSections(catalogContainer);
     filterController = initFilterSidebar();
   }
