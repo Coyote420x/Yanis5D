@@ -771,3 +771,59 @@ export function findProductById(productId) {
   }
   return null;
 }
+
+const OVERRIDES_KEY = 'yanis5d_price_overrides_v1';
+
+export function getPriceOverrides() {
+  try {
+    return JSON.parse(localStorage.getItem(OVERRIDES_KEY) || '{}');
+  } catch {
+    return {};
+  }
+}
+
+export function applyPriceOverrides() {
+  const overrides = getPriceOverrides();
+  for (const category of CATEGORIES) {
+    for (const product of category.products) {
+      const ov = overrides[product.id];
+      if (!ov) continue;
+      if (typeof ov.price === 'number' && ov.price > 0) {
+        product.price = ov.price;
+      }
+      if (typeof ov.onSale === 'boolean') {
+        product.onSale = ov.onSale;
+      }
+    }
+  }
+}
+
+export function setProductOverride(productId, patch) {
+  const overrides = getPriceOverrides();
+  overrides[productId] = { ...(overrides[productId] || {}), ...patch };
+  try {
+    localStorage.setItem(OVERRIDES_KEY, JSON.stringify(overrides));
+  } catch {
+    // Ignorar si almacenamiento restringido
+  }
+  const match = findProductById(productId);
+  if (match) {
+    if (typeof patch.price === 'number' && patch.price > 0) {
+      match.product.price = patch.price;
+    }
+    if (typeof patch.onSale === 'boolean') {
+      match.product.onSale = patch.onSale;
+    }
+  }
+}
+
+export function resetPriceOverrides() {
+  try {
+    localStorage.removeItem(OVERRIDES_KEY);
+  } catch {
+    // Ignorar
+  }
+}
+
+// Aplicar precios guardados al cargar el catálogo
+applyPriceOverrides();

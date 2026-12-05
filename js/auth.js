@@ -1,10 +1,26 @@
 /**
- * AUTENTICACIÓN LOCAL (INICIAR SESIÓN / CREAR CUENTA) — YANIS5D
- * Permite registrar e iniciar sesión con número de celular y contraseña.
+ * AUTENTICACIÓN LOCAL + MODO CEO — YANIS5D
+ * Permite iniciar sesión con la cuenta CEO (3113606690) o cuentas de clientes.
  */
 
 const USERS_KEY = 'yanis5d_users_v1';
 const SESSION_KEY = 'yanis5d_session_v1';
+
+const CEO_ACCOUNT = {
+  name: 'CEO YANIS5D',
+  phone: '3113606690',
+  password: 'Daniel1',
+  role: 'ceo',
+};
+
+export function isCeoSession() {
+  try {
+    const session = JSON.parse(localStorage.getItem(SESSION_KEY) || 'null');
+    return session?.role === 'ceo';
+  } catch {
+    return false;
+  }
+}
 
 export function initAuth() {
   const triggerBtn = document.getElementById('authTrigger');
@@ -24,10 +40,11 @@ export function initAuth() {
   const errorEl = document.getElementById('authError');
   const loggedBox = document.getElementById('authLoggedBox');
   const loggedUserEl = document.getElementById('authLoggedUser');
+  const ceoToolsBox = document.getElementById('authCeoTools');
   const logoutBtn = document.getElementById('authLogoutBtn');
   const toastEl = document.getElementById('toast');
 
-  let mode = 'login'; // 'login' | 'register'
+  let mode = 'login';
   let toastTimer = null;
 
   function showToast(msg) {
@@ -50,7 +67,7 @@ export function initAuth() {
     try {
       localStorage.setItem(USERS_KEY, JSON.stringify(users));
     } catch {
-      // Ignorar si almacenamiento restringido
+      // Ignorar
     }
   }
 
@@ -77,6 +94,9 @@ export function initAuth() {
   function syncUI() {
     const session = loadSession();
     const customerNameInput = document.getElementById('customerName');
+    const isCeo = session?.role === 'ceo';
+
+    document.body.classList.toggle('is-ceo', isCeo);
 
     if (session) {
       const displayName = session.name || session.phone;
@@ -85,9 +105,13 @@ export function initAuth() {
       triggerBtn.classList.add('is-authenticated');
       form.hidden = true;
       loggedBox.hidden = false;
-      loggedUserEl.textContent = session.name
-        ? `${session.name} (${session.phone})`
-        : session.phone;
+      loggedUserEl.textContent = isCeo
+        ? `${session.name} · Modo CEO`
+        : session.name
+          ? `${session.name} (${session.phone})`
+          : session.phone;
+
+      if (ceoToolsBox) ceoToolsBox.hidden = !isCeo;
 
       if (customerNameInput && !customerNameInput.value && session.name) {
         customerNameInput.value = session.name;
@@ -98,7 +122,10 @@ export function initAuth() {
       triggerBtn.classList.remove('is-authenticated');
       form.hidden = false;
       loggedBox.hidden = true;
+      if (ceoToolsBox) ceoToolsBox.hidden = true;
     }
+
+    window.dispatchEvent(new CustomEvent('yanis5d:auth-change', { detail: { session, isCeo } }));
   }
 
   function setMode(nextMode) {
@@ -154,17 +181,20 @@ export function initAuth() {
       return;
     }
 
-    const users = loadUsers();
-
     if (mode === 'register') {
+      if (phone === CEO_ACCOUNT.phone) {
+        errorEl.textContent = 'Este número pertenece a la cuenta CEO. Inicia sesión directamente.';
+        return;
+      }
+      const users = loadUsers();
       if (users.some((u) => u.phone === phone)) {
         errorEl.textContent = 'Este número de celular ya tiene una cuenta. Inicia sesión.';
         return;
       }
-      const newUser = { name: name || 'Cliente YANIS5D', phone, password };
+      const newUser = { name: name || 'Cliente YANIS5D', phone, password, role: 'customer' };
       users.push(newUser);
       saveUsers(users);
-      saveSession({ name: newUser.name, phone: newUser.phone });
+      saveSession({ name: newUser.name, phone: newUser.phone, role: 'customer' });
       form.reset();
       syncUI();
       closeModal();
@@ -172,14 +202,24 @@ export function initAuth() {
       return;
     }
 
-    // Modo login
+    // Verificar cuenta CEO primero
+    if (phone === CEO_ACCOUNT.phone && password === CEO_ACCOUNT.password) {
+      saveSession({ name: CEO_ACCOUNT.name, phone: CEO_ACCOUNT.phone, role: 'ceo' });
+      form.reset();
+      syncUI();
+      closeModal();
+      showToast('Modo CEO activado · Ya puedes editar precios en el catálogo');
+      return;
+    }
+
+    const users = loadUsers();
     const found = users.find((u) => u.phone === phone && u.password === password);
     if (!found) {
       errorEl.textContent = 'Número de celular o contraseña incorrectos.';
       return;
     }
 
-    saveSession({ name: found.name, phone: found.phone });
+    saveSession({ name: found.name, phone: found.phone, role: found.role || 'customer' });
     form.reset();
     syncUI();
     closeModal();

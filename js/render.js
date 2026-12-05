@@ -2,7 +2,14 @@
  * RENDERIZADO DE SECCIONES, PANEL LATERAL DE FILTROS Y VISTA RÁPIDA — YANIS5D
  */
 
-import { CATEGORIES, BRAND_LIST, findProductById, formatCOP } from './data/products.js';
+import {
+  CATEGORIES,
+  BRAND_LIST,
+  findProductById,
+  formatCOP,
+  setProductOverride,
+  resetPriceOverrides,
+} from './data/products.js';
 
 function createProductCardHTML(product) {
   const tagsAttr = (product.tags || []).join('|');
@@ -39,14 +46,49 @@ function createProductCardHTML(product) {
         <p class="product-card__desc">${product.description}</p>
         <div class="product-card__footer">
           <span class="product-card__price">${formatCOP(product.price)}</span>
+          <div class="product-card__actions">
+            <button
+              type="button"
+              class="ceo-edit-btn"
+              data-action="ceo-edit-toggle"
+              data-product-id="${product.id}"
+              title="Editar precio (CEO)"
+              aria-label="Editar precio de ${product.name}"
+            >
+              ✎
+            </button>
+            <button
+              type="button"
+              class="product-card__add"
+              data-action="add-to-cart"
+              data-product-id="${product.id}"
+              aria-label="Agregar ${product.name} a la bolsa"
+            >
+              +
+            </button>
+          </div>
+        </div>
+        <div class="ceo-price-editor" data-ceo-editor="${product.id}" hidden>
+          <input
+            type="number"
+            class="ceo-price-editor__input"
+            data-ceo-price-input="${product.id}"
+            value="${product.price}"
+            min="1000"
+            step="1000"
+            aria-label="Nuevo precio en COP"
+          />
+          <label class="ceo-price-editor__sale">
+            <input type="checkbox" data-ceo-sale-input="${product.id}" ${product.onSale ? 'checked' : ''} />
+            <span>Oferta</span>
+          </label>
           <button
             type="button"
-            class="product-card__add"
-            data-action="add-to-cart"
+            class="ceo-price-editor__save"
+            data-action="ceo-save-price"
             data-product-id="${product.id}"
-            aria-label="Agregar ${product.name} a la bolsa"
           >
-            +
+            Guardar
           </button>
         </div>
       </div>
@@ -89,6 +131,64 @@ export function renderCatalogSections(catalogContainerEl) {
   }).join('');
 
   catalogContainerEl.innerHTML = html;
+
+  // Delegación para editar precios en Modo CEO
+  catalogContainerEl.addEventListener('click', (e) => {
+    const toggleBtn = e.target.closest('[data-action="ceo-edit-toggle"]');
+    if (toggleBtn) {
+      const id = toggleBtn.dataset.productId;
+      const editor = catalogContainerEl.querySelector(`[data-ceo-editor="${id}"]`);
+      if (editor) editor.hidden = !editor.hidden;
+      return;
+    }
+
+    const saveBtn = e.target.closest('[data-action="ceo-save-price"]');
+    if (saveBtn) {
+      const id = saveBtn.dataset.productId;
+      const card = saveBtn.closest('.product-card');
+      const priceInput = catalogContainerEl.querySelector(`[data-ceo-price-input="${id}"]`);
+      const saleInput = catalogContainerEl.querySelector(`[data-ceo-sale-input="${id}"]`);
+      const editor = catalogContainerEl.querySelector(`[data-ceo-editor="${id}"]`);
+      const newPrice = Number(priceInput?.value || 0);
+      const isSale = Boolean(saleInput?.checked);
+
+      if (!newPrice || newPrice < 1000) return;
+
+      setProductOverride(id, { price: newPrice, onSale: isSale });
+
+      if (card) {
+        card.dataset.price = String(newPrice);
+        card.dataset.sale = String(isSale);
+        const priceLabel = card.querySelector('.product-card__price');
+        if (priceLabel) priceLabel.textContent = formatCOP(newPrice);
+
+        const media = card.querySelector('.product-card__media');
+        let badge = media?.querySelector('.product-card__sale');
+        if (isSale && !badge && media) {
+          badge = document.createElement('span');
+          badge.className = 'product-card__sale';
+          badge.textContent = 'Oferta %';
+          media.appendChild(badge);
+        } else if (!isSale && badge) {
+          badge.remove();
+        }
+      }
+
+      if (editor) editor.hidden = true;
+      const toastEl = document.getElementById('toast');
+      if (toastEl) {
+        toastEl.textContent = `Precio actualizado: ${formatCOP(newPrice)}`;
+        toastEl.classList.add('is-visible');
+        setTimeout(() => toastEl.classList.remove('is-visible'), 2200);
+      }
+    }
+  });
+
+  const resetCeoBtn = document.getElementById('ceoResetPricesBtn');
+  resetCeoBtn?.addEventListener('click', () => {
+    resetPriceOverrides();
+    window.location.reload();
+  });
 }
 
 export function initCatalogFilter() {

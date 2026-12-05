@@ -806,6 +806,96 @@
   text-transform: uppercase;
 }
 
+.product-card__actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+/* Botón y editor de precios exclusivo para Modo CEO */
+.ceo-edit-btn {
+  display: none;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid rgba(169, 110, 116, 0.45);
+  background: rgba(243, 213, 212, 0.35);
+  color: var(--rg-plum);
+  font-size: 0.95rem;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+body.is-ceo .ceo-edit-btn {
+  display: inline-flex;
+}
+
+.ceo-edit-btn:hover {
+  background: var(--rg-dusty);
+  color: #fff;
+  transform: translateY(-1px);
+}
+
+.ceo-price-editor {
+  margin-top: 0.75rem;
+  padding: 0.65rem;
+  border-radius: 10px;
+  background: rgba(243, 213, 212, 0.28);
+  border: 1px solid rgba(169, 110, 116, 0.3);
+  display: grid;
+  grid-template-columns: 1fr auto;
+  gap: 0.45rem;
+  align-items: center;
+}
+
+.ceo-price-editor__input {
+  width: 100%;
+  padding: 0.4rem 0.6rem;
+  border-radius: 8px;
+  border: 1px solid rgba(169, 110, 116, 0.35);
+  font-family: inherit;
+  font-size: 0.82rem;
+  color: var(--rg-plum);
+  background: #fff;
+}
+
+.ceo-price-editor__sale {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--rg-plum);
+  cursor: pointer;
+}
+
+.ceo-price-editor__save {
+  grid-column: 1 / -1;
+  padding: 0.45rem 0.8rem;
+  border-radius: var(--radius-pill);
+  background: var(--rg-plum);
+  color: #fff;
+  font-size: 0.74rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.auth-ceo-tools {
+  display: grid;
+  gap: 0.6rem;
+  padding: 0.8rem;
+  border-radius: 12px;
+  background: rgba(243, 213, 212, 0.32);
+  border: 1px solid rgba(169, 110, 116, 0.25);
+}
+
+.auth-ceo-tools__hint {
+  font-size: 0.78rem;
+  color: var(--rg-plum-soft);
+}
+
 @media (max-width: 980px) {
   .catalog-layout {
     grid-template-columns: 1fr;

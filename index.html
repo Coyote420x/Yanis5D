@@ -15,10 +15,10 @@
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
   <!-- Estilos organizados -->
-  <link rel="stylesheet" href="css/tokens.css?v=18" />
-  <link rel="stylesheet" href="css/base.css?v=18" />
-  <link rel="stylesheet" href="css/sections.css?v=18" />
-  <link rel="stylesheet" href="css/cart.css?v=18" />
+  <link rel="stylesheet" href="css/tokens.css?v=20" />
+  <link rel="stylesheet" href="css/base.css?v=20" />
+  <link rel="stylesheet" href="css/sections.css?v=20" />
+  <link rel="stylesheet" href="css/cart.css?v=20" />
 </head>
 <body>
   <!-- Escenario 3D interactivo (Three.js + ScrollTrigger) -->
@@ -210,6 +210,10 @@
       <div class="auth-logged" id="authLoggedBox" hidden>
         <p class="auth-logged__text">Sesión activa como:</p>
         <strong class="auth-logged__user" id="authLoggedUser"></strong>
+        <div class="auth-ceo-tools" id="authCeoTools" hidden>
+          <p class="auth-ceo-tools__hint">Entra al catálogo para editar precios con el lápiz <strong>✎</strong> en cada producto.</p>
+          <a href="catalogo.html" class="btn btn--primary btn--full">Ir al catálogo a editar precios</a>
+        </div>
         <button type="button" class="btn btn--ghost btn--full" id="authLogoutBtn">
           Cerrar sesión
         </button>
@@ -223,6 +227,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=18"></script>
+  <script type="module" src="js/main.js?v=20"></script>
 </body>
 </html>
