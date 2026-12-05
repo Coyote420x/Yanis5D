@@ -260,27 +260,61 @@ export function initWaterRipple() {
     spawnRipple(rect.left + rect.width * 0.5, rect.top + rect.height * 0.48, 0.26);
   }, 450);
 
+  let isPressed = false;
+
   const onPointerMove = (e) => {
     const now = performance.now();
     const dx = e.clientX - lastX;
     const dy = e.clientY - lastY;
     const moved = Math.hypot(dx, dy);
+    const minInterval = isPressed ? 34 : 52;
+    const minMove = isPressed ? 4 : 8;
 
-    if (now - lastSpawnTime > 52 && moved > 8) {
+    if (now - lastSpawnTime > minInterval && moved > minMove) {
       lastSpawnTime = now;
       lastX = e.clientX;
       lastY = e.clientY;
-      const strength = Math.min(0.36, 0.16 + moved * 0.004);
+      const base = isPressed ? 0.28 : 0.16;
+      const cap = isPressed ? 0.48 : 0.36;
+      const strength = Math.min(cap, base + moved * 0.0045);
       spawnRipple(e.clientX, e.clientY, strength);
     }
   };
 
   const onPointerDown = (e) => {
-    spawnRipple(e.clientX, e.clientY, 0.42);
+    isPressed = true;
+    lastX = e.clientX;
+    lastY = e.clientY;
+    spawnRipple(e.clientX, e.clientY, 0.48);
+  };
+
+  const onPointerUp = () => {
+    isPressed = false;
+  };
+
+  const onTouchMove = (e) => {
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    const now = performance.now();
+    if (now - lastSpawnTime > 40) {
+      lastSpawnTime = now;
+      spawnRipple(touch.clientX, touch.clientY, 0.42);
+    }
+  };
+
+  const onTouchStart = (e) => {
+    const touch = e.touches?.[0];
+    if (!touch) return;
+    isPressed = true;
+    spawnRipple(touch.clientX, touch.clientY, 0.5);
   };
 
   stage.addEventListener('pointermove', onPointerMove, { passive: true });
   stage.addEventListener('pointerdown', onPointerDown, { passive: true });
+  window.addEventListener('pointerup', onPointerUp, { passive: true });
+  stage.addEventListener('touchstart', onTouchStart, { passive: true });
+  stage.addEventListener('touchmove', onTouchMove, { passive: true });
+  window.addEventListener('touchend', onPointerUp, { passive: true });
 
   const onResize = () => {
     const nw = stage.clientWidth || window.innerWidth;
@@ -306,6 +340,10 @@ export function initWaterRipple() {
     cancelAnimationFrame(rafId);
     stage.removeEventListener('pointermove', onPointerMove);
     stage.removeEventListener('pointerdown', onPointerDown);
+    window.removeEventListener('pointerup', onPointerUp);
+    stage.removeEventListener('touchstart', onTouchStart);
+    stage.removeEventListener('touchmove', onTouchMove);
+    window.removeEventListener('touchend', onPointerUp);
     window.removeEventListener('resize', onResize);
     quad.geometry.dispose();
     wordTexture.dispose();

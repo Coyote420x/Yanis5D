@@ -1,8 +1,8 @@
 /**
- * TRANSICIÓN CINEMATOGRÁFICA SPA OPTIMIZADA ENTRE PORTADA Y CATÁLOGO — YANIS5D
- * - Precarga en segundo plano (prefetch) del documento destino y manifiesto de marcas.
- * - Congela la pantalla actual antes de cambiar el DOM (cero parpadeos).
- * - Espera rápida (~260ms mínimo o hasta que las imágenes clave estén listas) para máxima fluidez.
+ * TRANSICIÓN CINEMATOGRÁFICA SPA CON VELO BLUR + BARRA DE CARGA — YANIS5D
+ * - Al hacer clic: congela la vista actual y muestra un blur sutil con "Cargando" + barra indeterminada.
+ * - Monta la sección destino detrás (incluso haciendo scroll directo al #hash destino).
+ * - Cuando está listo, retira el blur y ejecuta la animación de encoger y bajar (o subir y expandir).
  */
 
 const htmlCache = new Map();
@@ -31,7 +31,7 @@ function prefetchOppositePage() {
   }
 }
 
-function waitForImages(container, timeoutMs = 1800) {
+function waitForImages(container, timeoutMs = 1600) {
   if (!container) return Promise.resolve();
   const imgs = [...container.querySelectorAll('img')].slice(0, 3);
   if (!imgs.length) return Promise.resolve();
@@ -52,13 +52,26 @@ function delay(ms) {
   return new Promise((res) => setTimeout(res, ms));
 }
 
+function createLoaderVeil() {
+  const veil = document.createElement('div');
+  veil.className = 'page-loader-veil';
+  veil.innerHTML = `
+    <div class="page-loader-box" role="status" aria-live="polite">
+      <span class="page-loader-label">Cargando</span>
+      <div class="page-loader-track">
+        <div class="page-loader-bar"></div>
+      </div>
+    </div>
+  `;
+  return veil;
+}
+
 export function initPageTransitions({ onBeforeSwap, onMountPage }) {
   const gsap = window.gsap;
   if (!gsap) return;
 
   let isTransitioning = false;
 
-  // Precargar la vista contraria apenas la página actual esté tranquila
   if ('requestIdleCallback' in window) {
     window.requestIdleCallback(prefetchOppositePage, { timeout: 1200 });
   } else {
@@ -83,13 +96,14 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
 
     const targetUrl = new URL(url, window.location.href);
     const savedScrollY = window.scrollY || window.pageYOffset || 0;
-    const minWait = delay(260);
+    const minWait = delay(340);
     const SHADOW = '0 34px 90px rgba(31, 20, 23, 0.42)';
     let snapshotLayer = null;
     let incomingLayer = null;
+    let loaderVeil = null;
 
     try {
-      // 1. CONGELAR LA PANTALLA ACTUAL ANTES DE TOCAR NADA
+      // 1. CONGELAR LA PANTALLA ACTUAL + MOSTRAR BLUR CON BARRA "CARGANDO"
       snapshotLayer = document.createElement('div');
       snapshotLayer.className = 'page-transition-layer' + (isBack ? ' page-transition-layer--behind' : '');
       const currentHeader = document.getElementById('siteHeader');
@@ -109,50 +123,56 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
 
       if (currentMain) {
         const liveCards = [...currentMain.querySelectorAll('.showcase-card')];
-        const liveTops = liveCards.map((c) => c.getBoundingClientRect().top);
-        const liveFxData = liveCards.map((c) => {
-          const fxCanvas = c.querySelector('.showcase-fx-canvas');
-          if (!fxCanvas) return null;
-          try {
-            return fxCanvas.toDataURL('image/png');
-          } catch {
-            return null;
-          }
-        });
-
-        const clonedMain = currentMain.cloneNode(true);
-        if (waterSnapImg) {
-          clonedMain.querySelector('#waterRippleCanvas')?.replaceWith(waterSnapImg);
-        }
         if (liveCards.length) {
-          const clonedStack = clonedMain.querySelector('.showcase-stack');
-          if (clonedStack) {
-            const clonedCards = [...clonedMain.querySelectorAll('.showcase-card')];
-            clonedStack.innerHTML = '';
-            clonedStack.style.position = 'relative';
-            clonedStack.style.height = '100vh';
-            clonedStack.style.overflow = 'hidden';
-            clonedCards.forEach((c, idx) => {
-              if (liveFxData[idx]) {
+          // Clonar SOLO las cartas visibles en el viewport (rápido y sin lag en móvil ni en cartas 2-5)
+          const vh = window.innerHeight;
+          const snapStack = document.createElement('div');
+          snapStack.className = 'showcase-stack';
+          snapStack.style.position = 'relative';
+          snapStack.style.height = '100vh';
+          snapStack.style.overflow = 'hidden';
+
+          liveCards.forEach((liveCard, idx) => {
+            const rect = liveCard.getBoundingClientRect();
+            if (rect.bottom <= 0 || rect.top >= vh) return;
+
+            const clonedCard = liveCard.cloneNode(true);
+            if (idx === 0 && waterSnapImg) {
+              clonedCard.querySelector('#waterRippleCanvas')?.replaceWith(waterSnapImg);
+            }
+            const liveFx = liveCard.querySelector('.showcase-fx-canvas');
+            if (liveFx) {
+              try {
                 const fxImg = document.createElement('img');
-                fxImg.src = liveFxData[idx];
+                fxImg.src = liveFx.toDataURL('image/png');
                 fxImg.className = 'showcase-fx-canvas';
-                c.querySelector('.showcase-fx-canvas')?.replaceWith(fxImg);
+                clonedCard.querySelector('.showcase-fx-canvas')?.replaceWith(fxImg);
+              } catch {
+                // Ignorar si no se puede leer
               }
-              c.style.position = 'absolute';
-              c.style.top = `${liveTops[idx]}px`;
-              c.style.left = '0';
-              c.style.width = '100%';
-              c.style.height = '100vh';
-              c.style.zIndex = String(idx + 1);
-              clonedStack.appendChild(c);
-            });
+            }
+
+            clonedCard.style.position = 'absolute';
+            clonedCard.style.top = `${Math.round(rect.top)}px`;
+            clonedCard.style.left = '0';
+            clonedCard.style.width = '100%';
+            clonedCard.style.height = '100vh';
+            clonedCard.style.zIndex = String(idx + 1);
+            stripIds(clonedCard);
+            snapStack.appendChild(clonedCard);
+          });
+
+          const snapMain = document.createElement('main');
+          snapMain.appendChild(snapStack);
+          snapshotLayer.appendChild(snapMain);
+        } else {
+          const clonedMain = currentMain.cloneNode(true);
+          if (savedScrollY > 0) {
+            clonedMain.style.transform = `translateY(-${savedScrollY}px)`;
           }
-        } else if (savedScrollY > 0) {
-          clonedMain.style.transform = `translateY(-${savedScrollY}px)`;
+          stripIds(clonedMain);
+          snapshotLayer.appendChild(clonedMain);
         }
-        stripIds(clonedMain);
-        snapshotLayer.appendChild(clonedMain);
       }
 
       if (currentHeader) {
@@ -161,10 +181,13 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
         snapshotLayer.appendChild(clonedHeader);
       }
 
+      loaderVeil = createLoaderVeil();
       document.body.appendChild(snapshotLayer);
+      document.body.appendChild(loaderVeil);
       await nextFrames(2);
+      loaderVeil.classList.add('is-visible');
 
-      // 2. Obtener HTML (instantáneo desde caché si ya se precargó)
+      // 2. Obtener HTML destino (instantáneo si ya se precargó)
       const htmlText = await fetchPageHtml(targetUrl.pathname + targetUrl.search);
       if (!htmlText) {
         window.location.href = targetUrl.href;
@@ -202,8 +225,25 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
         else if (currentFooter && !nextFooter) currentFooter.remove();
 
         window.scrollTo(0, 0);
-        await onMountPage?.();
+        await onMountPage?.({ skipHashScroll: true });
+
+        // Si había un #hash (ej. #belleza, #hogar, #ropa, #calzado), ubicarse ahí ANTES de revelar
+        if (targetUrl.hash) {
+          const anchor = document.querySelector(targetUrl.hash);
+          if (anchor) {
+            const top = Math.max(0, anchor.getBoundingClientRect().top + window.scrollY - 82);
+            window.scrollTo(0, top);
+            window.ScrollTrigger?.update();
+          }
+        }
+
         await Promise.all([minWait, waitForImages(document.getElementById('mainContent'))]);
+
+        // Quitar blur + barra cargando suavemente y recién entonces encoger y bajar
+        loaderVeil.classList.remove('is-visible');
+        await delay(200);
+        loaderVeil.remove();
+        loaderVeil = null;
 
         gsap
           .timeline({
@@ -234,8 +274,13 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
         document.body.appendChild(incomingLayer);
 
         window.scrollTo(0, 0);
-        await onMountPage?.();
+        await onMountPage?.({ skipHashScroll: true });
         await Promise.all([minWait, waitForImages(nextMain)]);
+
+        loaderVeil.classList.remove('is-visible');
+        await delay(200);
+        loaderVeil.remove();
+        loaderVeil = null;
 
         const layer = incomingLayer;
         gsap
@@ -261,13 +306,13 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
           });
       }
     } catch {
+      loaderVeil?.remove();
       snapshotLayer?.remove();
       incomingLayer?.remove();
       window.location.href = targetUrl.href;
     }
   }
 
-  // Precargar al pasar el mouse sobre cualquier enlace interno
   document.addEventListener(
     'pointerenter',
     (e) => {
@@ -283,7 +328,6 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
     true
   );
 
-  // Interceptar clics en enlaces internos entre index.html y catalogo.html
   document.addEventListener('click', (e) => {
     const link = e.target.closest('a[href]');
     if (!link) return;

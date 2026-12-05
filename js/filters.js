@@ -52,6 +52,7 @@ export function initFilterSidebar() {
   const emptyState = document.getElementById('catalogEmptyState');
   const resetBtn = document.getElementById('catalogResetBtn');
   const mobileToggle = document.getElementById('mobileFilterToggle');
+  const mobileCloseBtn = document.getElementById('filterMobileClose');
   const sidebarEl = document.getElementById('filterSidebar');
 
   if (!sidebarContent) return { refresh: () => {} };
@@ -61,6 +62,12 @@ export function initFilterSidebar() {
   let showAddTypeMenu = false;
   let pendingCategoryGroupId = null;
   let pendingSubcategoryGroupId = null;
+  const sectionPages = {};
+  let lastIsMobilePageSize = window.innerWidth <= 720;
+
+  function getPageSize() {
+    return window.innerWidth <= 720 ? 8 : 12;
+  }
 
   const state = {
     query: '',
@@ -143,18 +150,71 @@ export function initFilterSidebar() {
     return count;
   }
 
-  function applyFilters() {
-    if (clearBtn) clearBtn.hidden = state.query.length === 0;
+  function renderSectionPagination(section, sectionId, currentPage, totalPages) {
+    const nav = section.querySelector(`.section-pagination[data-pagination-for="${sectionId}"]`);
+    if (!nav) return;
+
+    if (totalPages <= 1) {
+      nav.hidden = true;
+      nav.innerHTML = '';
+      return;
+    }
+
+    nav.hidden = false;
+    const nums = Array.from({ length: totalPages }, (_, i) => i + 1)
+      .map(
+        (num) => `
+        <button
+          type="button"
+          class="section-pagination__btn ${num === currentPage ? 'is-active' : ''}"
+          data-page-section="${sectionId}"
+          data-page-num="${num}"
+          aria-current="${num === currentPage ? 'page' : 'false'}"
+        >
+          ${num}
+        </button>
+      `
+      )
+      .join('');
+
+    nav.innerHTML = `
+      <button
+        type="button"
+        class="section-pagination__btn section-pagination__arrow"
+        data-page-section="${sectionId}"
+        data-page-num="${Math.max(1, currentPage - 1)}"
+        ${currentPage <= 1 ? 'disabled' : ''}
+        aria-label="Página anterior"
+      >‹</button>
+      ${nums}
+      <button
+        type="button"
+        class="section-pagination__btn section-pagination__arrow"
+        data-page-section="${sectionId}"
+        data-page-num="${Math.min(totalPages, currentPage + 1)}"
+        ${currentPage >= totalPages ? 'disabled' : ''}
+        aria-label="Página siguiente"
+      >›</button>
+    `;
+  }
+
+  function applyFilters(resetPages = true) {
     applySortOrder();
 
+    if (clearBtn) {
+      clearBtn.hidden = !state.query;
+    }
+
     const sections = document.querySelectorAll('.category-section');
+    const perPage = getPageSize();
     let totalVisible = 0;
 
     sections.forEach((section) => {
       const sectionId = section.dataset.sectionId;
+      if (resetPages) sectionPages[sectionId] = 1;
       const matchCat = state.category === 'all' || sectionId === state.category;
-      const cards = section.querySelectorAll('.product-card');
-      let visibleInSection = 0;
+      const cards = [...section.querySelectorAll('.product-card')];
+      const matchedCards = [];
 
       cards.forEach((card) => {
         const isCeo = document.body.classList.contains('is-ceo');
@@ -198,14 +258,31 @@ export function initFilterSidebar() {
 
         const show =
           matchCat && matchQuery && matchSub && matchRanges && matchSelected && matchToggles;
-        card.style.display = show ? '' : 'none';
         if (show) {
-          visibleInSection += 1;
-          totalVisible += 1;
+          matchedCards.push(card);
+        } else {
+          card.style.display = 'none';
         }
       });
 
-      section.style.display = visibleInSection > 0 ? '' : 'none';
+      const totalPages = Math.max(1, Math.ceil(matchedCards.length / perPage));
+      const currentPage = Math.min(Math.max(1, sectionPages[sectionId] || 1), totalPages);
+      sectionPages[sectionId] = currentPage;
+      const startIdx = (currentPage - 1) * perPage;
+      const endIdx = startIdx + perPage;
+
+      matchedCards.forEach((card, idx) => {
+        const inPage = idx >= startIdx && idx < endIdx;
+        card.style.display = inPage ? '' : 'none';
+        if (inPage && !resetPages) {
+          card.style.opacity = '1';
+          card.style.transform = 'none';
+        }
+      });
+
+      totalVisible += matchedCards.length;
+      section.style.display = matchedCards.length > 0 ? '' : 'none';
+      renderSectionPagination(section, sectionId, currentPage, totalPages);
     });
 
     if (emptyState) emptyState.hidden = totalVisible > 0;
@@ -901,18 +978,53 @@ export function initFilterSidebar() {
     applyFilters();
   });
 
+  function setMobileFilterOpen(open) {
+    if (open) searchInput?.blur();
+    sidebarEl?.classList.toggle('is-open', Boolean(open));
+    document.body.classList.toggle('is-mobile-filter-open', Boolean(open));
+    mobileToggle?.setAttribute('aria-expanded', String(Boolean(open)));
+  }
+
   mobileToggle?.addEventListener('click', () => {
-    const open = sidebarEl?.classList.toggle('is-open');
-    mobileToggle.setAttribute('aria-expanded', String(Boolean(open)));
+    const isOpen = sidebarEl?.classList.contains('is-open');
+    setMobileFilterOpen(!isOpen);
+  });
+
+  mobileCloseBtn?.addEventListener('click', () => setMobileFilterOpen(false));
+
+  // Paginación interactiva por sección
+  const catalogSectionsWrap = document.getElementById('catalogSections');
+  catalogSectionsWrap?.addEventListener('click', (e) => {
+    const btn = e.target.closest('[data-page-section][data-page-num]');
+    if (!btn || btn.disabled) return;
+    const secId = btn.dataset.pageSection;
+    const nextPage = Number(btn.dataset.pageNum || 1);
+    if (sectionPages[secId] === nextPage) return;
+    sectionPages[secId] = nextPage;
+    applyFilters(false);
+    const secEl = document.getElementById(secId);
+    if (secEl) {
+      const targetTop = Math.max(0, secEl.getBoundingClientRect().top + window.scrollY - 92);
+      window.scrollTo({ top: targetTop, behavior: 'smooth' });
+    }
+  });
+
+  // Ajustar automáticamente 12 (PC) ↔ 8 (Celular) al cambiar ancho de pantalla
+  window.addEventListener('resize', () => {
+    const nowMobile = window.innerWidth <= 720;
+    if (nowMobile !== lastIsMobilePageSize) {
+      lastIsMobilePageSize = nowMobile;
+      applyFilters(false);
+    }
   });
 
   renderSidebar();
-  applyFilters();
+  applyFilters(true);
 
   return {
     refresh: () => {
       renderSidebar();
-      applyFilters();
+      applyFilters(false);
     },
   };
 }

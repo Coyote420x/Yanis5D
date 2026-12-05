@@ -20,7 +20,18 @@ import { initWaterRipple } from './water-ripple.js';
 import { initShowcaseEffects } from './showcase-effects.js';
 import { initPageTransitions } from './transition.js';
 
+// Al reiniciar la página, volver siempre al inicio (tope superior)
+if ('scrollRestoration' in window.history) {
+  window.history.scrollRestoration = 'manual';
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
+  const navEntry = performance.getEntriesByType?.('navigation')?.[0];
+  const isReload = navEntry?.type === 'reload';
+  if (isReload && window.location.hash) {
+    window.history.replaceState(null, '', window.location.pathname + window.location.search);
+  }
+  window.scrollTo(0, 0);
   const cart = initCart();
   let scroller = null;
   let destroyWater = null;
@@ -40,7 +51,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     filterController = null;
   }
 
-  async function mountCurrentPage() {
+  async function mountCurrentPage(options = {}) {
     // 1. Cargar productos automáticos de Marcas/ y renderizar catálogo si estamos en catalogo.html
     const catalogContainer = document.getElementById('catalogSections');
     if (catalogContainer) {
@@ -124,8 +135,10 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
     });
 
-    if (window.location.hash && document.querySelector(window.location.hash)) {
+    if (!options.skipHashScroll && !isReload && window.location.hash && document.querySelector(window.location.hash)) {
       setTimeout(() => scroller?.scrollTo(window.location.hash), 120);
+    } else if (isReload) {
+      window.scrollTo(0, 0);
     }
 
     // 7. Año dinámico en el footer

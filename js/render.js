@@ -284,6 +284,7 @@ export function renderCatalogSections(catalogContainerEl) {
           </header>
 
           <div class="products-grid">${cardsHTML}</div>
+          <nav class="section-pagination" data-pagination-for="${cat.id}" aria-label="Páginas de ${cat.name}" hidden></nav>
         </div>
       </section>
     `;
@@ -463,6 +464,7 @@ export function initProductCeoModal(onProductUpdated) {
   const descInput = document.getElementById('ceoEditDesc');
   const priceInput = document.getElementById('ceoEditPrice');
   const stockInput = document.getElementById('ceoEditStock');
+  const variantsInput = document.getElementById('ceoEditVariants');
   const offerToggle = document.getElementById('ceoEditOfferToggle');
   const salePriceGroup = document.getElementById('ceoSalePriceGroup');
   const salePriceInput = document.getElementById('ceoEditSalePrice');
@@ -512,6 +514,9 @@ export function initProductCeoModal(onProductUpdated) {
     priceInput.value = String(product.price);
     const stock = getAvailableStock(product);
     stockInput.value = String(stock);
+    if (variantsInput) {
+      variantsInput.value = (product.variants || []).join(', ');
+    }
 
     offerToggle.checked = Boolean(product.onSale);
     salePriceInput.value = String(
@@ -575,6 +580,11 @@ export function initProductCeoModal(onProductUpdated) {
     const onSale = offerToggle.checked;
     const salePrice = onSale ? Math.max(1000, Number(salePriceInput.value) || price) : undefined;
 
+    const parsedVariants = (variantsInput?.value || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean);
+
     const patch = {
       tagline: taglineInput.value.trim(),
       name: nameInput.value.trim(),
@@ -585,6 +595,7 @@ export function initProductCeoModal(onProductUpdated) {
       onSale,
       tags: [...selectedTags],
     };
+    if (parsedVariants.length) patch.variants = parsedVariants;
     if (typeof salePrice === 'number') patch.salePrice = salePrice;
 
     setProductOverride(editingProductId, patch);

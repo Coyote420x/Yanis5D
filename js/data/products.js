@@ -841,6 +841,8 @@ export function applyPriceOverrides() {
       if (typeof ov.hidden === 'boolean') product.hidden = ov.hidden;
       if (Array.isArray(ov.tags)) product.tags = ov.tags;
       if (typeof ov.subcategory === 'string') product.subcategory = ov.subcategory;
+      if (Array.isArray(ov.variants) && ov.variants.length) product.variants = ov.variants;
+      if (typeof ov.variantLabel === 'string' && ov.variantLabel.trim()) product.variantLabel = ov.variantLabel.trim();
     }
   }
 }
@@ -867,6 +869,8 @@ export function setProductOverride(productId, patch) {
     if (typeof patch.hidden === 'boolean') p.hidden = patch.hidden;
     if (Array.isArray(patch.tags)) p.tags = patch.tags;
     if (typeof patch.subcategory === 'string') p.subcategory = patch.subcategory;
+    if (Array.isArray(patch.variants) && patch.variants.length) p.variants = patch.variants;
+    if (typeof patch.variantLabel === 'string' && patch.variantLabel.trim()) p.variantLabel = patch.variantLabel.trim();
   }
 }
 
