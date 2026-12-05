@@ -223,212 +223,40 @@ export function initAnimations() {
   });
 
   // =========================================================================
-  // 7. TRANSICIONES 3D EN PROFUNDIDAD (EJE Z + INCLINACIÓN) POR SECCIÓN
+  // 7. APARICIÓN RÁPIDA Y FLUIDA DE TARJETAS DESDE ABAJO (SIN LAG)
   // =========================================================================
-  const perfumeriaCards = document.querySelectorAll('#perfumeriaGrid .product-card');
-  if (perfumeriaCards.length) {
-    gsap.from(perfumeriaCards, {
-      z: -160,
-      y: 65,
-      rotationX: 14,
-      opacity: 0,
-      stagger: 0.12,
-      duration: 0.95,
-      ease: 'power3.out',
-      clearProps: 'transform,opacity',
-      scrollTrigger: {
-        trigger: '#perfumeria-coleccion',
-        start: 'top 82%',
-        once: true,
-      },
-    });
-  }
-
   const categorySections = gsap.utils.toArray('.category-section');
 
   categorySections.forEach((section) => {
-    const transitionType = section.dataset.transition;
     const headerEl = section.querySelector('.category-section__header');
     const cards = section.querySelectorAll('.product-card');
 
     if (headerEl) {
       gsap.from(headerEl, {
-        y: 44,
-        z: -90,
-        rotationX: 12,
+        y: 30,
         opacity: 0,
-        duration: 0.9,
-        ease: 'power3.out',
+        duration: 0.38,
+        ease: 'power2.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: section,
-          start: 'top 86%',
+          start: 'top 92%',
           once: true,
         },
       });
     }
 
-    // Inclinación 3D de salida cuando la sección sube hacia el borde superior
-    if (transitionType !== 'horizontal') {
-      gsap.to(section, {
-        rotationX: -6,
-        scale: 0.96,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          start: 'bottom 55%',
-          end: 'bottom top',
-          scrub: 0.7,
-        },
-      });
-    }
-
-    // 01. Perfumería: Tarjetas emergiendo desde el eje Z al abrir catálogo
-    if (transitionType === 'curtain') {
+    if (cards.length) {
       gsap.from(cards, {
-        z: -160,
-        y: 55,
-        rotationX: 14,
+        y: 52,
         opacity: 0,
-        stagger: 0.12,
-        duration: 0.9,
-        ease: 'power3.out',
+        duration: 0.42,
+        stagger: 0.06,
+        ease: 'power2.out',
         clearProps: 'transform,opacity',
         scrollTrigger: {
           trigger: section,
-          start: 'top 88%',
-          once: true,
-        },
-      });
-    }
-
-    // 02. Belleza: Wipe suave + tarjetas emergiendo desde el eje Z
-    if (transitionType === 'stagger') {
-      gsap.fromTo(
-        section,
-        { clipPath: 'inset(5% 3% 0% 3% round 28px)', rotationX: 7, scale: 0.96 },
-        {
-          clipPath: 'inset(0% 0% 0% 0% round 0px)',
-          rotationX: 0,
-          scale: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 95%',
-            end: 'top 35%',
-            scrub: 0.7,
-          },
-        }
-      );
-
-      gsap.from(cards, {
-        z: -180,
-        y: 65,
-        rotationX: 16,
-        rotationY: (i) => (i % 2 === 0 ? -8 : 8),
-        scale: 0.92,
-        opacity: 0,
-        stagger: 0.14,
-        duration: 0.95,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 82%',
-          once: true,
-        },
-      });
-    }
-
-    // 03. Hogar: Galería horizontal fijada (pin) con ligera inclinación 3D
-    if (transitionType === 'horizontal') {
-      const track = section.querySelector('[data-horizontal-track]');
-      if (track) {
-        mm.add('(min-width: 769px)', () => {
-          const getDistance = () => Math.max(0, track.scrollWidth - track.parentElement.clientWidth);
-
-          gsap.to(track, {
-            x: () => -getDistance(),
-            ease: 'none',
-            scrollTrigger: {
-              trigger: section,
-              start: 'top 8%',
-              end: () => `+=${getDistance() + 260}`,
-              pin: true,
-              scrub: 1,
-              invalidateOnRefresh: true,
-              anticipatePin: 1,
-            },
-          });
-        });
-      }
-    }
-
-    // 04. Ropa: Lámina editorial 3D ascendente desde el fondo
-    if (transitionType === 'stack') {
-      gsap.from(section, {
-        y: 55,
-        z: -120,
-        rotationX: 9,
-        scale: 0.95,
-        ease: 'none',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 95%',
-          end: 'top 38%',
-          scrub: 0.7,
-        },
-      });
-
-      gsap.from(cards, {
-        z: -170,
-        y: 60,
-        rotationX: 15,
-        rotationY: (i) => (i % 2 === 0 ? 7 : -7),
-        opacity: 0,
-        stagger: 0.14,
-        duration: 0.95,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 82%',
-          once: true,
-        },
-      });
-    }
-
-    // 05. Calzado: Cierre dramático 3D en Bronce Rosado Oscuro
-    if (transitionType === 'contrast') {
-      gsap.fromTo(
-        section,
-        { clipPath: 'inset(7% 3% 0% 3% round 38px 38px 0 0)', rotationX: 8, scale: 0.96 },
-        {
-          clipPath: 'inset(0% 0% 0% 0% round 0px)',
-          rotationX: 0,
-          scale: 1,
-          ease: 'none',
-          scrollTrigger: {
-            trigger: section,
-            start: 'top 95%',
-            end: 'top 32%',
-            scrub: 0.7,
-          },
-        }
-      );
-
-      gsap.from(cards, {
-        z: -180,
-        y: 60,
-        rotationX: 16,
-        opacity: 0,
-        stagger: 0.14,
-        duration: 0.95,
-        ease: 'power3.out',
-        clearProps: 'transform,opacity',
-        scrollTrigger: {
-          trigger: section,
-          start: 'top 82%',
+          start: 'top 90%',
           once: true,
         },
       });

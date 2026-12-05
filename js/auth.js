@@ -8,7 +8,6 @@ const SESSION_KEY = 'yanis5d_session_v1';
 
 export function initAuth() {
   const triggerBtn = document.getElementById('authTrigger');
-  const triggerLabel = document.getElementById('authTriggerLabel');
   const overlay = document.getElementById('authModal');
 
   if (!triggerBtn || !overlay) return;
@@ -80,7 +79,9 @@ export function initAuth() {
     const customerNameInput = document.getElementById('customerName');
 
     if (session) {
-      triggerLabel.textContent = session.name || session.phone;
+      const displayName = session.name || session.phone;
+      triggerBtn.title = `Cuenta activa: ${displayName}`;
+      triggerBtn.setAttribute('aria-label', `Cuenta activa: ${displayName}`);
       triggerBtn.classList.add('is-authenticated');
       form.hidden = true;
       loggedBox.hidden = false;
@@ -92,7 +93,8 @@ export function initAuth() {
         customerNameInput.value = session.name;
       }
     } else {
-      triggerLabel.textContent = 'Iniciar sesión';
+      triggerBtn.title = 'Iniciar sesión';
+      triggerBtn.setAttribute('aria-label', 'Iniciar sesión o crear cuenta');
       triggerBtn.classList.remove('is-authenticated');
       form.hidden = false;
       loggedBox.hidden = true;
