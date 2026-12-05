@@ -910,11 +910,13 @@ body.is-ceo .ceo-card-pencil {
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  padding: 0.3rem 0.7rem;
+  padding: 0.32rem 0.78rem;
   border-radius: var(--radius-pill);
-  background: var(--silver-metallic);
-  border: 1px solid rgba(181, 120, 125, 0.58);
-  color: #141414;
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#fdf6f6, #fdf6f6) padding-box,
+    var(--silver-metallic) border-box;
+  color: var(--rg-plum);
   white-space: nowrap;
 }
 

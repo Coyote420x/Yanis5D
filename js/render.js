@@ -97,6 +97,71 @@ export function createProductCardHTML(product) {
   `;
 }
 
+function extractDominantColor(img) {
+  try {
+    const canvas = document.createElement('canvas');
+    const size = 28;
+    canvas.width = size;
+    canvas.height = size;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return null;
+
+    ctx.drawImage(img, 0, 0, size, size);
+    const { data } = ctx.getImageData(0, 0, size, size);
+
+    let bestScore = -1;
+    let bestRGB = null;
+
+    for (let i = 0; i < data.length; i += 4) {
+      const a = data[i + 3];
+      if (a < 180) continue;
+
+      const r = data[i];
+      const g = data[i + 1];
+      const b = data[i + 2];
+
+      const max = Math.max(r, g, b);
+      const min = Math.min(r, g, b);
+      const sat = max === 0 ? 0 : (max - min) / max;
+      const lum = (r + g + b) / 3;
+
+      // Ignorar blancos de fondo, negros puros y grises muy neutros
+      if (lum > 235 || lum < 25 || sat < 0.14) continue;
+
+      const score = sat * 2.2 + (1 - Math.abs(lum - 128) / 128);
+      if (score > bestScore) {
+        bestScore = score;
+        bestRGB = [r, g, b];
+      }
+    }
+
+    if (!bestRGB) return null;
+    // Asegurar suficiente contraste sobre fondos claros oscureciendo un poco si es muy pastel
+    const [r, g, b] = bestRGB.map((v) => Math.max(20, Math.min(205, Math.round(v * 0.88))));
+    return `rgb(${r}, ${g}, ${b})`;
+  } catch {
+    return null;
+  }
+}
+
+function bindCardAccentColors(containerEl) {
+  const imgs = containerEl.querySelectorAll('.product-card__img');
+  imgs.forEach((img) => {
+    const applyColor = () => {
+      const color = extractDominantColor(img);
+      const card = img.closest('.product-card');
+      if (color && card) {
+        card.style.setProperty('--card-accent', color);
+      }
+    };
+    if (img.complete && img.naturalWidth > 0) {
+      applyColor();
+    } else {
+      img.addEventListener('load', applyColor, { once: true });
+    }
+  });
+}
+
 export function renderCatalogSections(catalogContainerEl) {
   if (!catalogContainerEl) return;
 
@@ -132,6 +197,7 @@ export function renderCatalogSections(catalogContainerEl) {
   }).join('');
 
   catalogContainerEl.innerHTML = html;
+  bindCardAccentColors(catalogContainerEl);
 
   const resetCeoBtn = document.getElementById('ceoResetPricesBtn');
   resetCeoBtn?.addEventListener('click', () => {
