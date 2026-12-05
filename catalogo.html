@@ -12,10 +12,10 @@
 
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
-  <link rel="stylesheet" href="css/tokens.css?v=28" />
-  <link rel="stylesheet" href="css/base.css?v=28" />
-  <link rel="stylesheet" href="css/sections.css?v=28" />
-  <link rel="stylesheet" href="css/cart.css?v=28" />
+  <link rel="stylesheet" href="css/tokens.css?v=29" />
+  <link rel="stylesheet" href="css/base.css?v=29" />
+  <link rel="stylesheet" href="css/sections.css?v=29" />
+  <link rel="stylesheet" href="css/cart.css?v=29" />
 </head>
 <body class="catalog-page">
   <canvas id="threeSceneCanvas" class="three-canvas" aria-hidden="true"></canvas>
@@ -180,24 +180,26 @@
         <span aria-hidden="true">▾</span>
       </button>
 
-      <!-- Panel lateral izquierdo estilo e-commerce con scroll propio -->
+      <!-- Panel lateral izquierdo estilo e-commerce con scroll Lenis propio -->
       <aside class="filter-sidebar" id="filterSidebar" data-lenis-prevent aria-label="Filtrar referencias">
-        <div class="filter-sidebar__header">
-          <h2 class="filter-sidebar__title">FILTRAR POR</h2>
-          <div class="filter-sidebar__header-actions">
-            <button
-              type="button"
-              class="ceo-filter-pencil"
-              id="filterEditToggle"
-              title="Editar filtros (CEO)"
-              aria-label="Editar filtros"
-            >
-              ✎
-            </button>
-            <button type="button" class="filter-clear-btn" id="filterClearAll">Limpiar filtros</button>
+        <div id="filterSidebarInner">
+          <div class="filter-sidebar__header">
+            <h2 class="filter-sidebar__title">FILTRAR POR</h2>
+            <div class="filter-sidebar__header-actions">
+              <button
+                type="button"
+                class="ceo-filter-pencil"
+                id="filterEditToggle"
+                title="Editar filtros (CEO)"
+                aria-label="Editar filtros"
+              >
+                ✎
+              </button>
+              <button type="button" class="filter-clear-btn" id="filterClearAll">Limpiar filtros</button>
+            </div>
           </div>
+          <div id="filterSidebarContent"></div>
         </div>
-        <div id="filterSidebarContent"></div>
       </aside>
 
       <!-- Columna derecha: buscador rápido + secciones de productos -->
@@ -456,6 +458,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=28"></script>
+  <script type="module" src="js/main.js?v=29"></script>
 </body>
 </html>

@@ -10,6 +10,7 @@ import { initCart } from './cart.js';
 import { initAuth } from './auth.js';
 import { initAnimations } from './animations.js';
 import { initThreeScene } from './scene3d.js';
+import { initWaterRipple } from './water-ripple.js';
 
 document.addEventListener('DOMContentLoaded', async () => {
   // 1. Cargar productos automáticos de Marcas/ y renderizar catálogo si estamos en catalogo.html
@@ -56,8 +57,9 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   });
 
-  // 5. Inicializar animaciones GSAP + ScrollTrigger + Lenis y escena 3D Three.js
+  // 5. Inicializar animaciones GSAP + ScrollTrigger + Lenis, escena 3D y efecto agua en portada
   const scroller = initAnimations();
+  initWaterRipple();
   initThreeScene();
 
   // 6. Navegación suave hacia anclas locales y menú móvil

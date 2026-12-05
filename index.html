@@ -15,10 +15,10 @@
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
   <!-- Estilos organizados -->
-  <link rel="stylesheet" href="css/tokens.css?v=27" />
-  <link rel="stylesheet" href="css/base.css?v=27" />
-  <link rel="stylesheet" href="css/sections.css?v=27" />
-  <link rel="stylesheet" href="css/cart.css?v=27" />
+  <link rel="stylesheet" href="css/tokens.css?v=29" />
+  <link rel="stylesheet" href="css/base.css?v=29" />
+  <link rel="stylesheet" href="css/sections.css?v=29" />
+  <link rel="stylesheet" href="css/cart.css?v=29" />
 </head>
 <body>
   <!-- Escenario 3D interactivo (Three.js + ScrollTrigger) -->
@@ -91,8 +91,10 @@
     >
       <div class="perfume-stage__ambient" aria-hidden="true"></div>
 
-      <!-- Escena fijada limpia estilo editorial -->
+      <!-- Escena fijada limpia estilo editorial con simulación de agua sobre degradado -->
       <div class="perfume-stage__viewport" id="perfumeStagePin">
+        <canvas id="waterRippleCanvas" class="water-canvas" aria-hidden="true"></canvas>
+
         <!-- Tipografía gigante única centrada detrás del frasco -->
         <div class="perfume-stage__bg-type" aria-hidden="true">
           <span class="bg-word bg-word--center" id="bgWordTop">CCORI ROSÉ</span>
@@ -228,6 +230,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=27"></script>
+  <script type="module" src="js/main.js?v=29"></script>
 </body>
 </html>

@@ -16,13 +16,17 @@ export function initAnimations() {
 
   gsap.registerPlugin(ScrollTrigger);
 
-  // 1. Scroll suave con Lenis sincronizado con GSAP ticker
+  // 1. Scroll suave profesional con Lenis sincronizado con GSAP ticker
   let lenis = null;
+  let sidebarLenis = null;
+
   if (Lenis) {
     lenis = new Lenis({
       autoRaf: false,
-      duration: 1.15,
+      lerp: 0.085,
       smoothWheel: true,
+      wheelMultiplier: 0.95,
+      touchMultiplier: 1.5,
       prevent: (node) => {
         if (node.closest?.('.modal-overlay.is-open, .cart-drawer.is-open, .filter-sidebar')) {
           return true;
@@ -43,8 +47,26 @@ export function initAnimations() {
     });
 
     lenis.on('scroll', ScrollTrigger.update);
+
+    // Instancia Lenis dedicada para el panel lateral de filtros (scroll interno sedoso)
+    const sidebarEl = document.getElementById('filterSidebar');
+    const sidebarInner = document.getElementById('filterSidebarInner');
+    if (sidebarEl && sidebarInner) {
+      sidebarLenis = new Lenis({
+        wrapper: sidebarEl,
+        content: sidebarInner,
+        eventsTarget: sidebarEl,
+        autoRaf: false,
+        lerp: 0.11,
+        smoothWheel: true,
+        wheelMultiplier: 0.95,
+      });
+    }
+
     gsap.ticker.add((time) => {
-      lenis.raf(time * 1000);
+      const ms = time * 1000;
+      lenis.raf(ms);
+      sidebarLenis?.raf(ms);
     });
     gsap.ticker.lagSmoothing(0);
   }
