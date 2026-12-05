@@ -858,14 +858,16 @@ body.is-ceo .ceo-filter-pencil {
   width: 34px;
   height: 34px;
   border-radius: 50%;
-  border: 1px solid rgba(181, 120, 125, 0.72);
-  background: var(--silver-metallic);
+  border: 1.5px solid transparent;
+  background:
+    linear-gradient(#fdf6f6, #fdf6f6) padding-box,
+    var(--silver-metallic) border-box;
   color: #141414;
   font-size: 0.95rem;
   font-weight: 600;
   align-items: center;
   justify-content: center;
-  box-shadow: 0 6px 16px rgba(20, 20, 20, 0.22);
+  box-shadow: 0 6px 16px rgba(20, 20, 20, 0.16);
   transition: transform 0.2s ease;
 }
 
