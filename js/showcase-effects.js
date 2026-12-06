@@ -20,11 +20,11 @@ const WORD_STYLES = {
     bot: 'rgba(166, 108, 60, 0.03)',
     glow: 'rgba(255, 240, 206, 0.88)',
   },
-  sparkle: {
+  aurora: {
     top: 'rgba(30, 96, 108, 0.58)',
     mid: 'rgba(47, 116, 128, 0.30)',
     bot: 'rgba(47, 116, 128, 0.03)',
-    glow: 'rgba(240, 255, 255, 0.82)',
+    glow: 'rgba(240, 255, 255, 0.88)',
   },
   fluid: {
     top: 'rgba(104, 66, 152, 0.56)',
@@ -373,9 +373,9 @@ export function initShowcaseEffects() {
       ctx.fillStyle = sg;
       ctx.fillRect(0, 0, w, h);
     } else if (fx === 'dotwave') {
-      // Matriz densa de puntos con física de resortes, tirones direccionales, vignette y escala dual (Calzado)
+      // Matriz densa con física de resortes, tirones, estiramiento direccional y letras reactivas (Calzado)
       drawInteractiveWord(s, px, py, activeStrength);
-      const spacing = w < 640 ? 18 : 16;
+      const spacing = w < 640 ? 22 : 21;
       const baseR = 1.25;
       const influenceR = w < 640 ? 165 : 220;
       const influenceSq = influenceR * influenceR;
@@ -389,6 +389,8 @@ export function initShowcaseEffects() {
       s.prevPx = px;
       s.prevPy = py;
       s.smoothSpeed = (s.smoothSpeed || 0) + (Math.min(curSpeed, 48) - (s.smoothSpeed || 0)) * 0.075;
+      s.curVx *= 0.85;
+      s.curVy *= 0.85;
 
       const cols = Math.ceil(w / spacing);
       const rows = Math.ceil(h / spacing);
@@ -420,86 +422,69 @@ export function initShowcaseEffects() {
         if (dSq < influenceSq && (s.hover || s.pressed)) {
           const d = Math.sqrt(dSq);
           prox = 1 - d / influenceR;
-          // Tirón direccional en la dirección del movimiento del cursor
           pt.vx += mvx * prox * pullStrength * (1 + s.pressEnergy * 0.5);
           pt.vy += mvy * prox * pullStrength * (1 + s.pressEnergy * 0.5);
         }
 
-        // Física de resorte hacia el origen
         pt.vx = (pt.vx + (pt.ox - pt.x) * stiffness) * damping;
         pt.vy = (pt.vy + (pt.oy - pt.y) * stiffness) * damping;
         pt.x += pt.vx;
         pt.y += pt.vy;
 
-        // Máscara radial sutil (vignette) para dar sensación de esfera/volumen
         const edgeDist = Math.hypot(pt.ox - cx0, pt.oy - cy0);
         const vignette = Math.max(0.14, 1 - Math.pow(edgeDist / maxDim, 1.55));
 
-        // Escala dual: tamaño medio en reposo sobre el cursor + pico en movimiento rápido
         const restBoost = prox * 1.35;
-        const speedBoost = prox * speedFactor * 2.4;
+        const speedBoost = prox * speedFactor * 2.3;
         const radius = baseR + restBoost + speedBoost;
 
-        // Color base arena/bronce tenue -> dorado luminoso activo
         const activeMix = Math.min(1, prox * (0.65 + speedFactor * 0.55));
         const rCol = Math.round(138 + (218 - 138) * activeMix);
         const gCol = Math.round(84 + (148 - 84) * activeMix);
         const bCol = Math.round(42 + (68 - 42) * activeMix);
         const alpha = (0.18 + activeMix * 0.68) * vignette;
 
+        // Estiramiento direccional de unos milisegundos según su velocidad antes de volver a círculo
+        const velMag = Math.hypot(pt.vx, pt.vy);
         ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha})`;
-        ctx.beginPath();
-        ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
-        ctx.fill();
-      }
-    } else if (fx === 'sparkle') {
-      // 06 · Destellos (Accesorios — brillos dorados y turquesa que huyen y vuelven al cursor/dedo)
-      drawInteractiveWord(s, px, py, activeStrength);
-      if (!s.stars) {
-        s.stars = Array.from({ length: w < 640 ? 34 : 52 }, () => {
-          const x = Math.random();
-          const y = Math.random();
-          return { x, y, bx: x, by: y, r: 1.4 + Math.random() * 3.2, a: 0.35 + Math.random() * 0.55, vx: 0, vy: 0, ph: Math.random() * 6, gold: Math.random() < 0.45 };
-        });
-      }
-      s.stars.forEach((p) => {
-        const x = p.x * w;
-        const y = p.y * h;
-        const dx = x - px;
-        const dy = y - py;
-        const d = Math.hypot(dx, dy);
-        if ((s.hover || s.pressed) && d < 150) {
-          p.vx += (dx / (d + 8)) * 0.0034 * (1 + s.pressEnergy);
-          p.vy += (dy / (d + 8)) * 0.0034 * (1 + s.pressEnergy);
-        }
-        p.vx += (p.bx - p.x) * 0.014;
-        p.vy += (p.by - p.y) * 0.014;
-        p.vx *= 0.88;
-        p.vy *= 0.88;
-        p.x += p.vx;
-        p.y += p.vy;
-        const tw = 0.55 + 0.45 * Math.sin(s.t * 2.2 + p.ph);
-        const rx = p.x * w;
-        const ry = p.y * h;
-        const col = p.gold ? '214, 164, 74' : '47, 116, 128';
-        const g = ctx.createRadialGradient(rx, ry, 0, rx, ry, p.r * 3);
-        g.addColorStop(0, `rgba(${col}, ${p.a * tw})`);
-        g.addColorStop(1, `rgba(${col}, 0)`);
-        ctx.fillStyle = g;
-        ctx.beginPath();
-        ctx.arc(rx, ry, p.r * 3, 0, Math.PI * 2);
-        ctx.fill();
-        if (p.r > 3) {
-          ctx.strokeStyle = `rgba(${col}, ${p.a * tw * 0.8})`;
-          ctx.lineWidth = 1;
+        if (velMag > 0.25) {
+          const stretch = 1 + Math.min(2.1, velMag * 0.24);
+          const ang = Math.atan2(pt.vy, pt.vx);
           ctx.beginPath();
-          ctx.moveTo(rx - p.r * 3, ry);
-          ctx.lineTo(rx + p.r * 3, ry);
-          ctx.moveTo(rx, ry - p.r * 3);
-          ctx.lineTo(rx, ry + p.r * 3);
-          ctx.stroke();
+          ctx.ellipse(pt.x, pt.y, radius * stretch, radius / Math.sqrt(stretch), ang, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+          ctx.fill();
         }
+      }
+    } else if (fx === 'aurora') {
+      // Aurora Boreal fluida adaptada a turquesa/menta/dorado con letras reactivas (Accesorios)
+      const boost = (s.hover || s.pressed ? 1 : 0.45) + s.pressEnergy * 0.6;
+      const blobs = [
+        { x: px, y: py, r: Math.min(w, h) * 0.42, c: `rgba(116, 212, 206, ${0.34 * boost})` },
+        {
+          x: w * 0.28 + Math.sin(s.t * 0.85) * w * 0.14 + (px - w * 0.5) * 0.22,
+          y: h * 0.36 + Math.cos(s.t * 0.75) * h * 0.1,
+          r: Math.min(w, h) * 0.46,
+          c: `rgba(47, 116, 128, ${0.26 * boost})`,
+        },
+        {
+          x: w * 0.72 + Math.cos(s.t * 0.7) * w * 0.12 - (px - w * 0.5) * 0.15,
+          y: h * 0.62 + Math.sin(s.t * 0.8) * h * 0.12,
+          r: Math.min(w, h) * 0.44,
+          c: `rgba(214, 164, 74, ${0.22 * boost})`,
+        },
+      ];
+      blobs.forEach((b) => {
+        const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
+        g.addColorStop(0, b.c);
+        g.addColorStop(1, 'rgba(227, 241, 242, 0)');
+        ctx.fillStyle = g;
+        ctx.fillRect(0, 0, w, h);
       });
+      drawInteractiveWord(s, px, py, activeStrength);
     } else if (fx === 'silk') {
       // React Bits · Threads / Seda Ondulante mejorada (Ropa — Hilos de seda en verde salvia y brillo perla)
       drawInteractiveWord(s, px, py, activeStrength);
