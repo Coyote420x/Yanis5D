@@ -2246,6 +2246,15 @@ body.is-ceo .ceo-card-tools {
     padding: 5.2rem 0 2rem;
   }
 
+  .perfume-stage__bg-type,
+  .perfume-stage__center {
+    top: 41%;
+    transform: translateY(-50%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
   .bg-word {
     font-size: clamp(2.35rem, 12.2vw, 5.5rem);
     letter-spacing: 0.04em;

@@ -169,15 +169,16 @@ export function initColorBends(canvas) {
     flatColors[idx * 3 + 2] = b;
   });
 
+  const isMobile = window.innerWidth <= 720;
   const CFG = {
     rotation: 90,
     autoRotate: 0,
     speed: 0.2,
-    scale: 1.0,
+    scale: isMobile ? 0.72 : 1.0,
     frequency: 1.0,
     warpStrength: 1.0,
-    mouseInfluence: 1.0,
-    parallax: 0.5,
+    mouseInfluence: isMobile ? 1.25 : 1.0,
+    parallax: isMobile ? 0.65 : 0.5,
     noise: 0.08,
     iterations: 1,
     intensity: 0.92,
@@ -215,7 +216,14 @@ export function initColorBends(canvas) {
   const onResize = () => resize();
   const onVisChange = () => { isPageHidden = document.hidden; };
 
+  const onTouch = (e) => {
+    const t = e.touches?.[0];
+    if (t) onPointerMove({ clientX: t.clientX, clientY: t.clientY });
+  };
+
   window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('touchstart', onTouch, { passive: true });
+  window.addEventListener('touchmove', onTouch, { passive: true });
   window.addEventListener('resize', onResize, { passive: true });
   document.addEventListener('visibilitychange', onVisChange);
 
@@ -277,6 +285,8 @@ export function initColorBends(canvas) {
   return () => {
     cancelAnimationFrame(raf);
     window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('touchstart', onTouch);
+    window.removeEventListener('touchmove', onTouch);
     window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVisChange);
     ro.disconnect();

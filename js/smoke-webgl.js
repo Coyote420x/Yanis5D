@@ -366,13 +366,14 @@ export function initSmokeWebGL(canvas) {
     delete domWord.dataset.renderedInWater;
   }
 
+  const isMobile = window.innerWidth <= 720;
   // Configuración fiel a Micro Slats (Preset Swell) adaptada a Hogar (Azul Noche / Hielo)
   const CFG = {
     slatWidth: 10,
     slatHeight: 25,
     gap: 3,
     roundness: 0.75,
-    scale: 1.5,
+    scale: isMobile ? 1.15 : 1.5,
     speed: 0.6,
     direction: 250,
     chop: 0.55,
@@ -381,8 +382,8 @@ export function initSmokeWebGL(canvas) {
     contrast: 1.22,
     perspective: 0.55,
     fog: 0.55,
-    cursorStrength: 0.85,
-    cursorSize: 40,
+    cursorStrength: isMobile ? 1.15 : 0.85,
+    cursorSize: isMobile ? 56 : 40,
     swirl: 0.25,
     trail: 1.4,
     lean: 0.0,
@@ -558,7 +559,14 @@ export function initSmokeWebGL(canvas) {
   const onResize = () => resize();
   const onVisChange = () => { isPageHidden = document.hidden; };
 
+  const onTouch = (e) => {
+    const t = e.touches?.[0];
+    if (t) onPointerMove({ clientX: t.clientX, clientY: t.clientY });
+  };
+
   window.addEventListener('pointermove', onPointerMove, { passive: true });
+  window.addEventListener('touchstart', onTouch, { passive: true });
+  window.addEventListener('touchmove', onTouch, { passive: true });
   window.addEventListener('pointerdown', onPointerDown, { passive: true });
   window.addEventListener('resize', onResize, { passive: true });
   document.addEventListener('visibilitychange', onVisChange);
@@ -687,6 +695,8 @@ export function initSmokeWebGL(canvas) {
   return () => {
     cancelAnimationFrame(raf);
     window.removeEventListener('pointermove', onPointerMove);
+    window.removeEventListener('touchstart', onTouch);
+    window.removeEventListener('touchmove', onTouch);
     window.removeEventListener('pointerdown', onPointerDown);
     window.removeEventListener('resize', onResize);
     document.removeEventListener('visibilitychange', onVisChange);
