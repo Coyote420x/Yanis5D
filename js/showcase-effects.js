@@ -8,23 +8,23 @@
  */
 
 const WORD_STYLES = {
-  fireslats: {
+  aurora: {
     top: 'rgba(246, 218, 218, 0.56)',
     mid: 'rgba(226, 168, 172, 0.28)',
     bot: 'rgba(226, 168, 172, 0.03)',
-    glow: 'rgba(255, 224, 185, 0.9)',
+    glow: 'rgba(210, 245, 255, 0.9)',
   },
-  dotwave: {
+  paperplanes: {
     top: 'rgba(134, 80, 38, 0.58)',
     mid: 'rgba(166, 108, 60, 0.30)',
     bot: 'rgba(166, 108, 60, 0.03)',
     glow: 'rgba(255, 240, 206, 0.88)',
   },
-  aurora: {
+  dotwave: {
     top: 'rgba(30, 96, 108, 0.58)',
     mid: 'rgba(47, 116, 128, 0.30)',
     bot: 'rgba(47, 116, 128, 0.03)',
-    glow: 'rgba(240, 255, 255, 0.88)',
+    glow: 'rgba(240, 255, 255, 0.9)',
   },
   fluid: {
     top: 'rgba(104, 66, 152, 0.56)',
@@ -281,11 +281,97 @@ export function initShowcaseEffects() {
         ox = pushX + (dx / (dist + 30)) * inf * 8;
         oy = pushY + (dy / (dist + 30)) * inf * 8;
         sc = 1 + inf * 0.1;
+      } else if (fx === 'paperplanes') {
+        ox = Math.sin(s.t * 1.8 + idx * 0.5) * (3 + inf * 10) + (s.curVx || 0) * inf * 0.25;
+        oy = Math.cos(s.t * 1.5 + idx * 0.6) * (3 + inf * 9);
+        sc = 1 + inf * 0.08;
       } else if (fx === 'dotwave') {
         ox = (dx / (dist + 26)) * inf * 12 + (s.curVx || 0) * inf * 0.45;
         oy = (dy / (dist + 26)) * inf * 12 + (s.curVy || 0) * inf * 0.45;
         sc = 1 + inf * 0.09;
-      } else if (fx === 'aurora') {
+      } else if (fx === 'paperplanes') {
+      // Líneas punteadas aleatorias tipo avioncito de papel empujadas por el viento del cursor (Calzado)
+      drawInteractiveWord(s, px, py, activeStrength);
+      if (!s.planes) {
+        const spawnPlane = (fromCursor = false) => {
+          const leftToRight = Math.random() < 0.5;
+          const startX = fromCursor ? px : leftToRight ? -40 : w + 40;
+          const startY = fromCursor ? py : h * (0.15 + Math.random() * 0.7);
+          const ang = fromCursor
+            ? (Math.random() - 0.5) * Math.PI * 1.4
+            : leftToRight
+              ? (Math.random() - 0.5) * 0.5
+              : Math.PI + (Math.random() - 0.5) * 0.5;
+          const speed = 2.6 + Math.random() * 2.4;
+          return {
+            x: startX,
+            y: startY,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed,
+            pts: [],
+            life: 1,
+          };
+        };
+        s.spawnPlane = spawnPlane;
+        s.planes = [spawnPlane(false), spawnPlane(false), spawnPlane(false)];
+      }
+
+      if ((s.moved || s.pressed) && s.t - (s.lastPlane || 0) > 0.22) {
+        s.lastPlane = s.t;
+        if (s.planes.length < 7) s.planes.push(s.spawnPlane(true));
+      } else if (s.planes.length < 3 && Math.random() < 0.04) {
+        s.planes.push(s.spawnPlane(false));
+      }
+
+      for (let i = s.planes.length - 1; i >= 0; i--) {
+        const pl = s.planes[i];
+        // Viento del cursor empuja ligeramente la trayectoria
+        const dx = pl.x - px;
+        const dy = pl.y - py;
+        const d = Math.hypot(dx, dy);
+        if ((s.hover || s.pressed) && d < 170) {
+          pl.vx += (dx / (d + 20)) * 0.14 + (s.curVx || 0) * 0.008;
+          pl.vy += (dy / (d + 20)) * 0.14 + (s.curVy || 0) * 0.008;
+        }
+        pl.x += pl.vx;
+        pl.y += pl.vy + Math.sin(s.t * 2.5 + i) * 0.45;
+        pl.pts.push({ x: pl.x, y: pl.y });
+        if (pl.pts.length > 42) pl.pts.shift();
+
+        // Dibujar línea punteada + pequeño avioncito en la punta
+        if (pl.pts.length > 2) {
+          ctx.save();
+          ctx.setLineDash([6, 7]);
+          ctx.strokeStyle = 'rgba(138, 84, 42, 0.48)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          pl.pts.forEach((pt, k) => {
+            if (k === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const ang = Math.atan2(pl.vy, pl.vx);
+          ctx.translate(pl.x, pl.y);
+          ctx.rotate(ang);
+          ctx.fillStyle = 'rgba(120, 70, 32, 0.72)';
+          ctx.beginPath();
+          ctx.moveTo(9, 0);
+          ctx.lineTo(-6, -4.5);
+          ctx.lineTo(-3, 0);
+          ctx.lineTo(-6, 4.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (pl.x < -120 || pl.x > w + 120 || pl.y < -120 || pl.y > h + 120) {
+          s.planes.splice(i, 1);
+        }
+      }
+      s.moved = false;
+    } else if (fx === 'aurora') {
         ox = Math.sin(s.t * 1.9 + idx * 0.55) * (4 + inf * 12);
         oy = Math.cos(s.t * 1.6 + idx * 0.65) * (4 + inf * 11) + (dy / (dist + 34)) * inf * 10;
         sc = 1 + inf * 0.08;
@@ -485,9 +571,9 @@ export function initShowcaseEffects() {
         const radius = baseR + restBoost + speedBoost;
 
         const activeMix = Math.min(1, prox * (0.65 + speedFactor * 0.55));
-        const rCol = Math.round(138 + (218 - 138) * activeMix);
-        const gCol = Math.round(84 + (148 - 84) * activeMix);
-        const bCol = Math.round(42 + (68 - 42) * activeMix);
+        const rCol = Math.round(30 + (20 - 30) * activeMix);
+        const gCol = Math.round(96 + (168 - 96) * activeMix);
+        const bCol = Math.round(108 + (182 - 108) * activeMix);
         const alpha = (0.18 + activeMix * 0.68) * vignette;
 
         // Estiramiento direccional de unos milisegundos según su velocidad antes de volver a círculo
@@ -505,6 +591,88 @@ export function initShowcaseEffects() {
           ctx.fill();
         }
       }
+    } else if (fx === 'paperplanes') {
+      // Líneas punteadas aleatorias tipo avioncito de papel empujadas por el viento del cursor (Calzado)
+      drawInteractiveWord(s, px, py, activeStrength);
+      if (!s.planes) {
+        const spawnPlane = (fromCursor = false) => {
+          const leftToRight = Math.random() < 0.5;
+          const startX = fromCursor ? px : leftToRight ? -40 : w + 40;
+          const startY = fromCursor ? py : h * (0.15 + Math.random() * 0.7);
+          const ang = fromCursor
+            ? (Math.random() - 0.5) * Math.PI * 1.4
+            : leftToRight
+              ? (Math.random() - 0.5) * 0.5
+              : Math.PI + (Math.random() - 0.5) * 0.5;
+          const speed = 2.6 + Math.random() * 2.4;
+          return {
+            x: startX,
+            y: startY,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed,
+            pts: [],
+            life: 1,
+          };
+        };
+        s.spawnPlane = spawnPlane;
+        s.planes = [spawnPlane(false), spawnPlane(false), spawnPlane(false)];
+      }
+
+      if ((s.moved || s.pressed) && s.t - (s.lastPlane || 0) > 0.22) {
+        s.lastPlane = s.t;
+        if (s.planes.length < 7) s.planes.push(s.spawnPlane(true));
+      } else if (s.planes.length < 3 && Math.random() < 0.04) {
+        s.planes.push(s.spawnPlane(false));
+      }
+
+      for (let i = s.planes.length - 1; i >= 0; i--) {
+        const pl = s.planes[i];
+        // Viento del cursor empuja ligeramente la trayectoria
+        const dx = pl.x - px;
+        const dy = pl.y - py;
+        const d = Math.hypot(dx, dy);
+        if ((s.hover || s.pressed) && d < 170) {
+          pl.vx += (dx / (d + 20)) * 0.14 + (s.curVx || 0) * 0.008;
+          pl.vy += (dy / (d + 20)) * 0.14 + (s.curVy || 0) * 0.008;
+        }
+        pl.x += pl.vx;
+        pl.y += pl.vy + Math.sin(s.t * 2.5 + i) * 0.45;
+        pl.pts.push({ x: pl.x, y: pl.y });
+        if (pl.pts.length > 42) pl.pts.shift();
+
+        // Dibujar línea punteada + pequeño avioncito en la punta
+        if (pl.pts.length > 2) {
+          ctx.save();
+          ctx.setLineDash([6, 7]);
+          ctx.strokeStyle = 'rgba(138, 84, 42, 0.48)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          pl.pts.forEach((pt, k) => {
+            if (k === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const ang = Math.atan2(pl.vy, pl.vx);
+          ctx.translate(pl.x, pl.y);
+          ctx.rotate(ang);
+          ctx.fillStyle = 'rgba(120, 70, 32, 0.72)';
+          ctx.beginPath();
+          ctx.moveTo(9, 0);
+          ctx.lineTo(-6, -4.5);
+          ctx.lineTo(-3, 0);
+          ctx.lineTo(-6, 4.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (pl.x < -120 || pl.x > w + 120 || pl.y < -120 || pl.y > h + 120) {
+          s.planes.splice(i, 1);
+        }
+      }
+      s.moved = false;
     } else if (fx === 'aurora') {
       // Aurora Boreal fluida adaptada a turquesa/menta/dorado con letras reactivas (Accesorios)
       const boost = (s.hover || s.pressed ? 1 : 0.45) + s.pressEnergy * 0.6;
@@ -548,11 +716,97 @@ export function initShowcaseEffects() {
         ox = pushX + (dx / (dist + 30)) * inf * 8;
         oy = pushY + (dy / (dist + 30)) * inf * 8;
         sc = 1 + inf * 0.1;
+      } else if (fx === 'paperplanes') {
+        ox = Math.sin(s.t * 1.8 + idx * 0.5) * (3 + inf * 10) + (s.curVx || 0) * inf * 0.25;
+        oy = Math.cos(s.t * 1.5 + idx * 0.6) * (3 + inf * 9);
+        sc = 1 + inf * 0.08;
       } else if (fx === 'dotwave') {
         ox = (dx / (dist + 26)) * inf * 12 + (s.curVx || 0) * inf * 0.45;
         oy = (dy / (dist + 26)) * inf * 12 + (s.curVy || 0) * inf * 0.45;
         sc = 1 + inf * 0.09;
-      } else if (fx === 'aurora') {
+      } else if (fx === 'paperplanes') {
+      // Líneas punteadas aleatorias tipo avioncito de papel empujadas por el viento del cursor (Calzado)
+      drawInteractiveWord(s, px, py, activeStrength);
+      if (!s.planes) {
+        const spawnPlane = (fromCursor = false) => {
+          const leftToRight = Math.random() < 0.5;
+          const startX = fromCursor ? px : leftToRight ? -40 : w + 40;
+          const startY = fromCursor ? py : h * (0.15 + Math.random() * 0.7);
+          const ang = fromCursor
+            ? (Math.random() - 0.5) * Math.PI * 1.4
+            : leftToRight
+              ? (Math.random() - 0.5) * 0.5
+              : Math.PI + (Math.random() - 0.5) * 0.5;
+          const speed = 2.6 + Math.random() * 2.4;
+          return {
+            x: startX,
+            y: startY,
+            vx: Math.cos(ang) * speed,
+            vy: Math.sin(ang) * speed,
+            pts: [],
+            life: 1,
+          };
+        };
+        s.spawnPlane = spawnPlane;
+        s.planes = [spawnPlane(false), spawnPlane(false), spawnPlane(false)];
+      }
+
+      if ((s.moved || s.pressed) && s.t - (s.lastPlane || 0) > 0.22) {
+        s.lastPlane = s.t;
+        if (s.planes.length < 7) s.planes.push(s.spawnPlane(true));
+      } else if (s.planes.length < 3 && Math.random() < 0.04) {
+        s.planes.push(s.spawnPlane(false));
+      }
+
+      for (let i = s.planes.length - 1; i >= 0; i--) {
+        const pl = s.planes[i];
+        // Viento del cursor empuja ligeramente la trayectoria
+        const dx = pl.x - px;
+        const dy = pl.y - py;
+        const d = Math.hypot(dx, dy);
+        if ((s.hover || s.pressed) && d < 170) {
+          pl.vx += (dx / (d + 20)) * 0.14 + (s.curVx || 0) * 0.008;
+          pl.vy += (dy / (d + 20)) * 0.14 + (s.curVy || 0) * 0.008;
+        }
+        pl.x += pl.vx;
+        pl.y += pl.vy + Math.sin(s.t * 2.5 + i) * 0.45;
+        pl.pts.push({ x: pl.x, y: pl.y });
+        if (pl.pts.length > 42) pl.pts.shift();
+
+        // Dibujar línea punteada + pequeño avioncito en la punta
+        if (pl.pts.length > 2) {
+          ctx.save();
+          ctx.setLineDash([6, 7]);
+          ctx.strokeStyle = 'rgba(138, 84, 42, 0.48)';
+          ctx.lineWidth = 1.6;
+          ctx.beginPath();
+          pl.pts.forEach((pt, k) => {
+            if (k === 0) ctx.moveTo(pt.x, pt.y);
+            else ctx.lineTo(pt.x, pt.y);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          const ang = Math.atan2(pl.vy, pl.vx);
+          ctx.translate(pl.x, pl.y);
+          ctx.rotate(ang);
+          ctx.fillStyle = 'rgba(120, 70, 32, 0.72)';
+          ctx.beginPath();
+          ctx.moveTo(9, 0);
+          ctx.lineTo(-6, -4.5);
+          ctx.lineTo(-3, 0);
+          ctx.lineTo(-6, 4.5);
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        if (pl.x < -120 || pl.x > w + 120 || pl.y < -120 || pl.y > h + 120) {
+          s.planes.splice(i, 1);
+        }
+      }
+      s.moved = false;
+    } else if (fx === 'aurora') {
         ox = Math.sin(s.t * 1.9 + idx * 0.55) * (4 + inf * 12);
         oy = Math.cos(s.t * 1.6 + idx * 0.65) * (4 + inf * 11) + (dy / (dist + 34)) * inf * 10;
         sc = 1 + inf * 0.08;
