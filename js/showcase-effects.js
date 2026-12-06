@@ -373,31 +373,84 @@ export function initShowcaseEffects() {
       ctx.fillStyle = sg;
       ctx.fillRect(0, 0, w, h);
     } else if (fx === 'dotwave') {
-      // Campo de puntos en onda 3D React Bits (Calzado — sobre Arena Dorado)
+      // Matriz densa de puntos con física de resortes, tirones direccionales, vignette y escala dual (Calzado)
       drawInteractiveWord(s, px, py, activeStrength);
-      const cols = w < 640 ? 16 : 26;
-      const rows = w < 640 ? 12 : 16;
-      const radSq = (w < 640 ? 200 : 300) ** 2;
-      const boost = (s.hover || s.pressed ? 1 : 0.3) + s.pressEnergy * 0.65;
-      for (let r = 0; r < rows; r++) {
-        const ny = (r + 0.5) / rows;
-        const baseY = ny * h;
-        for (let c = 0; c < cols; c++) {
-          const nx = (c + 0.5) / cols;
-          const baseX = nx * w;
-          const dx = baseX - px;
-          const dy = baseY - py;
-          const dSq = dx * dx + dy * dy;
-          const inf = Math.exp(-dSq / radSq) * boost;
-          const wave = Math.sin(nx * 5 - s.t * 1.6 + ny * 3) * 8 + Math.sin(Math.sqrt(dSq) * 0.035 - s.t * 3.5) * 10 * inf;
-          const x = baseX + (dx / (Math.sqrt(dSq) + 30)) * inf * 12;
-          const y = baseY + wave;
-          const sz = 1.4 + inf * 3.0;
-          ctx.fillStyle = `rgba(138, 84, 42, ${0.14 + Math.min(0.68, inf * 0.62)})`;
-          ctx.beginPath();
-          ctx.arc(x, y, sz, 0, Math.PI * 2);
-          ctx.fill();
+      const spacing = w < 640 ? 18 : 16;
+      const baseR = 1.25;
+      const influenceR = w < 640 ? 115 : 145;
+      const influenceSq = influenceR * influenceR;
+      const stiffness = 0.085;
+      const damping = 0.82;
+      const pullStrength = 0.42;
+
+      const curSpeed = Math.hypot(px - (s.prevPx ?? px), py - (s.prevPy ?? py));
+      const mvx = px - (s.prevPx ?? px);
+      const mvy = py - (s.prevPy ?? py);
+      s.prevPx = px;
+      s.prevPy = py;
+      s.smoothSpeed = (s.smoothSpeed || 0) + (Math.min(curSpeed, 42) - (s.smoothSpeed || 0)) * 0.14;
+
+      const cols = Math.ceil(w / spacing);
+      const rows = Math.ceil(h / spacing);
+      if (!s.springGrid || s.springCols !== cols || s.springRows !== rows) {
+        s.springCols = cols;
+        s.springRows = rows;
+        s.springGrid = [];
+        for (let r = 0; r < rows; r++) {
+          const oy = (r + 0.5) * spacing;
+          for (let c = 0; c < cols; c++) {
+            const ox = (c + 0.5) * spacing;
+            s.springGrid.push({ ox, oy, x: ox, y: oy, vx: 0, vy: 0 });
+          }
         }
+      }
+
+      const speedFactor = Math.min(1, (s.smoothSpeed || 0) / 22);
+      const maxDim = Math.max(w, h) * 0.56;
+      const cx0 = w * 0.5;
+      const cy0 = h * 0.5;
+
+      for (let i = 0; i < s.springGrid.length; i++) {
+        const pt = s.springGrid[i];
+        const dx = pt.x - px;
+        const dy = pt.y - py;
+        const dSq = dx * dx + dy * dy;
+        let prox = 0;
+
+        if (dSq < influenceSq && (s.hover || s.pressed)) {
+          const d = Math.sqrt(dSq);
+          prox = 1 - d / influenceR;
+          // Tirón direccional en la dirección del movimiento del cursor
+          pt.vx += mvx * prox * pullStrength * (1 + s.pressEnergy * 0.5);
+          pt.vy += mvy * prox * pullStrength * (1 + s.pressEnergy * 0.5);
+        }
+
+        // Física de resorte hacia el origen
+        pt.vx = (pt.vx + (pt.ox - pt.x) * stiffness) * damping;
+        pt.vy = (pt.vy + (pt.oy - pt.y) * stiffness) * damping;
+        pt.x += pt.vx;
+        pt.y += pt.vy;
+
+        // Máscara radial sutil (vignette) para dar sensación de esfera/volumen
+        const edgeDist = Math.hypot(pt.ox - cx0, pt.oy - cy0);
+        const vignette = Math.max(0.14, 1 - Math.pow(edgeDist / maxDim, 1.55));
+
+        // Escala dual: tamaño medio en reposo sobre el cursor + pico en movimiento rápido
+        const restBoost = prox * 1.35;
+        const speedBoost = prox * speedFactor * 2.4;
+        const radius = baseR + restBoost + speedBoost;
+
+        // Color base arena/bronce tenue -> dorado luminoso activo
+        const activeMix = Math.min(1, prox * (0.65 + speedFactor * 0.55));
+        const rCol = Math.round(138 + (218 - 138) * activeMix);
+        const gCol = Math.round(84 + (148 - 84) * activeMix);
+        const bCol = Math.round(42 + (68 - 42) * activeMix);
+        const alpha = (0.18 + activeMix * 0.68) * vignette;
+
+        ctx.fillStyle = `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha})`;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+        ctx.fill();
       }
     } else if (fx === 'sparkle') {
       // 06 · Destellos (Accesorios — brillos dorados y turquesa que huyen y vuelven al cursor/dedo)
