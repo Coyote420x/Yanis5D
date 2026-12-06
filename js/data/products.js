@@ -574,12 +574,12 @@ export const CATEGORIES = [
     layout: 'grid',
     transition: 'stack',
     theme: {
-      bg: '#F3E6D6',
-      text: '#2C2119',
-      accent: '#A86E44',
-      pillBg: 'rgba(247, 235, 219, 0.86)',
-      pillBorder: 'rgba(168, 110, 68, 0.24)',
-      isDark: false,
+      bg: '#121622',
+      text: '#FAF5F4',
+      accent: '#E2A8AC',
+      pillBg: 'rgba(20, 25, 39, 0.88)',
+      pillBorder: 'rgba(226, 168, 172, 0.24)',
+      isDark: true,
     },
     products: [
       {
@@ -717,12 +717,12 @@ export const CATEGORIES = [
     layout: 'grid',
     transition: 'contrast',
     theme: {
-      bg: '#121622',
-      text: '#FAF5F4',
-      accent: '#E2A8AC',
-      pillBg: 'rgba(20, 25, 39, 0.88)',
-      pillBorder: 'rgba(226, 168, 172, 0.24)',
-      isDark: true,
+      bg: '#F3E6D6',
+      text: '#2C2119',
+      accent: '#A86E44',
+      pillBg: 'rgba(247, 235, 219, 0.86)',
+      pillBorder: 'rgba(168, 110, 68, 0.24)',
+      isDark: false,
     },
     products: [
       {

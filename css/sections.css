@@ -258,25 +258,21 @@
   background-clip: text;
 }
 
-/* Contraste oscuro editorial para 05 · Calzado */
-.showcase-card--calzado {
+/* Contraste oscuro editorial para cartas oscuras (03 · Hogar) */
+.showcase-card--dark {
   color: var(--rg-pearl);
   box-shadow: 0 -28px 80px rgba(10, 5, 7, 0.45);
 }
 
-.showcase-card--calzado .showcase-card__index {
-  color: var(--rg-blush);
-}
-
-.showcase-card--calzado .stage-caption__text {
+.showcase-card--dark .stage-caption__text {
   color: rgba(250, 245, 244, 0.78);
 }
 
-.showcase-card--calzado .stage-caption__text strong {
+.showcase-card--dark .stage-caption__text strong {
   color: var(--rg-pearl);
 }
 
-.showcase-card--calzado .showcase-hero-img {
+.showcase-card--dark .showcase-hero-img {
   filter: drop-shadow(0 30px 48px rgba(0, 0, 0, 0.52));
 }
 

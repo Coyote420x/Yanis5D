@@ -19,10 +19,10 @@
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
   <!-- Estilos organizados -->
-  <link rel="stylesheet" href="css/tokens.css?v=46" />
-  <link rel="stylesheet" href="css/base.css?v=46" />
-  <link rel="stylesheet" href="css/sections.css?v=46" />
-  <link rel="stylesheet" href="css/cart.css?v=46" />
+  <link rel="stylesheet" href="css/tokens.css?v=47" />
+  <link rel="stylesheet" href="css/base.css?v=47" />
+  <link rel="stylesheet" href="css/sections.css?v=47" />
+  <link rel="stylesheet" href="css/cart.css?v=47" />
 </head>
 <body>
   <!-- Escenario 3D interactivo (Three.js + ScrollTrigger) -->
@@ -203,22 +203,22 @@
         </section>
       </div>
 
-      <!-- 03 · HOGAR (Efecto 09 · Caústicas de Luz) -->
+      <!-- 03 · HOGAR (Fondo Azul Noche + Efecto Fuego Fluido sin cuadritos) -->
       <div class="showcase-slot" style="--card-index: 3;" data-slot-index="2">
         <section
-          class="showcase-card showcase-card--hogar"
+          class="showcase-card showcase-card--hogar showcase-card--dark"
           id="hogar"
           style="--card-index: 3;"
           data-card-index="2"
-          data-theme-bg="#F3E6D6"
-          data-theme-text="#2C2119"
-          data-theme-accent="#A86E44"
-          data-theme-pill-bg="rgba(247, 235, 219, 0.84)"
-          data-theme-pill-border="rgba(168, 110, 68, 0.24)"
-          data-theme-dark="false"
+          data-theme-bg="#121622"
+          data-theme-text="#FAF5F4"
+          data-theme-accent="#E2A8AC"
+          data-theme-pill-bg="rgba(20, 25, 39, 0.86)"
+          data-theme-pill-border="rgba(226, 168, 172, 0.24)"
+          data-theme-dark="true"
         >
-          <div class="showcase-card__ambient showcase-card__ambient--hogar" aria-hidden="true"></div>
-          <canvas class="showcase-fx-canvas" data-fx="lightrays" data-word="HOGAR" aria-hidden="true"></canvas>
+          <div class="showcase-card__ambient showcase-card__ambient--calzado" aria-hidden="true"></div>
+          <canvas class="showcase-fx-canvas" data-fx="fireslats" data-word="HOGAR" aria-hidden="true"></canvas>
 
           <div class="perfume-stage__viewport showcase-card__viewport">
             <div class="perfume-stage__bg-type" aria-hidden="true">
@@ -246,7 +246,7 @@
               </div>
 
               <div class="perfume-stage__cta">
-                <a href="catalogo.html#hogar" class="pill-cta pill-cta--hogar">
+                <a href="catalogo.html#hogar" class="pill-cta pill-cta--light">
                   <span class="pill-cta__text">Ver hogar</span>
                   <span class="pill-cta__circle" aria-hidden="true">→</span>
                 </a>
@@ -309,22 +309,22 @@
         </section>
       </div>
 
-      <!-- 05 · CALZADO (Efecto RippleGrid React Bits) -->
+      <!-- 05 · CALZADO (Fondo Arena Dorado + Ondas de Puntos 3D React Bits) -->
       <div class="showcase-slot" style="--card-index: 5;" data-slot-index="4">
         <section
           class="showcase-card showcase-card--calzado"
           id="calzado"
           style="--card-index: 5;"
           data-card-index="4"
-          data-theme-bg="#121622"
-          data-theme-text="#FAF5F4"
-          data-theme-accent="#E2A8AC"
-          data-theme-pill-bg="rgba(20, 25, 39, 0.86)"
-          data-theme-pill-border="rgba(226, 168, 172, 0.24)"
-          data-theme-dark="true"
+          data-theme-bg="#F3E6D6"
+          data-theme-text="#2C2119"
+          data-theme-accent="#A86E44"
+          data-theme-pill-bg="rgba(247, 235, 219, 0.84)"
+          data-theme-pill-border="rgba(168, 110, 68, 0.24)"
+          data-theme-dark="false"
         >
-          <div class="showcase-card__ambient showcase-card__ambient--calzado" aria-hidden="true"></div>
-          <canvas class="showcase-fx-canvas" data-fx="ripplegrid" data-word="CALZADO" aria-hidden="true"></canvas>
+          <div class="showcase-card__ambient showcase-card__ambient--hogar" aria-hidden="true"></div>
+          <canvas class="showcase-fx-canvas" data-fx="dotwave" data-word="CALZADO" aria-hidden="true"></canvas>
 
           <div class="perfume-stage__viewport showcase-card__viewport">
             <div class="perfume-stage__bg-type" aria-hidden="true">
@@ -352,7 +352,7 @@
               </div>
 
               <div class="perfume-stage__cta">
-                <a href="catalogo.html#calzado" class="pill-cta pill-cta--light">
+                <a href="catalogo.html#calzado" class="pill-cta pill-cta--hogar">
                   <span class="pill-cta__text">Ver calzado</span>
                   <span class="pill-cta__circle" aria-hidden="true">→</span>
                 </a>
@@ -583,6 +583,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=46"></script>
+  <script type="module" src="js/main.js?v=47"></script>
 </body>
 </html>

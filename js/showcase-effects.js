@@ -8,17 +8,17 @@
  */
 
 const WORD_STYLES = {
-  lightrays: {
-    top: 'rgba(134, 80, 38, 0.58)',
-    mid: 'rgba(166, 108, 60, 0.30)',
-    bot: 'rgba(166, 108, 60, 0.03)',
-    glow: 'rgba(255, 240, 206, 0.85)',
-  },
-  ripplegrid: {
+  fireslats: {
     top: 'rgba(246, 218, 218, 0.56)',
     mid: 'rgba(226, 168, 172, 0.28)',
     bot: 'rgba(226, 168, 172, 0.03)',
-    glow: 'rgba(255, 236, 232, 0.86)',
+    glow: 'rgba(255, 224, 185, 0.9)',
+  },
+  dotwave: {
+    top: 'rgba(134, 80, 38, 0.58)',
+    mid: 'rgba(166, 108, 60, 0.30)',
+    bot: 'rgba(166, 108, 60, 0.03)',
+    glow: 'rgba(255, 240, 206, 0.88)',
   },
   sparkle: {
     top: 'rgba(30, 96, 108, 0.58)',
@@ -216,7 +216,7 @@ export function initShowcaseEffects() {
     if (!s.word || s.textOpacity <= 0.01) return;
     const { ctx, w, h, fx, style } = s;
     const chars = s.word.split('');
-    const maxFont = Math.min(w * (chars.length > 8 ? 0.118 : 0.145), 178);
+    const maxFont = Math.min(w * (chars.length <= 5 ? 0.22 : chars.length > 8 ? 0.118 : 0.145), chars.length <= 5 ? 255 : 178);
     const fontSize = Math.max(40, Math.round(maxFont * s.textScale));
 
     ctx.save();
@@ -347,78 +347,55 @@ export function initShowcaseEffects() {
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
-    } else if (fx === 'lightrays') {
-      // React Bits · LightRays (Hogar — Rayos de luz cálida cenitales siguiendo el cursor/dedo)
+    } else if (fx === 'fireslats') {
+      // Fuego Fluido tipo Micro Slats sin cuadritos (Hogar — sobre Azul Noche oscuro)
       drawInteractiveWord(s, px, py, activeStrength);
-      const originX = w * 0.5 + (px - w * 0.5) * 0.25;
-      const originY = -h * 0.12;
-      const targetAngle = Math.atan2(py - originY, px - originX);
-      const rays = 9;
-      ctx.save();
-      for (let i = 0; i < rays; i++) {
-        const spread = (i - (rays - 1) / 2) * 0.14;
-        const ang = targetAngle + spread + Math.sin(s.t * 0.8 + i) * 0.035;
-        const len = Math.max(w, h) * 1.4;
-        const halfW = (0.045 + (i % 3) * 0.015) * (1 + s.pressEnergy * 0.35);
-        const x1 = originX + Math.cos(ang - halfW) * len;
-        const y1 = originY + Math.sin(ang - halfW) * len;
-        const x2 = originX + Math.cos(ang + halfW) * len;
-        const y2 = originY + Math.sin(ang + halfW) * len;
-
-        const g = ctx.createLinearGradient(originX, originY, (x1 + x2) * 0.5, (y1 + y2) * 0.5);
-        const alpha = (s.hover || s.pressed ? 0.24 : 0.11) + s.pressEnergy * 0.14;
-        g.addColorStop(0, `rgba(255, 248, 230, ${alpha})`);
-        g.addColorStop(0.55, `rgba(218, 152, 86, ${alpha * 0.55})`);
-        g.addColorStop(1, 'rgba(218, 152, 86, 0)');
+      const bands = 6;
+      const boost = (s.hover || s.pressed ? 1 : 0.4) + s.pressEnergy * 0.7;
+      for (let b = 0; b < bands; b++) {
+        const cx = w * (0.2 + b * 0.12) + Math.sin(s.t * 0.9 + b) * 45 + (px - w * 0.5) * 0.25;
+        const cy = h * 0.72 - ((s.t * 42 + b * 75) % (h * 0.55));
+        const r = Math.min(w, h) * (0.18 + (b % 3) * 0.06) * (0.85 + boost * 0.25);
+        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
+        g.addColorStop(0, `rgba(255, 198, 118, ${0.22 * boost})`);
+        g.addColorStop(0.5, `rgba(218, 98, 48, ${0.14 * boost})`);
+        g.addColorStop(1, 'rgba(218, 98, 48, 0)');
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.moveTo(originX, originY);
-        ctx.lineTo(x1, y1);
-        ctx.lineTo(x2, y2);
-        ctx.closePath();
+        ctx.arc(cx, cy, r, 0, Math.PI * 2);
         ctx.fill();
       }
-      ctx.restore();
-    } else if (fx === 'ripplegrid') {
-      // React Bits · RippleGrid (Calzado — Rejilla luminosa en relieve con ondas al cursor/dedo)
+      const spotR = Math.min(w, h) * (0.28 + s.pressEnergy * 0.12);
+      const sg = ctx.createRadialGradient(px, py, 0, px, py, spotR);
+      sg.addColorStop(0, `rgba(255, 224, 164, ${0.28 * boost})`);
+      sg.addColorStop(0.5, `rgba(228, 118, 56, ${0.14 * boost})`);
+      sg.addColorStop(1, 'rgba(228, 118, 56, 0)');
+      ctx.fillStyle = sg;
+      ctx.fillRect(0, 0, w, h);
+    } else if (fx === 'dotwave') {
+      // Campo de puntos en onda 3D React Bits (Calzado — sobre Arena Dorado)
       drawInteractiveWord(s, px, py, activeStrength);
-      const step = w < 640 ? 32 : 40;
-      const radSq = (w < 640 ? 190 : 270) ** 2;
-      const boost = (s.hover || s.pressed ? 1 : 0.28) + s.pressEnergy * 0.7;
-
-      // Líneas horizontales y verticales deformadas por onda
-      ctx.lineWidth = 1;
-      for (let y = step; y < h; y += step) {
-        ctx.beginPath();
-        for (let x = 0; x <= w; x += 20) {
-          const dx = x - px, dy = y - py, dSq = dx * dx + dy * dy;
-          const wave = Math.exp(-dSq / radSq) * Math.sin(Math.sqrt(dSq) * 0.045 - s.t * 4) * 9 * boost;
-          if (x === 0) ctx.moveTo(x, y + wave);
-          else ctx.lineTo(x, y + wave);
-        }
-        ctx.strokeStyle = `rgba(243, 213, 212, ${0.1 + s.pressEnergy * 0.08})`;
-        ctx.stroke();
-      }
-      for (let x = step; x < w; x += step) {
-        ctx.beginPath();
-        for (let y = 0; y <= h; y += 20) {
-          const dx = x - px, dy = y - py, dSq = dx * dx + dy * dy;
-          const wave = Math.exp(-dSq / radSq) * Math.sin(Math.sqrt(dSq) * 0.045 - s.t * 4) * 9 * boost;
-          if (y === 0) ctx.moveTo(x + wave, y);
-          else ctx.lineTo(x + wave, y);
-        }
-        ctx.strokeStyle = `rgba(226, 168, 172, ${0.1 + s.pressEnergy * 0.08})`;
-        ctx.stroke();
-      }
-      // Nodos luminosos en las intersecciones cercanas al cursor
-      for (let y = step; y < h; y += step) {
-        for (let x = step; x < w; x += step) {
-          const dSq = (x - px) ** 2 + (y - py) ** 2;
+      const cols = w < 640 ? 16 : 26;
+      const rows = w < 640 ? 12 : 16;
+      const radSq = (w < 640 ? 200 : 300) ** 2;
+      const boost = (s.hover || s.pressed ? 1 : 0.3) + s.pressEnergy * 0.65;
+      for (let r = 0; r < rows; r++) {
+        const ny = (r + 0.5) / rows;
+        const baseY = ny * h;
+        for (let c = 0; c < cols; c++) {
+          const nx = (c + 0.5) / cols;
+          const baseX = nx * w;
+          const dx = baseX - px;
+          const dy = baseY - py;
+          const dSq = dx * dx + dy * dy;
           const inf = Math.exp(-dSq / radSq) * boost;
-          if (inf < 0.08) continue;
-          ctx.fillStyle = `rgba(255, 232, 228, ${Math.min(0.85, inf * 0.85)})`;
+          const wave = Math.sin(nx * 5 - s.t * 1.6 + ny * 3) * 8 + Math.sin(Math.sqrt(dSq) * 0.035 - s.t * 3.5) * 10 * inf;
+          const x = baseX + (dx / (Math.sqrt(dSq) + 30)) * inf * 12;
+          const y = baseY + wave;
+          const sz = 1.4 + inf * 3.0;
+          ctx.fillStyle = `rgba(138, 84, 42, ${0.14 + Math.min(0.68, inf * 0.62)})`;
           ctx.beginPath();
-          ctx.arc(x, y, 1.4 + inf * 2.5, 0, Math.PI * 2);
+          ctx.arc(x, y, sz, 0, Math.PI * 2);
           ctx.fill();
         }
       }
