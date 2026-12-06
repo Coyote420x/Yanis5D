@@ -274,14 +274,14 @@
 .bg-word--hogar {
   background: linear-gradient(
     180deg,
-    rgba(232, 243, 255, 0.34) 0%,
-    rgba(110, 152, 224, 0.22) 48%,
-    rgba(36, 52, 88, 0.08) 82%,
-    rgba(18, 22, 34, 0.0) 100%
+    rgba(130, 168, 224, 0.42) 0%,
+    rgba(64, 98, 158, 0.28) 52%,
+    rgba(24, 36, 62, 0.08) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
-  mix-blend-mode: screen;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
 }
 
 .bg-word--ropa {
@@ -315,19 +315,19 @@
 }
 
 .pill-cta.pill-cta--light {
-  border-color: rgba(243, 213, 212, 0.42);
-  background: rgba(250, 245, 244, 0.12);
-  color: var(--rg-pearl);
+  border-color: rgba(164, 196, 240, 0.38);
+  background: rgba(220, 234, 255, 0.12);
+  color: #edf4ff;
 }
 
 .pill-cta.pill-cta--light:hover {
-  background: rgba(250, 245, 244, 0.2);
-  border-color: var(--rg-blush);
+  background: rgba(220, 234, 255, 0.2);
+  border-color: rgba(180, 210, 248, 0.65);
 }
 
 .pill-cta.pill-cta--light .pill-cta__circle {
-  background: linear-gradient(135deg, #fce8e6 0%, #d99b9f 52%, #fce8e6 100%);
-  color: #151926;
+  background: linear-gradient(135deg, #dce8fb 0%, #7a9ed6 52%, #dce8fb 100%);
+  color: #121622;
 }
 
 /* Botones CTA coherentes con la paleta de cada página */

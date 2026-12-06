@@ -259,8 +259,8 @@ void main() {
   // Animación intro suave de abajo hacia arriba
   float introMask = smoothstep(0.0, 1.0, uIntro * 1.35 - vUv.y * 0.35);
 
-  float light = clamp((0.12 + wave * 0.70 + inkGlow * 0.82) * fogFactor * introMask, 0.0, 1.0);
-  float tint  = clamp((crestSpec + inkGlow * 0.90) * fogFactor, 0.0, 1.0);
+  float light = clamp((0.12 + wave * 0.62 + inkGlow * 0.48) * fogFactor * introMask, 0.0, 0.84);
+  float tint  = clamp((crestSpec * 0.72 + inkGlow * 0.55) * fogFactor, 0.0, 0.78);
 
   vec3 waveCol = mix(uColor, uGlintColor, tint);
   vec3 finalCol = mix(uBackground, waveCol, light);
@@ -377,11 +377,11 @@ export function initSmokeWebGL(canvas) {
     direction: 250,
     chop: 0.55,
     stretch: 0.0,
-    glint: 0.75,
-    contrast: 1.28,
+    glint: 0.55,
+    contrast: 1.22,
     perspective: 0.55,
     fog: 0.55,
-    cursorStrength: 1.0,
+    cursorStrength: 0.85,
     cursorSize: 40,
     swirl: 0.25,
     trail: 1.4,
@@ -392,8 +392,8 @@ export function initSmokeWebGL(canvas) {
     splatForce: 6900,
     splashJets: 3,
     background: hexToRgb01('#121622'),
-    color: hexToRgb01('#4f78c4'),
-    glintColor: hexToRgb01('#eef6ff'),
+    color: hexToRgb01('#3d5f9e'),
+    glintColor: hexToRgb01('#b4cbe8'),
   };
 
   const vao = gl.createVertexArray();
