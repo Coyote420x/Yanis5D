@@ -255,14 +255,14 @@
 }
 
 .showcase-hero-img {
-  max-height: min(37svh, 315px);
+  max-height: min(41svh, 355px);
   width: auto;
   margin-inline: auto;
   filter: drop-shadow(0 24px 36px rgba(43, 30, 32, 0.2));
 }
 
 .showcase-hero-img--perfume {
-  max-height: min(36svh, 300px);
+  max-height: min(40svh, 340px);
 }
 
 .bg-word--belleza {
@@ -274,9 +274,9 @@
 .bg-word--hogar {
   background: linear-gradient(
     180deg,
-    rgba(130, 168, 224, 0.42) 0%,
-    rgba(64, 98, 158, 0.28) 52%,
-    rgba(24, 36, 62, 0.08) 100%
+    rgba(68, 118, 204, 0.58) 0%,
+    rgba(36, 72, 148, 0.42) 52%,
+    rgba(16, 32, 72, 0.14) 100%
   );
   -webkit-background-clip: text;
   background-clip: text;
@@ -1308,7 +1308,18 @@ body.is-ceo .ceo-filter-pencil {
 }
 
 /* LUZ AMBIENTAL FLUIDA EN EL CATÁLOGO (SIN RECUADROS BRUSCOS) */
-.catalog-ambient-light {
+.catalog-net-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.ceo-card-delete {
+  right: 3.1rem !important;
+}
   position: fixed;
   inset: 0;
   z-index: 0;

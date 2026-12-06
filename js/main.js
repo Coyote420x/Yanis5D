@@ -10,14 +10,14 @@ import {
   initProductCeoModal,
   toggleProductHidden,
 } from './render.js';
-import { loadAutoBrandProducts } from './data/products.js';
+import { loadAutoBrandProducts, deleteProduct } from './data/products.js';
 import { initFilterSidebar } from './filters.js';
 import { initCart } from './cart.js';
 import { initAuth } from './auth.js';
 import { initAnimations } from './animations.js';
 import { initThreeScene } from './scene3d.js';
 import { initWaterRipple } from './water-ripple.js';
-import { initShowcaseEffects, initFooterNet } from './showcase-effects.js';
+import { initShowcaseEffects, initFooterNet, initCatalogNet } from './showcase-effects.js';
 import { initPageTransitions } from './transition.js';
 
 // Al reiniciar la página, volver siempre al inicio (tope superior)
@@ -94,6 +94,14 @@ document.addEventListener('DOMContentLoaded', async () => {
         return;
       }
 
+      const ceoDeleteBtn = e.target.closest('[data-action="ceo-delete-card"]');
+      if (ceoDeleteBtn) {
+        e.stopPropagation();
+        deleteProduct(ceoDeleteBtn.dataset.productId);
+        filterController?.refresh();
+        return;
+      }
+
       const addBtn = e.target.closest('[data-action="add-to-cart"]');
       if (addBtn) {
         cart.addItem(addBtn.dataset.productId, '', 1);
@@ -110,6 +118,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     destroyWater = initWaterRipple();
     destroyEffectsLab = initShowcaseEffects();
     destroyLab = initFooterNet();
+    initCatalogNet();
     scroller = initAnimations();
     destroyThree = initThreeScene();
 

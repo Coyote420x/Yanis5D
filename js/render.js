@@ -97,6 +97,16 @@ export function createProductCardHTML(product, idx = 10) {
           >
             ✎
           </button>
+          <button
+            type="button"
+            class="ceo-card-pencil ceo-card-delete"
+            data-action="ceo-delete-card"
+            data-product-id="${product.id}"
+            title="Eliminar producto (CEO)"
+            aria-label="Eliminar ${product.name}"
+          >
+            −
+          </button>
         </div>
         <span class="product-card__quick">${soldOut ? 'Ver detalles' : 'Elegir y agregar'}</span>
       </div>

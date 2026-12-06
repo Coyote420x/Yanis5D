@@ -929,6 +929,106 @@ export function initShowcaseEffects() {
 }
 
 // Red muy sutil para la parte negra final (Quiénes somos)
+export function initCatalogNet() {
+  const canvas = document.getElementById('catalogNetCanvas');
+  if (!canvas) return () => {};
+  const ctx = canvas.getContext('2d');
+  if (!ctx) return () => {};
+
+  let w = 0, h = 0, dpr = 1;
+  let nodes = [];
+  const pointer = { x: -9999, y: -9999, active: false };
+
+  function buildNodes() {
+    const count = Math.min(54, Math.max(24, Math.round((w * h) / 26000)));
+    nodes = Array.from({ length: count }, () => ({
+      x: Math.random() * w,
+      y: Math.random() * h,
+      vx: (Math.random() - 0.5) * 0.24,
+      vy: (Math.random() - 0.5) * 0.24,
+      r: 1.0 + Math.random() * 1.1,
+    }));
+  }
+
+  function resize() {
+    dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    w = Math.max(1, window.innerWidth);
+    h = Math.max(1, window.innerHeight);
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    buildNodes();
+  }
+
+  resize();
+  const onResize = () => resize();
+  const onMove = (e) => {
+    pointer.x = e.clientX;
+    pointer.y = e.clientY;
+    pointer.active = true;
+  };
+  const onLeave = () => { pointer.active = false; };
+
+  window.addEventListener('resize', onResize, { passive: true });
+  window.addEventListener('pointermove', onMove, { passive: true });
+  window.addEventListener('pointerleave', onLeave);
+
+  let raf = 0;
+  function tick() {
+    raf = requestAnimationFrame(tick);
+    ctx.clearRect(0, 0, w, h);
+
+    const accent = getComputedStyle(document.documentElement).getPropertyValue('--theme-accent').trim() || '#A8666C';
+    ctx.strokeStyle = accent;
+    ctx.fillStyle = accent;
+
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      a.x += a.vx;
+      a.y += a.vy;
+      if (a.x < 0 || a.x > w) a.vx *= -1;
+      if (a.y < 0 || a.y > h) a.vy *= -1;
+
+      if (pointer.active) {
+        const dx = pointer.x - a.x;
+        const dy = pointer.y - a.y;
+        const dist = Math.hypot(dx, dy);
+        if (dist < 140 && dist > 1) {
+          a.x -= (dx / dist) * 0.35;
+          a.y -= (dy / dist) * 0.35;
+        }
+      }
+
+      ctx.globalAlpha = 0.22;
+      ctx.beginPath();
+      ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      for (let j = i + 1; j < nodes.length; j++) {
+        const b = nodes[j];
+        const d = Math.hypot(a.x - b.x, a.y - b.y);
+        if (d < 135) {
+          ctx.globalAlpha = (1 - d / 135) * 0.14;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  raf = requestAnimationFrame(tick);
+  return () => {
+    cancelAnimationFrame(raf);
+    window.removeEventListener('resize', onResize);
+    window.removeEventListener('pointermove', onMove);
+    window.removeEventListener('pointerleave', onLeave);
+  };
+}
+
 export function initFooterNet() {
   const canvas = document.getElementById('footerNetCanvas');
   const footer = canvas?.closest('.showcase-footer-card');

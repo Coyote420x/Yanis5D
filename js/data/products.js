@@ -953,6 +953,22 @@ export function setProductOverride(productId, patch) {
   }
 }
 
+export function deleteProduct(productId) {
+  const idx = PRODUCTS.findIndex((p) => p.id === productId);
+  if (idx !== -1) PRODUCTS.splice(idx, 1);
+  try {
+    const key = 'yanis_deleted_products_v1';
+    const raw = localStorage.getItem(key);
+    const list = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(list) && !list.includes(productId)) {
+      list.push(productId);
+      localStorage.setItem(key, JSON.stringify(list));
+    }
+  } catch {
+    // Ignorar
+  }
+}
+
 export function resetPriceOverrides() {
   try {
     localStorage.removeItem(OVERRIDES_KEY);
