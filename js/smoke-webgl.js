@@ -1,10 +1,8 @@
 /**
- * HUMO ORGÁNICO EN WEBGL (FBM + DOMAIN WARPING) PARA HOGAR — YANIS5D
- * Genera volutas de humo reales y continuas (sin círculos ni bolas) sobre el fondo Azul Noche,
- * con turbulencia y brillo blanco vaporoso al pasar el cursor o mantener el dedo presionado.
+ * FLUIDO ORGÁNICO WEBGL PURO CON INERCIA (LERP) PARA HOGAR — YANIS5D
+ * Superficie 100% lisa y sedosa con FBM + Domain Warping, arrastre fluido
+ * en la dirección del movimiento del cursor y decaimiento suave en reposo.
  */
-
-const MAX_TRAIL = 14;
 
 const VS = `
   attribute vec2 aPos;
@@ -21,7 +19,10 @@ const FS = `
 
   uniform float uTime;
   uniform vec2 uResolution;
-  uniform vec4 uTrail[${MAX_TRAIL}]; // xy = uv, z = time, w = strength
+  uniform vec2 uMouse;      // uv suavizado (lerp)
+  uniform vec2 uMouseVel;   // velocidad suavizada
+  uniform float uSpeedMag;  // magnitud de velocidad (decae en reposo)
+  uniform float uActive;    // 0..1 presencia suave del cursor
 
   float hash(vec2 p) {
     return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -42,7 +43,7 @@ const FS = `
     float v = 0.0;
     float a = 0.5;
     mat2 rot = mat2(0.8, 0.6, -0.6, 0.8);
-    for (int i = 0; i < 4; i++) {
+    for (int i = 0; i < 5; i++) {
       v += a * noise(p);
       p = rot * p * 2.02 + vec2(1.7, 9.2);
       a *= 0.5;
@@ -53,53 +54,40 @@ const FS = `
   void main() {
     float aspect = uResolution.x / max(uResolution.y, 1.0);
     vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
+    vec2 mp = (uMouse - 0.5) * vec2(aspect, 1.0);
 
-    // Turbulencia del cursor/dedo modulada por ruido orgánico para evitar patrones repetitivos
-    vec2 swirl = vec2(0.0);
-    float heat = 0.0;
-    float organicMask = fbm(p * 3.1 + vec2(uTime * 0.11, -uTime * 0.09));
-    for (int i = 0; i < ${MAX_TRAIL}; i++) {
-      vec4 tr = uTrail[i];
-      float age = uTime - tr.z;
-      if (tr.w <= 0.0 || age < 0.0 || age > 3.2) continue;
-      vec2 tp = (tr.xy - 0.5) * vec2(aspect, 1.0);
-      vec2 diff = p - tp + (organicMask - 0.5) * 0.16;
-      float d = length(diff);
-      float life = exp(-age * 1.1) * tr.w;
-      float falloff = exp(-d * d * (7.0 - age * 1.1));
-      vec2 tang = vec2(-diff.y, diff.x);
-      swirl += (diff * 0.5 + tang * 0.95) * falloff * life * (0.28 + organicMask * 0.32);
-      heat += falloff * life * (0.35 + organicMask * 1.15);
-    }
+    vec2 diff = p - mp;
+    float dist = length(diff);
+    float influence = exp(-dist * dist * 4.2) * uActive;
 
-    // Domain warping para volutas de humo orgánicas ascendentes
-    vec2 q = p * 2.1 + swirl;
-    q.y -= uTime * 0.08;
-    float n1 = fbm(q + vec2(uTime * 0.03, -uTime * 0.05));
-    vec2 r = q + vec2(n1 * 1.35, fbm(q + vec2(5.2, 1.3)) * 1.35);
-    float smoke = fbm(r + swirl * 1.6);
-    smoke = smoothstep(0.28, 0.88, smoke);
+    // Tirón direccional en la dirección de la velocidad del mouse
+    vec2 drag = uMouseVel * influence * 2.4;
+    vec2 q = p * 1.85 - drag;
+    q.y -= uTime * 0.065;
 
-    // Fondo degradado Azul Noche exacto de Hogar
+    float n1 = fbm(q + vec2(uTime * 0.03, -uTime * 0.04));
+    vec2 r = q + vec2(n1 * 1.4, fbm(q + vec2(5.2, 1.3)) * 1.4) - drag * 0.8;
+    float f = fbm(r);
+    float smoothFluid = smoothstep(0.22, 0.88, f);
+
+    // Jerarquía de color suave sobre Azul Noche
     vec2 dBg = (vUv - vec2(0.5, 0.46)) * vec2(1.0 / 0.64, 1.0 / 0.60);
     float distBg = clamp(length(dBg), 0.0, 1.2);
-    vec3 bg0 = vec3(0.145, 0.173, 0.251); // #252c40
-    vec3 bg1 = vec3(0.094, 0.114, 0.169); // #181d2b
-    vec3 bg2 = vec3(0.035, 0.043, 0.071); // #090b12
-    vec3 baseCol = mix(bg0, bg1, smoothstep(0.0, 0.5, distBg));
-    baseCol = mix(baseCol, bg2, smoothstep(0.5, 1.05, distBg));
+    vec3 baseDeep = mix(vec3(0.11, 0.135, 0.21), vec3(0.035, 0.043, 0.071), smoothstep(0.0, 1.0, distBg));
+    vec3 midWave = vec3(0.22, 0.30, 0.48);
+    vec3 activeVib = vec3(0.45, 0.65, 0.92);
+    vec3 peakWhite = vec3(0.93, 0.96, 1.0);
 
-    // El brillo blanco sigue únicamente las volutas aleatorias del humo (sin círculos repetitivos)
-    vec3 coolSmoke = vec3(0.26, 0.33, 0.48);
-    vec3 whiteSmoke = vec3(0.92, 0.94, 0.98);
-    float wisp = smoothstep(0.32, 0.78, smoke * 0.75 + organicMask * 0.35);
-    float whiteMix = clamp(heat * wisp * 0.68, 0.0, 1.0);
-    vec3 smokeCol = mix(coolSmoke, whiteSmoke, whiteMix);
+    vec3 col = mix(baseDeep, midWave, smoothFluid * 0.52);
 
-    float smokeAlpha = smoke * (0.28 + whiteMix * 0.38);
-    vec3 finalCol = mix(baseCol, smokeCol, clamp(smokeAlpha, 0.0, 0.72));
+    float activeZone = influence * smoothstep(0.2, 0.85, f + 0.18);
+    col = mix(col, activeVib, clamp(activeZone * 0.65, 0.0, 0.75));
 
-    gl_FragColor = vec4(finalCol, 1.0);
+    // Epicentro de velocidad máxima: brillo casi blanco pastel que decae suavemente en reposo
+    float speedGlow = influence * clamp(uSpeedMag * 14.0, 0.0, 1.0) * smoothstep(0.3, 0.9, f + 0.2);
+    col = mix(col, peakWhite, clamp(speedGlow * 0.78, 0.0, 0.85));
+
+    gl_FragColor = vec4(col, 1.0);
   }
 `;
 
@@ -117,7 +105,6 @@ export function initSmokeWebGL(canvas) {
   const gl = canvas.getContext('webgl', { alpha: false, antialias: false, preserveDrawingBuffer: true });
   if (!gl) return () => {};
 
-  // Mostrar la palabra DOM HOGAR encima del humo y debajo de la sartén
   const domWord = card.querySelector('.bg-word');
   if (domWord) {
     domWord.style.opacity = '1';
@@ -139,17 +126,16 @@ export function initSmokeWebGL(canvas) {
 
   const uTime = gl.getUniformLocation(prog, 'uTime');
   const uRes = gl.getUniformLocation(prog, 'uResolution');
-  const uTrail = gl.getUniformLocation(prog, 'uTrail[0]');
-
-  const trail = new Float32Array(MAX_TRAIL * 4);
-  for (let i = 0; i < MAX_TRAIL; i++) trail[i * 4 + 2] = -10;
-  let tIdx = 0;
+  const uMouse = gl.getUniformLocation(prog, 'uMouse');
+  const uMouseVel = gl.getUniformLocation(prog, 'uMouseVel');
+  const uSpeedMag = gl.getUniformLocation(prog, 'uSpeedMag');
+  const uActive = gl.getUniformLocation(prog, 'uActive');
 
   let w = 800;
   let h = 600;
   const resize = () => {
     const r = card.getBoundingClientRect();
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.35);
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
     w = Math.max(300, Math.round(r.width || window.innerWidth));
     h = Math.max(300, Math.round(r.height || window.innerHeight));
     canvas.width = Math.round(w * dpr);
@@ -158,35 +144,31 @@ export function initSmokeWebGL(canvas) {
   };
   resize();
 
-  const start = performance.now();
-  let lastSpawn = 0;
-  const pushPoint = (cx, cy, strength = 0.85) => {
-    const nowMs = performance.now();
-    if (nowMs - lastSpawn < 45) return;
-    lastSpawn = nowMs;
+  const ptr = { tx: 0.5, ty: 0.5, x: 0.5, y: 0.5, vx: 0, vy: 0, speed: 0, active: 0, targetActive: 0 };
+
+  const updatePointer = (cx, cy) => {
     const r = card.getBoundingClientRect();
     if (!r.width || !r.height) return;
-    const u = (cx - r.left) / r.width;
-    const v = 1.0 - (cy - r.top) / r.height;
-    const base = tIdx * 4;
-    trail[base] = u;
-    trail[base + 1] = v;
-    trail[base + 2] = (nowMs - start) / 1000;
-    trail[base + 3] = strength;
-    tIdx = (tIdx + 1) % MAX_TRAIL;
+    ptr.tx = Math.max(0, Math.min(1, (cx - r.left) / r.width));
+    ptr.ty = Math.max(0, Math.min(1, 1.0 - (cy - r.top) / r.height));
+    ptr.targetActive = 1;
   };
 
-  const onMove = (e) => pushPoint(e.clientX, e.clientY, 0.85);
-  const onDown = (e) => pushPoint(e.clientX, e.clientY, 1.25);
+  const onMove = (e) => updatePointer(e.clientX, e.clientY);
+  const onLeave = () => {
+    ptr.targetActive = 0;
+  };
   const onTouch = (e) => {
     const t = e.touches?.[0];
-    if (t) pushPoint(t.clientX, t.clientY, 1.15);
+    if (t) updatePointer(t.clientX, t.clientY);
   };
 
   card.addEventListener('pointermove', onMove, { passive: true });
-  card.addEventListener('pointerdown', onDown, { passive: true });
+  card.addEventListener('pointerdown', onMove, { passive: true });
+  card.addEventListener('pointerleave', onLeave, { passive: true });
   card.addEventListener('touchstart', onTouch, { passive: true });
   card.addEventListener('touchmove', onTouch, { passive: true });
+  card.addEventListener('touchend', onLeave, { passive: true });
   window.addEventListener('resize', resize);
 
   let visible = true;
@@ -195,14 +177,31 @@ export function initSmokeWebGL(canvas) {
   }, { threshold: 0.01 });
   io.observe(card);
 
+  const start = performance.now();
   let rafId = 0;
   const render = () => {
     rafId = requestAnimationFrame(render);
     if (!visible) return;
+
+    const prevX = ptr.x;
+    const prevY = ptr.y;
+    ptr.x += (ptr.tx - ptr.x) * 0.1;
+    ptr.y += (ptr.ty - ptr.y) * 0.1;
+    const instVx = ptr.x - prevX;
+    const instVy = ptr.y - prevY;
+    ptr.vx += (instVx - ptr.vx) * 0.12;
+    ptr.vy += (instVy - ptr.vy) * 0.12;
+    const instSpeed = Math.hypot(ptr.vx, ptr.vy);
+    ptr.speed += (instSpeed - ptr.speed) * 0.08;
+    ptr.active += (ptr.targetActive - ptr.active) * 0.06;
+
     const t = (performance.now() - start) / 1000;
     gl.uniform1f(uTime, t);
     gl.uniform2f(uRes, w, h);
-    gl.uniform4fv(uTrail, trail);
+    gl.uniform2f(uMouse, ptr.x, ptr.y);
+    gl.uniform2f(uMouseVel, ptr.vx, ptr.vy);
+    gl.uniform1f(uSpeedMag, ptr.speed);
+    gl.uniform1f(uActive, ptr.active);
     gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
   };
   render();
@@ -211,9 +210,11 @@ export function initSmokeWebGL(canvas) {
     cancelAnimationFrame(rafId);
     io.disconnect();
     card.removeEventListener('pointermove', onMove);
-    card.removeEventListener('pointerdown', onDown);
+    card.removeEventListener('pointerdown', onMove);
+    card.removeEventListener('pointerleave', onLeave);
     card.removeEventListener('touchstart', onTouch);
     card.removeEventListener('touchmove', onTouch);
+    card.removeEventListener('touchend', onLeave);
     window.removeEventListener('resize', resize);
     gl.deleteBuffer(buf);
     gl.deleteProgram(prog);

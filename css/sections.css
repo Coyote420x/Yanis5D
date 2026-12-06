@@ -272,7 +272,7 @@
 }
 
 .bg-word--hogar {
-  background: linear-gradient(180deg, rgba(154, 100, 56, 0.46) 0%, rgba(174, 118, 72, 0.24) 55%, rgba(174, 118, 72, 0.03) 100%);
+  background: linear-gradient(180deg, rgba(220, 232, 255, 0.48) 0%, rgba(148, 176, 224, 0.24) 55%, rgba(148, 176, 224, 0.03) 100%);
   -webkit-background-clip: text;
   background-clip: text;
 }
