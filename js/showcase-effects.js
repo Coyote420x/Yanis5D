@@ -940,13 +940,13 @@ export function initCatalogNet() {
   const pointer = { x: -9999, y: -9999, active: false };
 
   function buildNodes() {
-    const count = Math.min(54, Math.max(24, Math.round((w * h) / 26000)));
+    const count = Math.min(72, Math.max(36, Math.round((w * h) / 18000)));
     nodes = Array.from({ length: count }, () => ({
       x: Math.random() * w,
       y: Math.random() * h,
-      vx: (Math.random() - 0.5) * 0.24,
-      vy: (Math.random() - 0.5) * 0.24,
-      r: 1.0 + Math.random() * 1.1,
+      vx: (Math.random() - 0.5) * 0.28,
+      vy: (Math.random() - 0.5) * 0.28,
+      r: 1.3 + Math.random() * 1.2,
     }));
   }
 
@@ -999,17 +999,29 @@ export function initCatalogNet() {
         }
       }
 
-      ctx.globalAlpha = 0.38;
+      ctx.globalAlpha = 0.52;
       ctx.beginPath();
       ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
       ctx.fill();
 
+      if (pointer.active) {
+        const pd = Math.hypot(pointer.x - a.x, pointer.y - a.y);
+        if (pd < 180) {
+          ctx.globalAlpha = (1 - pd / 180) * 0.34;
+          ctx.lineWidth = 1.0;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(pointer.x, pointer.y);
+          ctx.stroke();
+        }
+      }
+
       for (let j = i + 1; j < nodes.length; j++) {
         const b = nodes[j];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < 145) {
-          ctx.globalAlpha = (1 - d / 145) * 0.22;
-          ctx.lineWidth = 0.8;
+        if (d < 165) {
+          ctx.globalAlpha = (1 - d / 165) * 0.28;
+          ctx.lineWidth = 1.0;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
           ctx.lineTo(b.x, b.y);
