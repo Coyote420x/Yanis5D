@@ -264,7 +264,32 @@ export function initShowcaseEffects() {
         ox = (dx / (dist + 22)) * inf * 20;
         oy = (dy / (dist + 22)) * inf * 22;
         sc = 1 + inf * 0.14;
-    } else if (fx === 'silk') {
+      } else if (fx === 'fireslats') {
+        let pushX = 0;
+        let pushY = 0;
+        for (let k = 0; k < s.trail.length; k++) {
+          const nd = s.trail[k];
+          const ndx = cx - nd.x;
+          const ndy = centerY - nd.y;
+          const ndist = Math.hypot(ndx, ndy);
+          if (ndist < nd.r * 1.45) {
+            const wgt = (1 - ndist / (nd.r * 1.45)) * nd.a;
+            pushX += nd.vx * wgt * 0.85 + (ndx / (ndist + 28)) * wgt * 14;
+            pushY += nd.vy * wgt * 0.85 + (ndy / (ndist + 28)) * wgt * 14;
+          }
+        }
+        ox = pushX + (dx / (dist + 30)) * inf * 8;
+        oy = pushY + (dy / (dist + 30)) * inf * 8;
+        sc = 1 + inf * 0.1;
+      } else if (fx === 'dotwave') {
+        ox = (dx / (dist + 26)) * inf * 12 + (s.curVx || 0) * inf * 0.45;
+        oy = (dy / (dist + 26)) * inf * 12 + (s.curVy || 0) * inf * 0.45;
+        sc = 1 + inf * 0.09;
+      } else if (fx === 'aurora') {
+        ox = Math.sin(s.t * 1.9 + idx * 0.55) * (4 + inf * 12);
+        oy = Math.cos(s.t * 1.6 + idx * 0.65) * (4 + inf * 11) + (dy / (dist + 34)) * inf * 10;
+        sc = 1 + inf * 0.08;
+      } else if (fx === 'silk') {
         const wave = Math.sin(cx * 0.012 + s.t * 1.6 + idx * 0.4) * (4 + inf * 14);
         oy = wave + (dy / (dist + 30)) * inf * 18;
         rot = Math.sin(s.t * 1.5 + idx) * inf * 0.06;
@@ -348,30 +373,51 @@ export function initShowcaseEffects() {
         ctx.fill();
       }
     } else if (fx === 'fireslats') {
-      // Fuego Fluido tipo Micro Slats sin cuadritos (Hogar — sobre Azul Noche oscuro)
-      drawInteractiveWord(s, px, py, activeStrength);
-      const bands = 6;
-      const boost = (s.hover || s.pressed ? 1 : 0.4) + s.pressEnergy * 0.7;
-      for (let b = 0; b < bands; b++) {
-        const cx = w * (0.2 + b * 0.12) + Math.sin(s.t * 0.9 + b) * 45 + (px - w * 0.5) * 0.25;
-        const cy = h * 0.72 - ((s.t * 42 + b * 75) % (h * 0.55));
-        const r = Math.min(w, h) * (0.18 + (b % 3) * 0.06) * (0.85 + boost * 0.25);
-        const g = ctx.createRadialGradient(cx, cy, 0, cx, cy, r);
-        g.addColorStop(0, `rgba(255, 198, 118, ${0.22 * boost})`);
-        g.addColorStop(0.5, `rgba(218, 98, 48, ${0.14 * boost})`);
-        g.addColorStop(1, 'rgba(218, 98, 48, 0)');
+      // Efecto viscoso tipo miel / magma de fuego sobre Azul Noche (Hogar)
+      if (s.moved || s.pressed) {
+        s.trail.push({
+          x: px,
+          y: py,
+          r: Math.min(w, h) * (s.pressed ? 0.14 : 0.1),
+          a: s.pressed ? 0.92 : 0.72,
+          vx: (s.curVx || 0) * 0.18,
+          vy: (s.curVy || 0) * 0.18,
+        });
+        if (s.trail.length > 26) s.trail.shift();
+      }
+
+      for (let i = s.trail.length - 1; i >= 0; i--) {
+        const nd = s.trail[i];
+        nd.x += nd.vx * 0.25;
+        nd.y += nd.vy * 0.25;
+        nd.vx *= 0.92;
+        nd.vy *= 0.92;
+        nd.r += 1.1;
+        nd.a *= 0.965;
+        if (nd.a < 0.02) {
+          s.trail.splice(i, 1);
+          continue;
+        }
+        const g = ctx.createRadialGradient(nd.x, nd.y, 0, nd.x, nd.y, nd.r * 1.5);
+        g.addColorStop(0, `rgba(255, 168, 72, ${nd.a * 0.34})`);
+        g.addColorStop(0.45, `rgba(224, 72, 28, ${nd.a * 0.22})`);
+        g.addColorStop(1, 'rgba(180, 36, 14, 0)');
         ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.arc(cx, cy, r, 0, Math.PI * 2);
+        ctx.arc(nd.x, nd.y, nd.r * 1.5, 0, Math.PI * 2);
         ctx.fill();
       }
-      const spotR = Math.min(w, h) * (0.28 + s.pressEnergy * 0.12);
+
+      const spotR = Math.min(w, h) * (s.hover || s.pressed ? 0.26 : 0.15);
       const sg = ctx.createRadialGradient(px, py, 0, px, py, spotR);
-      sg.addColorStop(0, `rgba(255, 224, 164, ${0.28 * boost})`);
-      sg.addColorStop(0.5, `rgba(228, 118, 56, ${0.14 * boost})`);
-      sg.addColorStop(1, 'rgba(228, 118, 56, 0)');
+      sg.addColorStop(0, `rgba(255, 206, 118, ${s.hover || s.pressed ? 0.28 : 0.12})`);
+      sg.addColorStop(0.55, `rgba(226, 82, 32, ${s.hover || s.pressed ? 0.16 : 0.06})`);
+      sg.addColorStop(1, 'rgba(226, 82, 32, 0)');
       ctx.fillStyle = sg;
       ctx.fillRect(0, 0, w, h);
+
+      drawInteractiveWord(s, px, py, activeStrength);
+      s.moved = false;
     } else if (fx === 'dotwave') {
       // Matriz densa con física de resortes, tirones, estiramiento direccional y letras reactivas (Calzado)
       drawInteractiveWord(s, px, py, activeStrength);
@@ -485,7 +531,32 @@ export function initShowcaseEffects() {
         ctx.fillRect(0, 0, w, h);
       });
       drawInteractiveWord(s, px, py, activeStrength);
-    } else if (fx === 'silk') {
+      } else if (fx === 'fireslats') {
+        let pushX = 0;
+        let pushY = 0;
+        for (let k = 0; k < s.trail.length; k++) {
+          const nd = s.trail[k];
+          const ndx = cx - nd.x;
+          const ndy = centerY - nd.y;
+          const ndist = Math.hypot(ndx, ndy);
+          if (ndist < nd.r * 1.45) {
+            const wgt = (1 - ndist / (nd.r * 1.45)) * nd.a;
+            pushX += nd.vx * wgt * 0.85 + (ndx / (ndist + 28)) * wgt * 14;
+            pushY += nd.vy * wgt * 0.85 + (ndy / (ndist + 28)) * wgt * 14;
+          }
+        }
+        ox = pushX + (dx / (dist + 30)) * inf * 8;
+        oy = pushY + (dy / (dist + 30)) * inf * 8;
+        sc = 1 + inf * 0.1;
+      } else if (fx === 'dotwave') {
+        ox = (dx / (dist + 26)) * inf * 12 + (s.curVx || 0) * inf * 0.45;
+        oy = (dy / (dist + 26)) * inf * 12 + (s.curVy || 0) * inf * 0.45;
+        sc = 1 + inf * 0.09;
+      } else if (fx === 'aurora') {
+        ox = Math.sin(s.t * 1.9 + idx * 0.55) * (4 + inf * 12);
+        oy = Math.cos(s.t * 1.6 + idx * 0.65) * (4 + inf * 11) + (dy / (dist + 34)) * inf * 10;
+        sc = 1 + inf * 0.08;
+      } else if (fx === 'silk') {
       // React Bits · Threads / Seda Ondulante mejorada (Ropa — Hilos de seda en verde salvia y brillo perla)
       drawInteractiveWord(s, px, py, activeStrength);
 
