@@ -33,6 +33,7 @@
 
 .showcase-footer-card {
   position: relative;
+  overflow: hidden;
   min-height: 52svh;
   background: #0b0a0b;
   color: var(--rg-pearl);
@@ -44,6 +45,21 @@
   flex-direction: column;
   justify-content: space-between;
   gap: 2.5rem;
+}
+
+.footer-net-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.showcase-footer-card__inner,
+.showcase-footer-card__bottom {
+  position: relative;
+  z-index: 1;
 }
 
 .showcase-footer-card__inner {
@@ -118,7 +134,22 @@
     border-radius: 22px 22px 0 0;
   }
 
-  .showcase-footer-card__inner {
+  .footer-net-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 0;
+}
+
+.showcase-footer-card__inner,
+.showcase-footer-card__bottom {
+  position: relative;
+  z-index: 1;
+}
+
+.showcase-footer-card__inner {
     grid-template-columns: 1fr;
     gap: 1.5rem;
   }

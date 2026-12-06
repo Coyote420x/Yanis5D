@@ -19,10 +19,10 @@
   <link rel="stylesheet" href="https://unpkg.com/lenis@1.1.20/dist/lenis.css" />
 
   <!-- Estilos organizados -->
-  <link rel="stylesheet" href="css/tokens.css?v=53" />
-  <link rel="stylesheet" href="css/base.css?v=53" />
-  <link rel="stylesheet" href="css/sections.css?v=53" />
-  <link rel="stylesheet" href="css/cart.css?v=53" />
+  <link rel="stylesheet" href="css/tokens.css?v=54" />
+  <link rel="stylesheet" href="css/base.css?v=54" />
+  <link rel="stylesheet" href="css/sections.css?v=54" />
+  <link rel="stylesheet" href="css/cart.css?v=54" />
 </head>
 <body>
   <!-- Escenario 3D interactivo (Three.js + ScrollTrigger) -->
@@ -427,6 +427,7 @@
           data-theme-pill-border="rgba(243, 213, 212, 0.18)"
           data-theme-dark="true"
         >
+          <canvas class="footer-net-canvas" id="footerNetCanvas" aria-hidden="true"></canvas>
           <div class="container showcase-footer-card__inner">
             <div class="showcase-footer-card__brand">
               <p class="showcase-footer-card__eyebrow">Quiénes somos</p>
@@ -467,18 +468,6 @@
         </footer>
       </div>
     </div>
-
-    <!-- LABORATORIO TEMPORAL DE 100 EFECTOS ÚNICOS (PARA ELEGIR Y LUEGO BORRAR) -->
-    <section class="effects-lab" id="effectsLab" aria-label="Laboratorio temporal de 100 efectos interactivos">
-      <div class="container">
-        <header class="effects-lab__header">
-          <p class="effects-lab__eyebrow">Vista temporal de prueba</p>
-          <h2 class="effects-lab__title">100 efectos distintos para elegir</h2>
-          <p class="effects-lab__desc">Cada cuadrado (del 01 al 100) es un efecto diferente. Pasa el mouse o mantén el dedo presionado sobre cada uno. Dime los números que te gusten y borro esta sección.</p>
-        </header>
-        <div class="effects-lab__grid" id="effectsLabGrid"></div>
-      </div>
-    </section>
 
     <!-- Indicador lateral minimalista de las cartas -->
     <nav class="showcase-rail" id="showcaseRail" aria-label="Navegar cartas de presentación">
@@ -583,6 +572,6 @@
   <script src="https://cdn.jsdelivr.net/npm/gsap@3.12.7/dist/ScrollTrigger.min.js"></script>
   <script src="https://unpkg.com/lenis@1.1.20/dist/lenis.min.js"></script>
 
-  <script type="module" src="js/main.js?v=53"></script>
+  <script type="module" src="js/main.js?v=54"></script>
 </body>
 </html>

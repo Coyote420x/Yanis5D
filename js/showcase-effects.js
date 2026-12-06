@@ -592,60 +592,90 @@ export function initShowcaseEffects() {
         }
       }
     } else if (fx === 'paperplanes') {
-      // Líneas punteadas aleatorias tipo avioncito de papel empujadas por el viento del cursor (Calzado)
+      // Estelas punteadas largas de lado a lado + recorrido punteado del mouse (máx 4s) (Calzado)
       drawInteractiveWord(s, px, py, activeStrength);
+      const nowSec = performance.now() / 1000;
+
       if (!s.planes) {
-        const spawnPlane = (fromCursor = false) => {
+        const spawnPlane = () => {
           const leftToRight = Math.random() < 0.5;
-          const startX = fromCursor ? px : leftToRight ? -40 : w + 40;
-          const startY = fromCursor ? py : h * (0.15 + Math.random() * 0.7);
-          const ang = fromCursor
-            ? (Math.random() - 0.5) * Math.PI * 1.4
-            : leftToRight
-              ? (Math.random() - 0.5) * 0.5
-              : Math.PI + (Math.random() - 0.5) * 0.5;
-          const speed = 2.6 + Math.random() * 2.4;
+          const startX = leftToRight ? -30 : w + 30;
+          const startY = h * (0.14 + Math.random() * 0.72);
+          const ang = leftToRight ? (Math.random() - 0.5) * 0.36 : Math.PI + (Math.random() - 0.5) * 0.36;
+          const speed = 3.2 + Math.random() * 1.8;
           return {
             x: startX,
             y: startY,
             vx: Math.cos(ang) * speed,
             vy: Math.sin(ang) * speed,
             pts: [],
-            life: 1,
+            exitedAt: 0,
+            leftToRight,
           };
         };
         s.spawnPlane = spawnPlane;
-        s.planes = [spawnPlane(false), spawnPlane(false), spawnPlane(false)];
+        s.planes = [spawnPlane(), spawnPlane()];
+        s.mousePath = [];
       }
 
-      if ((s.moved || s.pressed) && s.t - (s.lastPlane || 0) > 0.22) {
-        s.lastPlane = s.t;
-        if (s.planes.length < 7) s.planes.push(s.spawnPlane(true));
-      } else if (s.planes.length < 3 && Math.random() < 0.04) {
-        s.planes.push(s.spawnPlane(false));
+      if (s.planes.length < 3 && Math.random() < 0.025) {
+        s.planes.push(s.spawnPlane());
       }
 
+      // Recorrido punteado dibujado por el mouse (dura máx 4 segundos en pantalla)
+      if ((s.moved || s.pressed) && (!s.lastMp || Math.hypot(px - s.lastMp.x, py - s.lastMp.y) > 9)) {
+        const pt = { x: px, y: py, t: nowSec };
+        s.mousePath.push(pt);
+        s.lastMp = pt;
+      }
+      s.mousePath = s.mousePath.filter((p) => nowSec - p.t <= 4.0);
+      if (s.mousePath.length > 1) {
+        ctx.save();
+        ctx.setLineDash([5, 7]);
+        ctx.lineWidth = 1.7;
+        for (let i = 1; i < s.mousePath.length; i++) {
+          const a = s.mousePath[i - 1];
+          const b = s.mousePath[i];
+          if (Math.hypot(b.x - a.x, b.y - a.y) > 90) continue;
+          const fade = Math.max(0, 1 - (nowSec - b.t) / 4.0);
+          ctx.strokeStyle = `rgba(138, 84, 42, ${fade * 0.55})`;
+          ctx.beginPath();
+          ctx.moveTo(a.x, a.y);
+          ctx.lineTo(b.x, b.y);
+          ctx.stroke();
+        }
+        ctx.restore();
+      }
+
+      // Avioncitos cruzando de un extremo a otro; su estela completa aguanta ~3s tras salir
       for (let i = s.planes.length - 1; i >= 0; i--) {
         const pl = s.planes[i];
-        // Viento del cursor empuja ligeramente la trayectoria
         const dx = pl.x - px;
         const dy = pl.y - py;
         const d = Math.hypot(dx, dy);
-        if ((s.hover || s.pressed) && d < 170) {
-          pl.vx += (dx / (d + 20)) * 0.14 + (s.curVx || 0) * 0.008;
-          pl.vy += (dy / (d + 20)) * 0.14 + (s.curVy || 0) * 0.008;
+        if ((s.hover || s.pressed) && d < 180) {
+          pl.vx += (dx / (d + 25)) * 0.1 + (s.curVx || 0) * 0.006;
+          pl.vy += (dy / (d + 25)) * 0.1 + (s.curVy || 0) * 0.006;
         }
-        pl.x += pl.vx;
-        pl.y += pl.vy + Math.sin(s.t * 2.5 + i) * 0.45;
-        pl.pts.push({ x: pl.x, y: pl.y });
-        if (pl.pts.length > 42) pl.pts.shift();
 
-        // Dibujar línea punteada + pequeño avioncito en la punta
-        if (pl.pts.length > 2) {
+        const outOfScreen = pl.x < -40 || pl.x > w + 40;
+        if (outOfScreen && !pl.exitedAt) {
+          pl.exitedAt = nowSec;
+        }
+
+        if (!pl.exitedAt) {
+          pl.x += pl.vx;
+          pl.y += pl.vy + Math.sin(s.t * 2.1 + i) * 0.4;
+          pl.pts.push({ x: pl.x, y: pl.y });
+        }
+
+        const tailAlpha = pl.exitedAt ? Math.max(0, 1 - (nowSec - pl.exitedAt) / 3.0) : 1;
+
+        if (pl.pts.length > 2 && tailAlpha > 0.01) {
           ctx.save();
-          ctx.setLineDash([6, 7]);
-          ctx.strokeStyle = 'rgba(138, 84, 42, 0.48)';
-          ctx.lineWidth = 1.6;
+          ctx.setLineDash([7, 8]);
+          ctx.strokeStyle = `rgba(138, 84, 42, ${0.46 * tailAlpha})`;
+          ctx.lineWidth = 1.7;
           ctx.beginPath();
           pl.pts.forEach((pt, k) => {
             if (k === 0) ctx.moveTo(pt.x, pt.y);
@@ -654,51 +684,79 @@ export function initShowcaseEffects() {
           ctx.stroke();
           ctx.setLineDash([]);
 
-          const ang = Math.atan2(pl.vy, pl.vx);
-          ctx.translate(pl.x, pl.y);
-          ctx.rotate(ang);
-          ctx.fillStyle = 'rgba(120, 70, 32, 0.72)';
-          ctx.beginPath();
-          ctx.moveTo(9, 0);
-          ctx.lineTo(-6, -4.5);
-          ctx.lineTo(-3, 0);
-          ctx.lineTo(-6, 4.5);
-          ctx.closePath();
-          ctx.fill();
+          if (!pl.exitedAt) {
+            const ang = Math.atan2(pl.vy, pl.vx);
+            ctx.translate(pl.x, pl.y);
+            ctx.rotate(ang);
+            ctx.fillStyle = 'rgba(120, 70, 32, 0.78)';
+            ctx.beginPath();
+            ctx.moveTo(9, 0);
+            ctx.lineTo(-6, -4.5);
+            ctx.lineTo(-3, 0);
+            ctx.lineTo(-6, 4.5);
+            ctx.closePath();
+            ctx.fill();
+          }
           ctx.restore();
         }
 
-        if (pl.x < -120 || pl.x > w + 120 || pl.y < -120 || pl.y > h + 120) {
+        if (pl.exitedAt && nowSec - pl.exitedAt >= 3.0) {
           s.planes.splice(i, 1);
         }
       }
       s.moved = false;
     } else if (fx === 'aurora') {
-      // Aurora Boreal fluida adaptada a turquesa/menta/dorado con letras reactivas (Accesorios)
-      const boost = (s.hover || s.pressed ? 1 : 0.45) + s.pressEnergy * 0.6;
-      const blobs = [
-        { x: px, y: py, r: Math.min(w, h) * 0.42, c: `rgba(116, 212, 206, ${0.34 * boost})` },
-        {
-          x: w * 0.28 + Math.sin(s.t * 0.85) * w * 0.14 + (px - w * 0.5) * 0.22,
-          y: h * 0.36 + Math.cos(s.t * 0.75) * h * 0.1,
-          r: Math.min(w, h) * 0.46,
-          c: `rgba(47, 116, 128, ${0.26 * boost})`,
-        },
-        {
-          x: w * 0.72 + Math.cos(s.t * 0.7) * w * 0.12 - (px - w * 0.5) * 0.15,
-          y: h * 0.62 + Math.sin(s.t * 0.8) * h * 0.12,
-          r: Math.min(w, h) * 0.44,
-          c: `rgba(214, 164, 74, ${0.22 * boost})`,
-        },
-      ];
-      blobs.forEach((b) => {
-        const g = ctx.createRadialGradient(b.x, b.y, 0, b.x, b.y, b.r);
-        g.addColorStop(0, b.c);
-        g.addColorStop(1, 'rgba(227, 241, 242, 0)');
+      // Humo vivo / ondas suaves en Azul Noche que se revuelven en blanco al pasar el cursor (Hogar)
+      if (!s.smoke) {
+        s.smoke = Array.from({ length: 22 }, (_, i) => ({
+          x: Math.random(),
+          y: Math.random(),
+          r: 0.14 + Math.random() * 0.14,
+          vx: (Math.random() - 0.5) * 0.0008,
+          vy: -0.0005 - Math.random() * 0.0007,
+          ph: i * 0.7,
+          whiteMix: 0,
+        }));
+      }
+
+      s.smoke.forEach((m) => {
+        m.x += m.vx + Math.sin(s.t * 0.7 + m.ph) * 0.0006;
+        m.y += m.vy;
+        if (m.y < -0.25) {
+          m.y = 1.25;
+          m.x = Math.random();
+        }
+        if (m.x < -0.25) m.x = 1.25;
+        if (m.x > 1.25) m.x = -0.25;
+
+        const mx = m.x * w;
+        const my = m.y * h;
+        const d = Math.hypot(mx - px, my - py);
+        if ((s.hover || s.pressed) && d < w * 0.28) {
+          const inf = 1 - d / (w * 0.28);
+          m.x += ((s.curVx || 0) / w) * inf * 0.12 + ((mx - px) / (d + 20)) * inf * 0.004;
+          m.y += ((s.curVy || 0) / h) * inf * 0.12 + ((my - py) / (d + 20)) * inf * 0.004;
+          m.whiteMix = Math.min(1, m.whiteMix + inf * 0.28);
+        }
+        m.whiteMix *= 0.94;
+
+        const rad = Math.min(w, h) * m.r;
+        const g = ctx.createRadialGradient(mx, my, 0, mx, my, rad);
+        const rCol = Math.round(48 + (245 - 48) * m.whiteMix);
+        const gCol = Math.round(64 + (246 - 64) * m.whiteMix);
+        const bCol = Math.round(108 + (252 - 108) * m.whiteMix);
+        const alpha = 0.16 + m.whiteMix * 0.24;
+        g.addColorStop(0, `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha})`);
+        g.addColorStop(0.6, `rgba(${rCol}, ${gCol}, ${bCol}, ${alpha * 0.35})`);
+        g.addColorStop(1, `rgba(${rCol}, ${gCol}, ${bCol}, 0)`);
         ctx.fillStyle = g;
-        ctx.fillRect(0, 0, w, h);
+        ctx.beginPath();
+        ctx.arc(mx, my, rad, 0, Math.PI * 2);
+        ctx.fill();
       });
+
       drawInteractiveWord(s, px, py, activeStrength);
+      s.moved = false;
       } else if (fx === 'fireslats') {
         let pushX = 0;
         let pushY = 0;
@@ -859,5 +917,103 @@ export function initShowcaseEffects() {
     observer.disconnect();
     window.removeEventListener('resize', onResize);
     items.forEach((it) => it.destroy());
+  };
+}
+
+// Red muy sutil para la parte negra final (Quiénes somos)
+export function initFooterNet() {
+  const canvas = document.getElementById('footerNetCanvas');
+  const footer = canvas?.closest('.showcase-footer-card');
+  if (!canvas || !footer) return () => {};
+
+  const ctx = canvas.getContext('2d');
+  const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+  let w = 800;
+  let h = 400;
+  let visible = false;
+  let mx = -9999;
+  let my = -9999;
+
+  const nodes = Array.from({ length: 28 }, () => ({
+    x: Math.random(),
+    y: Math.random(),
+    vx: (Math.random() - 0.5) * 0.00045,
+    vy: (Math.random() - 0.5) * 0.00045,
+  }));
+
+  const resize = () => {
+    const r = footer.getBoundingClientRect();
+    w = Math.max(300, Math.round(r.width));
+    h = Math.max(200, Math.round(r.height));
+    canvas.width = Math.round(w * dpr);
+    canvas.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  };
+  resize();
+
+  const onMove = (e) => {
+    const r = footer.getBoundingClientRect();
+    mx = e.clientX - r.left;
+    my = e.clientY - r.top;
+  };
+  const onLeave = () => {
+    mx = -9999;
+    my = -9999;
+  };
+  footer.addEventListener('pointermove', onMove, { passive: true });
+  footer.addEventListener('pointerleave', onLeave, { passive: true });
+  window.addEventListener('resize', resize);
+
+  const io = new IntersectionObserver((entries) => {
+    visible = entries.some((e) => e.isIntersecting);
+  }, { threshold: 0.01 });
+  io.observe(footer);
+
+  let rafId = 0;
+  const loop = () => {
+    rafId = requestAnimationFrame(loop);
+    if (!visible) return;
+    ctx.clearRect(0, 0, w, h);
+    for (let i = 0; i < nodes.length; i++) {
+      const a = nodes[i];
+      a.x = (a.x + a.vx + 1) % 1;
+      a.y = (a.y + a.vy + 1) % 1;
+      const ax = a.x * w;
+      const ay = a.y * h;
+      if (Math.hypot(ax - mx, ay - my) < 140) {
+        ctx.strokeStyle = 'rgba(243, 213, 212, 0.11)';
+        ctx.lineWidth = 0.8;
+        ctx.beginPath();
+        ctx.moveTo(ax, ay);
+        ctx.lineTo(mx, my);
+        ctx.stroke();
+      }
+      for (let j = i + 1; j < nodes.length; j++) {
+        const bx = nodes[j].x * w;
+        const by = nodes[j].y * h;
+        const d = Math.hypot(ax - bx, ay - by);
+        if (d < 150) {
+          ctx.strokeStyle = `rgba(243, 213, 212, ${(1 - d / 150) * 0.08})`;
+          ctx.lineWidth = 0.7;
+          ctx.beginPath();
+          ctx.moveTo(ax, ay);
+          ctx.lineTo(bx, by);
+          ctx.stroke();
+        }
+      }
+      ctx.fillStyle = 'rgba(243, 213, 212, 0.14)';
+      ctx.beginPath();
+      ctx.arc(ax, ay, 1.3, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  };
+  loop();
+
+  return () => {
+    cancelAnimationFrame(rafId);
+    io.disconnect();
+    footer.removeEventListener('pointermove', onMove);
+    footer.removeEventListener('pointerleave', onLeave);
+    window.removeEventListener('resize', resize);
   };
 }
