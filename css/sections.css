@@ -1969,7 +1969,7 @@ body.is-ceo .ceo-card-tools {
 .category-section {
   position: relative;
   z-index: 4;
-  background: var(--section-bg, var(--theme-bg));
+  background: transparent !important;
   padding: 7rem 0;
   overflow: clip;
   perspective: 1400px;
@@ -1980,7 +1980,7 @@ body.is-ceo .ceo-card-tools {
 
 .category-section--dark {
   color: var(--rg-pearl);
-  background: var(--section-bg, #121622);
+  background: transparent !important;
 }
 
 .category-section__header {
