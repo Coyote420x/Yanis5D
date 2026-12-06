@@ -207,7 +207,12 @@ export function initPageTransitions({ onBeforeSwap, onMountPage }) {
       onBeforeSwap?.();
 
       if (targetUrl.href !== window.location.href) {
-        window.history.pushState({}, '', targetUrl.pathname + targetUrl.search + targetUrl.hash);
+        let cleanPath = targetUrl.pathname;
+        if (window.location.protocol.startsWith('http')) {
+          if (cleanPath === '/' || cleanPath.endsWith('/index.html')) cleanPath = '/inicio';
+          else if (cleanPath.endsWith('/catalogo.html')) cleanPath = '/catalogo';
+        }
+        window.history.pushState({}, '', cleanPath + targetUrl.search + targetUrl.hash);
       }
       document.title = nextDoc.title;
       document.body.className = nextDoc.body.className;
