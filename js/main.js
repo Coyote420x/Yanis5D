@@ -25,6 +25,16 @@ if ('scrollRestoration' in window.history) {
   window.history.scrollRestoration = 'manual';
 }
 
+// URLs limpias sin .html en producción (Cloudflare Pages)
+if (window.location.protocol.startsWith('http')) {
+  const path = window.location.pathname;
+  if (path === '/' || path.endsWith('/index.html')) {
+    window.history.replaceState(null, '', '/inicio' + window.location.search + window.location.hash);
+  } else if (path.endsWith('/catalogo.html')) {
+    window.history.replaceState(null, '', '/catalogo' + window.location.search + window.location.hash);
+  }
+}
+
 document.addEventListener('DOMContentLoaded', async () => {
   const navEntry = performance.getEntriesByType?.('navigation')?.[0];
   const isReload = navEntry?.type === 'reload';
