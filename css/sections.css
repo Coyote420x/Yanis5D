@@ -2233,6 +2233,15 @@ body.is-ceo .ceo-card-tools {
 }
 
 @media (max-width: 720px) {
+  .perfume-stage__cta {
+    width: 100%;
+  }
+
+  .pill-cta {
+    width: 100%;
+    justify-content: space-between;
+  }
+
   .perfume-stage__viewport {
     padding: 5.2rem 0 2rem;
   }
