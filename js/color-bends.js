@@ -171,7 +171,7 @@ export function initColorBends(canvas) {
 
   const isMobile = window.innerWidth <= 720;
   const CFG = {
-    rotation: 90,
+    rotation: isMobile ? 0 : 90,
     autoRotate: 0,
     speed: 0.2,
     scale: isMobile ? 0.72 : 1.0,

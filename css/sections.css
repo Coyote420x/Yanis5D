@@ -2269,6 +2269,14 @@ body.is-ceo .ceo-card-tools {
     width: min(68vw, 275px);
   }
 
+  #calzado .showcase-hero-orbit {
+    width: min(46vw, 185px);
+  }
+
+  #calzado .showcase-hero-img {
+    max-height: min(26svh, 200px);
+  }
+
   .showcase-hero-img,
   .showcase-hero-img--perfume {
     max-height: min(32svh, 250px);
