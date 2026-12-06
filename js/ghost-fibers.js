@@ -466,11 +466,11 @@ export function initGhostFibers(canvas) {
     delete domWord.dataset.renderedInWater;
   }
 
-  // Paleta Arena / Oro Toscano para Calzado (lightMode)
+  // Paleta Arena / Oro Toscano sutil para Calzado (lightMode)
   const CFG = {
-    glowColor: hexToRgb01('#b8844a'),
-    lineColor: hexToRgb01('#6e4418'),
-    secondaryColor: hexToRgb01('#d4a264'),
+    glowColor: hexToRgb01('#cfa776'),
+    lineColor: hexToRgb01('#9c7448'),
+    secondaryColor: hexToRgb01('#e2c69e'),
     layers: 3,
     waves: 1.0,
     twist: 1.2,
@@ -484,14 +484,14 @@ export function initGhostFibers(canvas) {
     thickness: 1.05,
     dotLength: 0.0, // dots
     tips: 0.0,
-    foldGlow: 1.0,
+    foldGlow: 0.65,
     speed: 0.5,
     flow: 0.4,
     rollSpeed: 0.15,
     depthOfField: 0.85,
-    particles: 0.5,
-    sparkle: 0.5,
-    brightness: 1.05,
+    particles: 0.45,
+    sparkle: 0.4,
+    brightness: 0.62,
     vignette: 0.3,
     grain: 0.05,
     hoverMode: 0, // 0=focus
