@@ -272,9 +272,16 @@
 }
 
 .bg-word--hogar {
-  background: linear-gradient(180deg, rgba(220, 232, 255, 0.48) 0%, rgba(148, 176, 224, 0.24) 55%, rgba(148, 176, 224, 0.03) 100%);
+  background: linear-gradient(
+    180deg,
+    rgba(232, 243, 255, 0.34) 0%,
+    rgba(110, 152, 224, 0.22) 48%,
+    rgba(36, 52, 88, 0.08) 82%,
+    rgba(18, 22, 34, 0.0) 100%
+  );
   -webkit-background-clip: text;
   background-clip: text;
+  mix-blend-mode: screen;
 }
 
 .bg-word--ropa {

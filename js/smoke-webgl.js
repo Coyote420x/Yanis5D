@@ -188,9 +188,9 @@ void main() {
 }
 `;
 
-// ── ETAPA 2: CAMPO DE OLEAJE EN PERSPECTIVA POR LISTÓN (cols × rows) ─────────
+// ── ETAPA 2: RENDER CONTINUO LISO EN PERSPECTIVA (SIN LISTONES) ──────────────
 
-const FS_FIELD = `#version 300 es
+const FS_RENDER = `#version 300 es
 precision highp float;
 in vec2 vUv;
 out vec4 fragColor;
@@ -202,17 +202,16 @@ uniform float uAspect;
 uniform float uScale;
 uniform float uDirection;
 uniform float uChop;
-uniform float uStretch;
 uniform float uGlint;
 uniform float uContrast;
 uniform float uPerspective;
 uniform float uFog;
-uniform float uLean;
 uniform float uIntro;
+uniform vec3 uBackground;
+uniform vec3 uColor;
+uniform vec3 uGlintColor;
 
-const float TAU = 6.28318530718;
-
-// 4 octavas de ondas direccionales / trocoidales (Swell)
+// 4 octavas de ondas direccionales / trocoidales (Preset Swell)
 const float TURN[4]   = float[4](0.0, 0.42, -0.58, 1.05);
 const float LENGTH[4] = float[4](1.0, 1.68, 2.55, 3.85);
 const float HEIGHT[4] = float[4](0.54, 0.28, 0.13, 0.065);
@@ -228,7 +227,7 @@ void main() {
   vec2 vel = texture(uVelocity, vUv).xy;
   float ink = clamp(texture(uInk, vUv).r, 0.0, 2.5);
 
-  // Deformación de coordenadas por velocidad del fluido
+  // Deformación continua de coordenadas por velocidad del fluido
   vec2 warped = p * (2.6 * uScale) - vel * 0.012;
 
   float baseAngle = radians(uDirection);
@@ -254,77 +253,17 @@ void main() {
   float crestSpec = pow(clamp(wave * 1.06 + slope * 0.06, 0.0, 1.0), 3.2) * uGlint;
   float inkGlow = clamp(ink * 0.85, 0.0, 1.35);
 
-  // Neblina hacia el horizonte superior (vUv.y cercano a 1)
-  float fogFactor = mix(1.0, smoothstep(1.04, 0.12, vUv.y), uFog);
+  // Neblina suave hacia el horizonte superior
+  float fogFactor = mix(1.0, smoothstep(1.06, 0.10, vUv.y), uFog);
 
   // Animación intro suave de abajo hacia arriba
   float introMask = smoothstep(0.0, 1.0, uIntro * 1.35 - vUv.y * 0.35);
 
-  float light = clamp((0.16 + wave * 0.72 + inkGlow * 0.82) * fogFactor * introMask, 0.04, 1.0);
-  float span  = mix(1.0, clamp(0.28 + wave * 0.72 + inkGlow * 0.25, 0.18, 1.0), uStretch);
-  float tint  = clamp((crestSpec + inkGlow * 0.92) * fogFactor, 0.0, 1.0);
-  float lean  = clamp(vel.x * 0.008 * uLean, -0.45, 0.45);
+  float light = clamp((0.12 + wave * 0.70 + inkGlow * 0.82) * fogFactor * introMask, 0.0, 1.0);
+  float tint  = clamp((crestSpec + inkGlow * 0.90) * fogFactor, 0.0, 1.0);
 
-  fragColor = vec4(light, span, tint, lean);
-}
-`;
-
-// ── ETAPA 3: RASTERIZACIÓN SDF DE MICRO-LISTONES REDONDEADOS ─────────────────
-
-const FS_SLAT = `#version 300 es
-precision highp float;
-in vec2 vUv;
-out vec4 fragColor;
-
-uniform sampler2D uField;
-uniform vec2 uResolution;
-uniform vec2 uGrid;       // (cols, rows)
-uniform vec2 uCellSize;   // (slatW + gap, slatH + gap) en px CSS
-uniform vec2 uSlatSize;   // (slatW, slatH) en px CSS
-uniform float uRoundness;
-uniform float uDpr;
-uniform vec3 uBackground;
-uniform vec3 uColor;
-uniform vec3 uGlintColor;
-
-float sdRoundedBox(vec2 p, vec2 b, float r) {
-  vec2 q = abs(p) - b + vec2(r);
-  return length(max(q, 0.0)) + min(max(q.x, q.y), 0.0) - r;
-}
-
-void main() {
-  vec2 px = vUv * (uResolution / uDpr);
-  vec2 totalSize = uGrid * uCellSize;
-  vec2 offset = (uResolution / uDpr - totalSize) * 0.5;
-  vec2 gp = px - offset;
-
-  vec2 cell = floor(gp / uCellSize);
-  if (cell.x < 0.0 || cell.y < 0.0 || cell.x >= uGrid.x || cell.y >= uGrid.y) {
-    fragColor = vec4(uBackground, 1.0);
-    return;
-  }
-
-  vec2 fieldUv = (cell + 0.5) / uGrid;
-  vec4 f = texture(uField, fieldUv);
-  float light = f.r;
-  float span  = f.g;
-  float tint  = f.b;
-  float lean  = f.a;
-
-  // Coordenada local dentro de la celda en px CSS centrada en (0, 0)
-  vec2 local = mod(gp, uCellSize) - uCellSize * 0.5;
-  local.x -= lean * local.y;
-
-  vec2 halfBox = vec2(uSlatSize.x * 0.5, uSlatSize.y * 0.5 * span);
-  float radius = min(halfBox.x, halfBox.y) * uRoundness;
-
-  float d = sdRoundedBox(local, halfBox, radius);
-  float aa = max(0.75 / uDpr, 0.5);
-  float mask = 1.0 - smoothstep(-aa, aa, d);
-
-  vec3 slatCol = mix(uColor, uGlintColor, tint);
-  vec3 litCol  = mix(uBackground, slatCol, light);
-  vec3 finalCol = mix(uBackground, litCol, mask);
+  vec3 waveCol = mix(uColor, uGlintColor, tint);
+  vec3 finalCol = mix(uBackground, waveCol, light);
 
   fragColor = vec4(finalCol, 1.0);
 }
@@ -468,18 +407,16 @@ export function initSmokeWebGL(canvas) {
   const pPressure   = createProgram(gl, VS_FULLSCREEN, FS_PRESSURE);
   const pProject    = createProgram(gl, VS_FULLSCREEN, FS_PROJECT);
   const pAdvect     = createProgram(gl, VS_FULLSCREEN, FS_ADVECT);
-  const pField      = createProgram(gl, VS_FULLSCREEN, FS_FIELD);
-  const pSlat       = createProgram(gl, VS_FULLSCREEN, FS_SLAT);
+  const pRender     = createProgram(gl, VS_FULLSCREEN, FS_RENDER);
 
   const halfFloat = gl.HALF_FLOAT;
   const rgba16f = gl.RGBA16F;
 
   let cssW = 1, cssH = 1, dpr = 1;
-  let cols = 1, rows = 1;
   let fluidW = CFG.fluidSize, fluidH = CFG.fluidSize;
 
   let velocity = null, ink = null, pressure = null;
-  let divergence = null, curl = null, fieldTarget = null;
+  let divergence = null, curl = null;
 
   function allocTargets() {
     if (velocity) velocity.dispose();
@@ -487,7 +424,6 @@ export function initSmokeWebGL(canvas) {
     if (pressure) pressure.dispose();
     if (divergence) { gl.deleteFramebuffer(divergence.fbo); gl.deleteTexture(divergence.tex); }
     if (curl) { gl.deleteFramebuffer(curl.fbo); gl.deleteTexture(curl.tex); }
-    if (fieldTarget) { gl.deleteFramebuffer(fieldTarget.fbo); gl.deleteTexture(fieldTarget.tex); }
 
     const aspect = cssW / Math.max(cssH, 1);
     fluidW = Math.max(32, Math.round(CFG.fluidSize * Math.max(aspect, 1)));
@@ -503,10 +439,6 @@ export function initSmokeWebGL(canvas) {
     pressure   = createDoubleFBO(gl, fluidW, fluidH, gl.NEAREST, rgba16f, gl.RGBA, halfFloat);
     divergence = createFBO(gl, fluidW, fluidH, gl.NEAREST, rgba16f, gl.RGBA, halfFloat);
     curl       = createFBO(gl, fluidW, fluidH, gl.NEAREST, rgba16f, gl.RGBA, halfFloat);
-
-    cols = Math.max(8, Math.floor(cssW / (CFG.slatWidth + CFG.gap)));
-    rows = Math.max(6, Math.floor(cssH / (CFG.slatHeight + CFG.gap)));
-    fieldTarget = createFBO(gl, cols, rows, gl.NEAREST, rgba16f, gl.RGBA, halfFloat);
   }
 
   function resize() {
@@ -730,36 +662,23 @@ export function initSmokeWebGL(canvas) {
       stepFluid(dt);
     }
 
-    // ETAPA 2: Campo por listón (cols × rows)
-    gl.useProgram(pField.prog);
-    bindTex(0, velocity.read.tex, pField.uniforms.uVelocity);
-    bindTex(1, ink.read.tex, pField.uniforms.uInk);
-    gl.uniform1f(pField.uniforms.uTime, simTime);
-    gl.uniform1f(pField.uniforms.uAspect, cssW / Math.max(cssH, 1));
-    gl.uniform1f(pField.uniforms.uScale, CFG.scale);
-    gl.uniform1f(pField.uniforms.uDirection, CFG.direction);
-    gl.uniform1f(pField.uniforms.uChop, CFG.chop);
-    gl.uniform1f(pField.uniforms.uStretch, CFG.stretch);
-    gl.uniform1f(pField.uniforms.uGlint, CFG.glint);
-    gl.uniform1f(pField.uniforms.uContrast, CFG.contrast);
-    gl.uniform1f(pField.uniforms.uPerspective, CFG.perspective);
-    gl.uniform1f(pField.uniforms.uFog, CFG.fog);
-    gl.uniform1f(pField.uniforms.uLean, CFG.lean);
-    gl.uniform1f(pField.uniforms.uIntro, intro);
-    blit(fieldTarget);
-
-    // ETAPA 3: Rasterización SDF a pantalla
-    gl.useProgram(pSlat.prog);
-    bindTex(0, fieldTarget.tex, pSlat.uniforms.uField);
-    gl.uniform2f(pSlat.uniforms.uResolution, canvas.width, canvas.height);
-    gl.uniform2f(pSlat.uniforms.uGrid, cols, rows);
-    gl.uniform2f(pSlat.uniforms.uCellSize, CFG.slatWidth + CFG.gap, CFG.slatHeight + CFG.gap);
-    gl.uniform2f(pSlat.uniforms.uSlatSize, CFG.slatWidth, CFG.slatHeight);
-    gl.uniform1f(pSlat.uniforms.uRoundness, CFG.roundness);
-    gl.uniform1f(pSlat.uniforms.uDpr, dpr);
-    gl.uniform3fv(pSlat.uniforms.uBackground, CFG.background);
-    gl.uniform3fv(pSlat.uniforms.uColor, CFG.color);
-    gl.uniform3fv(pSlat.uniforms.uGlintColor, CFG.glintColor);
+    // ETAPA 2: Render liso continuo directo a pantalla (sin listones)
+    gl.useProgram(pRender.prog);
+    bindTex(0, velocity.read.tex, pRender.uniforms.uVelocity);
+    bindTex(1, ink.read.tex, pRender.uniforms.uInk);
+    gl.uniform1f(pRender.uniforms.uTime, simTime);
+    gl.uniform1f(pRender.uniforms.uAspect, cssW / Math.max(cssH, 1));
+    gl.uniform1f(pRender.uniforms.uScale, CFG.scale);
+    gl.uniform1f(pRender.uniforms.uDirection, CFG.direction);
+    gl.uniform1f(pRender.uniforms.uChop, CFG.chop);
+    gl.uniform1f(pRender.uniforms.uGlint, CFG.glint);
+    gl.uniform1f(pRender.uniforms.uContrast, CFG.contrast);
+    gl.uniform1f(pRender.uniforms.uPerspective, CFG.perspective);
+    gl.uniform1f(pRender.uniforms.uFog, CFG.fog);
+    gl.uniform1f(pRender.uniforms.uIntro, intro);
+    gl.uniform3fv(pRender.uniforms.uBackground, CFG.background);
+    gl.uniform3fv(pRender.uniforms.uColor, CFG.color);
+    gl.uniform3fv(pRender.uniforms.uGlintColor, CFG.glintColor);
     blit(null);
   }
 
@@ -778,7 +697,6 @@ export function initSmokeWebGL(canvas) {
     if (pressure) pressure.dispose();
     if (divergence) { gl.deleteFramebuffer(divergence.fbo); gl.deleteTexture(divergence.tex); }
     if (curl) { gl.deleteFramebuffer(curl.fbo); gl.deleteTexture(curl.tex); }
-    if (fieldTarget) { gl.deleteFramebuffer(fieldTarget.fbo); gl.deleteTexture(fieldTarget.tex); }
     gl.deleteVertexArray(vao);
   };
 }
