@@ -7,6 +7,8 @@
  * - 05 Calzado:    Efecto 03 · Tela / Seda Ondulante metálica (silk)
  */
 
+import { initSmokeWebGL } from './smoke-webgl.js';
+
 const WORD_STYLES = {
   aurora: {
     top: 'rgba(246, 218, 218, 0.56)',
@@ -48,9 +50,14 @@ export function initShowcaseEffects() {
   const ScrollTrigger = window.ScrollTrigger;
   const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
   const items = [];
+  const webglCleanups = [];
 
   canvases.forEach((canvas) => {
     const fx = canvas.dataset.fx;
+    if (fx === 'aurora') {
+      webglCleanups.push(initSmokeWebGL(canvas));
+      return;
+    }
     const word = (canvas.dataset.word || '').trim();
     const card = canvas.closest('.showcase-card');
     const slot = card?.closest('.showcase-slot');
@@ -917,6 +924,7 @@ export function initShowcaseEffects() {
     observer.disconnect();
     window.removeEventListener('resize', onResize);
     items.forEach((it) => it.destroy());
+    webglCleanups.forEach((fn) => fn?.());
   };
 }
 
