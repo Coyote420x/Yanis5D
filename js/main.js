@@ -107,7 +107,9 @@ document.addEventListener('DOMContentLoaded', async () => {
       const ceoDeleteBtn = e.target.closest('[data-action="ceo-delete-card"]');
       if (ceoDeleteBtn) {
         e.stopPropagation();
-        deleteProduct(ceoDeleteBtn.dataset.productId);
+        const productId = ceoDeleteBtn.dataset.productId;
+        deleteProduct(productId);
+        ceoDeleteBtn.closest('.product-card')?.remove();
         filterController?.refresh();
         return;
       }
