@@ -8,7 +8,7 @@
  */
 
 import { initSmokeWebGL } from './smoke-webgl.js';
-import { initGhostFibers } from './ghost-fibers.js';
+import { initColorBends } from './color-bends.js';
 
 const WORD_STYLES = {
   aurora: {
@@ -59,8 +59,8 @@ export function initShowcaseEffects() {
       webglCleanups.push(initSmokeWebGL(canvas));
       return;
     }
-    if (fx === 'ghostfibers') {
-      webglCleanups.push(initGhostFibers(canvas));
+    if (fx === 'colorbends') {
+      webglCleanups.push(initColorBends(canvas));
       return;
     }
     const word = (canvas.dataset.word || '').trim();
