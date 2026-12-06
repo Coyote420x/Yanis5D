@@ -999,7 +999,7 @@ export function initCatalogNet() {
         }
       }
 
-      ctx.globalAlpha = 0.22;
+      ctx.globalAlpha = 0.38;
       ctx.beginPath();
       ctx.arc(a.x, a.y, a.r, 0, Math.PI * 2);
       ctx.fill();
@@ -1007,8 +1007,8 @@ export function initCatalogNet() {
       for (let j = i + 1; j < nodes.length; j++) {
         const b = nodes[j];
         const d = Math.hypot(a.x - b.x, a.y - b.y);
-        if (d < 135) {
-          ctx.globalAlpha = (1 - d / 135) * 0.14;
+        if (d < 145) {
+          ctx.globalAlpha = (1 - d / 145) * 0.22;
           ctx.lineWidth = 0.8;
           ctx.beginPath();
           ctx.moveTo(a.x, a.y);
