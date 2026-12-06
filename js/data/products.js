@@ -647,7 +647,7 @@ export const CATEGORIES = [
   {
     id: 'ropa',
     number: '04',
-    name: 'Vestimenta',
+    name: 'Ropa',
     description: 'Siluetas modernas, telas con caída impecable y tonos pensados para destacar con sutileza.',
     subcategories: ['Blazers & Conjuntos', 'Vestidos', 'Casual Chic'],
     layout: 'grid',
@@ -1025,8 +1025,8 @@ export function getFilterSchema() {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed) && parsed.length > 0) {
         parsed.forEach((grp) => {
-          if (grp.categoryId === 'ropa' && grp.title === 'Ropa') {
-            grp.title = 'Vestimenta';
+          if (grp.categoryId === 'ropa' && grp.title === 'Vestimenta') {
+            grp.title = 'Ropa';
           }
         });
         // Asegurar que las categorías nuevas (p. ej. Accesorios) aparezcan en filtros guardados

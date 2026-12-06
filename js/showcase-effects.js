@@ -8,6 +8,18 @@
  */
 
 const WORD_STYLES = {
+  lightrays: {
+    top: 'rgba(134, 80, 38, 0.58)',
+    mid: 'rgba(166, 108, 60, 0.30)',
+    bot: 'rgba(166, 108, 60, 0.03)',
+    glow: 'rgba(255, 240, 206, 0.85)',
+  },
+  ripplegrid: {
+    top: 'rgba(246, 218, 218, 0.56)',
+    mid: 'rgba(226, 168, 172, 0.28)',
+    bot: 'rgba(226, 168, 172, 0.03)',
+    glow: 'rgba(255, 236, 232, 0.86)',
+  },
   sparkle: {
     top: 'rgba(30, 96, 108, 0.58)',
     mid: 'rgba(47, 116, 128, 0.30)',
@@ -20,23 +32,11 @@ const WORD_STYLES = {
     bot: 'rgba(136, 96, 186, 0.03)',
     glow: 'rgba(255, 248, 255, 0.72)',
   },
-  caustics: {
-    top: 'rgba(134, 80, 38, 0.58)',
-    mid: 'rgba(166, 108, 60, 0.30)',
-    bot: 'rgba(166, 108, 60, 0.03)',
-    glow: 'rgba(255, 232, 192, 0.78)',
-  },
-  dots: {
+  silk: {
     top: 'rgba(46, 90, 70, 0.58)',
     mid: 'rgba(72, 120, 96, 0.30)',
     bot: 'rgba(72, 120, 96, 0.03)',
-    glow: 'rgba(26, 62, 46, 0.85)',
-  },
-  silk: {
-    top: 'rgba(246, 218, 218, 0.56)',
-    mid: 'rgba(226, 168, 172, 0.28)',
-    bot: 'rgba(226, 168, 172, 0.03)',
-    glow: 'rgba(255, 236, 232, 0.82)',
+    glow: 'rgba(245, 255, 250, 0.85)',
   },
 };
 
@@ -347,63 +347,78 @@ export function initShowcaseEffects() {
         ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
         ctx.fill();
       }
-    } else if (fx === 'caustics') {
-      // 09 · Caústicas de Luz (Hogar — Ámbar y bronce contrastado visible incluso en el centro claro)
+    } else if (fx === 'lightrays') {
+      // React Bits · LightRays (Hogar — Rayos de luz cálida cenitales siguiendo el cursor/dedo)
       drawInteractiveWord(s, px, py, activeStrength);
+      const originX = w * 0.5 + (px - w * 0.5) * 0.25;
+      const originY = -h * 0.12;
+      const targetAngle = Math.atan2(py - originY, px - originX);
+      const rays = 9;
+      ctx.save();
+      for (let i = 0; i < rays; i++) {
+        const spread = (i - (rays - 1) / 2) * 0.14;
+        const ang = targetAngle + spread + Math.sin(s.t * 0.8 + i) * 0.035;
+        const len = Math.max(w, h) * 1.4;
+        const halfW = (0.045 + (i % 3) * 0.015) * (1 + s.pressEnergy * 0.35);
+        const x1 = originX + Math.cos(ang - halfW) * len;
+        const y1 = originY + Math.sin(ang - halfW) * len;
+        const x2 = originX + Math.cos(ang + halfW) * len;
+        const y2 = originY + Math.sin(ang + halfW) * len;
 
-      const baseAlpha = (s.hover || s.pressed ? 0.58 : 0.26) + s.pressEnergy * 0.24;
-      const glowR = Math.min(w, h) * (s.hover || s.pressed ? 0.34 : 0.22);
-      const glow = ctx.createRadialGradient(px, py, 0, px, py, glowR);
-      glow.addColorStop(0, `rgba(182, 114, 54, ${baseAlpha * 0.36})`);
-      glow.addColorStop(0.55, `rgba(214, 156, 98, ${baseAlpha * 0.16})`);
-      glow.addColorStop(1, 'rgba(182, 114, 54, 0)');
-      ctx.fillStyle = glow;
-      ctx.fillRect(0, 0, w, h);
-
-      for (let i = 0; i < 8; i++) {
-        const ang = s.t * 0.6 + i * 0.8;
-        const spread = Math.min(w, h) * (0.042 + s.pressEnergy * 0.015);
-        const cx = px + Math.cos(ang) * (spread + i * 15);
-        const cy = py + Math.sin(ang * 1.15) * (spread * 0.85 + i * 12);
-        const rx = 52 + i * 14 + Math.sin(s.t * 1.9 + i) * 18;
-        const ry = rx * (0.48 + (i % 3) * 0.1);
-
-        // Anillo ámbar oscuro para contraste en centro claro + brillo crema sutil
-        ctx.strokeStyle =
-          i % 2 === 0
-            ? `rgba(148, 86, 38, ${baseAlpha * (0.72 - i * 0.05)})`
-            : `rgba(255, 246, 228, ${baseAlpha * (0.85 - i * 0.06)})`;
-        ctx.lineWidth = i % 2 === 0 ? 2.1 : 1.5;
+        const g = ctx.createLinearGradient(originX, originY, (x1 + x2) * 0.5, (y1 + y2) * 0.5);
+        const alpha = (s.hover || s.pressed ? 0.24 : 0.11) + s.pressEnergy * 0.14;
+        g.addColorStop(0, `rgba(255, 248, 230, ${alpha})`);
+        g.addColorStop(0.55, `rgba(218, 152, 86, ${alpha * 0.55})`);
+        g.addColorStop(1, 'rgba(218, 152, 86, 0)');
+        ctx.fillStyle = g;
         ctx.beginPath();
-        ctx.ellipse(cx, cy, rx, ry, ang, 0, Math.PI * 2);
+        ctx.moveTo(originX, originY);
+        ctx.lineTo(x1, y1);
+        ctx.lineTo(x2, y2);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    } else if (fx === 'ripplegrid') {
+      // React Bits · RippleGrid (Calzado — Rejilla luminosa en relieve con ondas al cursor/dedo)
+      drawInteractiveWord(s, px, py, activeStrength);
+      const step = w < 640 ? 32 : 40;
+      const radSq = (w < 640 ? 190 : 270) ** 2;
+      const boost = (s.hover || s.pressed ? 1 : 0.28) + s.pressEnergy * 0.7;
+
+      // Líneas horizontales y verticales deformadas por onda
+      ctx.lineWidth = 1;
+      for (let y = step; y < h; y += step) {
+        ctx.beginPath();
+        for (let x = 0; x <= w; x += 20) {
+          const dx = x - px, dy = y - py, dSq = dx * dx + dy * dy;
+          const wave = Math.exp(-dSq / radSq) * Math.sin(Math.sqrt(dSq) * 0.045 - s.t * 4) * 9 * boost;
+          if (x === 0) ctx.moveTo(x, y + wave);
+          else ctx.lineTo(x, y + wave);
+        }
+        ctx.strokeStyle = `rgba(243, 213, 212, ${0.1 + s.pressEnergy * 0.08})`;
         ctx.stroke();
       }
-    } else if (fx === 'dots') {
-      // 10 · Ondas de Puntos (Vestimenta — Rejilla botánica reactiva al cursor/dedo)
-      drawInteractiveWord(s, px, py, activeStrength);
-
-      const step = w < 640 ? 26 : 34;
-      const influenceSq = (w < 640 ? 165 : 225) ** 2;
-      const hoverBoost = (s.hover || s.pressed ? 1 : 0.24) + s.pressEnergy * 0.7;
-
-      for (let y = step * 0.75; y < h; y += step) {
-        for (let x = step * 0.75; x < w; x += step) {
-          const dx = x - px;
-          const dy = y - py;
-          const dSq = dx * dx + dy * dy;
-          const wave = Math.exp(-dSq / influenceSq) * hoverBoost;
-          const idle = Math.sin(s.t * 1.4 + x * 0.012 + y * 0.012) * 0.15;
-          const r = 1.45 + wave * 3.8 + Math.max(0, idle) * 0.5;
-          let ox = 0;
-          let oy = 0;
-          if (wave > 0.01) {
-            const d = Math.sqrt(dSq) + 18;
-            ox = (dx / d) * wave * 15;
-            oy = (dy / d) * wave * 15;
-          }
-          ctx.fillStyle = `rgba(46, 88, 70, ${0.15 + Math.min(0.75, wave * 0.58)})`;
+      for (let x = step; x < w; x += step) {
+        ctx.beginPath();
+        for (let y = 0; y <= h; y += 20) {
+          const dx = x - px, dy = y - py, dSq = dx * dx + dy * dy;
+          const wave = Math.exp(-dSq / radSq) * Math.sin(Math.sqrt(dSq) * 0.045 - s.t * 4) * 9 * boost;
+          if (y === 0) ctx.moveTo(x + wave, y);
+          else ctx.lineTo(x + wave, y);
+        }
+        ctx.strokeStyle = `rgba(226, 168, 172, ${0.1 + s.pressEnergy * 0.08})`;
+        ctx.stroke();
+      }
+      // Nodos luminosos en las intersecciones cercanas al cursor
+      for (let y = step; y < h; y += step) {
+        for (let x = step; x < w; x += step) {
+          const dSq = (x - px) ** 2 + (y - py) ** 2;
+          const inf = Math.exp(-dSq / radSq) * boost;
+          if (inf < 0.08) continue;
+          ctx.fillStyle = `rgba(255, 232, 228, ${Math.min(0.85, inf * 0.85)})`;
           ctx.beginPath();
-          ctx.arc(x + ox, y + oy, r, 0, Math.PI * 2);
+          ctx.arc(x, y, 1.4 + inf * 2.5, 0, Math.PI * 2);
           ctx.fill();
         }
       }
@@ -456,13 +471,13 @@ export function initShowcaseEffects() {
         }
       });
     } else if (fx === 'silk') {
-      // 03 · Tela / Seda Ondulante (Calzado — Ondas satinadas rose-gold sobre azul noche)
+      // React Bits · Threads / Seda Ondulante mejorada (Ropa — Hilos de seda en verde salvia y brillo perla)
       drawInteractiveWord(s, px, py, activeStrength);
 
-      const lines = w < 640 ? 18 : 26;
-      const stepX = w < 640 ? 22 : 20;
-      const pullRadiusSq = (w < 640 ? 185 : 250) ** 2;
-      const pullPower = (s.hover || s.pressed ? 44 : 12) + s.pressEnergy * 28;
+      const lines = w < 640 ? 20 : 28;
+      const stepX = w < 640 ? 20 : 18;
+      const pullRadiusSq = (w < 640 ? 190 : 270) ** 2;
+      const pullPower = (s.hover || s.pressed ? 48 : 14) + s.pressEnergy * 32;
 
       for (let i = 0; i < lines; i++) {
         const baseY = ((i + 0.5) / lines) * h;
@@ -473,17 +488,17 @@ export function initShowcaseEffects() {
           const dSq = dx * dx + dy * dy;
           const pull = Math.exp(-dSq / pullRadiusSq) * pullPower;
           const wave =
-            Math.sin(x * 0.0085 + s.t * 1.35 + i * 0.36) * 10 +
-            Math.cos(x * 0.004 - s.t * 0.9 + i * 0.22) * 5;
+            Math.sin(x * 0.0085 + s.t * 1.45 + i * 0.36) * 11 +
+            Math.cos(x * 0.004 - s.t * 0.95 + i * 0.22) * 5;
           const y = baseY + wave + (dy / (Math.sqrt(dSq) + 28)) * pull;
           if (x === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
         ctx.strokeStyle =
           i % 2 === 0
-            ? `rgba(243, 213, 212, ${0.24 + s.pressEnergy * 0.16})`
-            : `rgba(182, 142, 166, ${0.14 + s.pressEnergy * 0.1})`;
-        ctx.lineWidth = i % 3 === 0 ? 1.55 : 1.05;
+            ? `rgba(48, 94, 74, ${0.24 + s.pressEnergy * 0.16})`
+            : `rgba(255, 255, 255, ${0.42 + s.pressEnergy * 0.16})`;
+        ctx.lineWidth = i % 3 === 0 ? 1.65 : 1.05;
         ctx.stroke();
       }
     }
