@@ -377,18 +377,18 @@ export function initShowcaseEffects() {
       drawInteractiveWord(s, px, py, activeStrength);
       const spacing = w < 640 ? 18 : 16;
       const baseR = 1.25;
-      const influenceR = w < 640 ? 115 : 145;
+      const influenceR = w < 640 ? 165 : 220;
       const influenceSq = influenceR * influenceR;
-      const stiffness = 0.085;
-      const damping = 0.82;
-      const pullStrength = 0.42;
+      const stiffness = 0.052;
+      const damping = 0.905;
+      const pullStrength = 0.58;
 
       const curSpeed = Math.hypot(px - (s.prevPx ?? px), py - (s.prevPy ?? py));
       const mvx = px - (s.prevPx ?? px);
       const mvy = py - (s.prevPy ?? py);
       s.prevPx = px;
       s.prevPy = py;
-      s.smoothSpeed = (s.smoothSpeed || 0) + (Math.min(curSpeed, 42) - (s.smoothSpeed || 0)) * 0.14;
+      s.smoothSpeed = (s.smoothSpeed || 0) + (Math.min(curSpeed, 48) - (s.smoothSpeed || 0)) * 0.075;
 
       const cols = Math.ceil(w / spacing);
       const rows = Math.ceil(h / spacing);
