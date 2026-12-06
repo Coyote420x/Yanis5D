@@ -904,6 +904,24 @@ export function getPriceOverrides() {
 }
 
 export function applyPriceOverrides() {
+  let deletedIds = [];
+  try {
+    const raw = localStorage.getItem('yanis_deleted_products_v1');
+    const parsed = raw ? JSON.parse(raw) : [];
+    if (Array.isArray(parsed)) deletedIds = parsed;
+  } catch {
+    // Ignorar
+  }
+  if (deletedIds.length) {
+    const delSet = new Set(deletedIds);
+    for (const category of CATEGORIES) {
+      category.products = category.products.filter((p) => !delSet.has(p.id));
+    }
+    for (let i = PRODUCTS.length - 1; i >= 0; i--) {
+      if (delSet.has(PRODUCTS[i].id)) PRODUCTS.splice(i, 1);
+    }
+  }
+
   const overrides = getPriceOverrides();
   for (const category of CATEGORIES) {
     for (const product of category.products) {
@@ -956,6 +974,10 @@ export function setProductOverride(productId, patch) {
 export function deleteProduct(productId) {
   const idx = PRODUCTS.findIndex((p) => p.id === productId);
   if (idx !== -1) PRODUCTS.splice(idx, 1);
+  for (const category of CATEGORIES) {
+    const cIdx = category.products.findIndex((p) => p.id === productId);
+    if (cIdx !== -1) category.products.splice(cIdx, 1);
+  }
   try {
     const key = 'yanis_deleted_products_v1';
     const raw = localStorage.getItem(key);
