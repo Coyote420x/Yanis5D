@@ -54,22 +54,22 @@ const FS = `
     float aspect = uResolution.x / max(uResolution.y, 1.0);
     vec2 p = (vUv - 0.5) * vec2(aspect, 1.0);
 
-    // Turbulencia del cursor/dedo que revuelve el humo
+    // Turbulencia del cursor/dedo modulada por ruido orgánico para evitar patrones repetitivos
     vec2 swirl = vec2(0.0);
     float heat = 0.0;
+    float organicMask = fbm(p * 3.1 + vec2(uTime * 0.11, -uTime * 0.09));
     for (int i = 0; i < ${MAX_TRAIL}; i++) {
       vec4 tr = uTrail[i];
       float age = uTime - tr.z;
       if (tr.w <= 0.0 || age < 0.0 || age > 3.2) continue;
       vec2 tp = (tr.xy - 0.5) * vec2(aspect, 1.0);
-      vec2 diff = p - tp;
+      vec2 diff = p - tp + (organicMask - 0.5) * 0.16;
       float d = length(diff);
-      float life = exp(-age * 1.15) * tr.w;
-      float falloff = exp(-d * d * (9.5 - age * 1.4));
-      // Empuje + ligero remolino
+      float life = exp(-age * 1.1) * tr.w;
+      float falloff = exp(-d * d * (7.0 - age * 1.1));
       vec2 tang = vec2(-diff.y, diff.x);
-      swirl += (diff * 0.65 + tang * 0.85) * falloff * life * 0.42;
-      heat += falloff * life;
+      swirl += (diff * 0.5 + tang * 0.95) * falloff * life * (0.28 + organicMask * 0.32);
+      heat += falloff * life * (0.35 + organicMask * 1.15);
     }
 
     // Domain warping para volutas de humo orgánicas ascendentes
@@ -89,13 +89,14 @@ const FS = `
     vec3 baseCol = mix(bg0, bg1, smoothstep(0.0, 0.5, distBg));
     baseCol = mix(baseCol, bg2, smoothstep(0.5, 1.05, distBg));
 
-    // Color del humo en reposo (azul vaporoso sutil) y al revolverlo (blanco humo suave)
+    // El brillo blanco sigue únicamente las volutas aleatorias del humo (sin círculos repetitivos)
     vec3 coolSmoke = vec3(0.26, 0.33, 0.48);
     vec3 whiteSmoke = vec3(0.92, 0.94, 0.98);
-    float whiteMix = clamp(heat * 0.72, 0.0, 1.0);
+    float wisp = smoothstep(0.32, 0.78, smoke * 0.75 + organicMask * 0.35);
+    float whiteMix = clamp(heat * wisp * 0.68, 0.0, 1.0);
     vec3 smokeCol = mix(coolSmoke, whiteSmoke, whiteMix);
 
-    float smokeAlpha = smoke * (0.28 + whiteMix * 0.36);
+    float smokeAlpha = smoke * (0.28 + whiteMix * 0.38);
     vec3 finalCol = mix(baseCol, smokeCol, clamp(smokeAlpha, 0.0, 0.72));
 
     gl_FragColor = vec4(finalCol, 1.0);
